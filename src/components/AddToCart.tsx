@@ -49,7 +49,7 @@ export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) 
           Додати в кошик
         </button>
       )}
-      <a href="/cart" className="btn btn-line" onClick={() => { if (!added) addLine(id, qty) }}>Рахунок з ПДВ</a>
+      <a href="/cart" className="btn btn-line" onClick={() => { if (!added) addLine(id, qty) }}>Отримати рахунок</a>
     </div>
   )
 }

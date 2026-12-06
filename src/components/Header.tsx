@@ -35,7 +35,7 @@ export async function Header() {
         <div className="wrap">
           <Link href="/" className="logo"><LogoMark />{s.siteName || 'Signalab'}</Link>
           <details className="catalog-menu">
-            <summary className="btn btn-signal btn-sm">
+            <summary className="btn btn-sm catalog-btn">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.8" /></svg>
               Каталог
             </summary>

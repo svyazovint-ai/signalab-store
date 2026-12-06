@@ -5,6 +5,7 @@ import './styles.css'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { JsonLd } from '@/components/JsonLd'
+import { DetailsCloser } from '@/components/DetailsCloser'
 import { SITE_URL, getSettings } from '@/lib/payload'
 
 const geist = Geist({ subsets: ['cyrillic', 'latin'], variable: '--font-geist', display: 'swap' })
@@ -28,8 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="uk" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
+        <a href="#main" className="skip-link">Перейти до вмісту</a>
         <Header />
-        <main>{children}</main>
+        <main id="main">{children}</main>
+        <DetailsCloser />
         <Footer />
         <JsonLd
           data={{

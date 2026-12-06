@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="main">
               {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} alt={images[0].alt} /> : <ProductVisual title={p.title} />}
             </div>
-            {(images.length > 1 || DEMO) && <div className="thumbs">
+            {images.length > 1 && <div className="thumbs">
               {images.length > 1
                 ? images.slice(0, 5).map((m) => <img key={m.id} src={mediaUrl(m, 'thumb') ?? ''} alt={m.alt} loading="lazy" />)
                 : ['Фото зі складу', 'Розʼєми', 'Комплект', 'Екран', 'Відео'].map((t, i) => (
