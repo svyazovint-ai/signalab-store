@@ -49,9 +49,9 @@ export default async function GuidePage({ params }: { params: Params }) {
           <div className="author">
             {author.photo && typeof author.photo === 'object'
               ? <img src={mediaUrl(author.photo, 'thumb') ?? ''} alt="" width={44} height={44} className="avatar" />
-              : <span className="avatar">{author.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>}
+              : <span className="avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 13h3l2-7 3 12 3-9 2 4h5" /></svg></span>}
             <span>
-              <b>{author.name}</b>{author.jobTitle ? `, ${author.jobTitle.toLowerCase()}` : ''}<br />
+              <b>{author.name}</b>{author.jobTitle ? `, ${author.jobTitle.charAt(0).toLowerCase() + author.jobTitle.slice(1)}` : ''}<br />
               Перевірено <time dateTime={a.reviewedAt}>{dateFmt.format(new Date(a.reviewedAt))}</time>{a.readingMinutes ? ` · ${a.readingMinutes} хв читання` : ''}
             </span>
           </div>

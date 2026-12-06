@@ -17,7 +17,7 @@ export default async function GuidesPage() {
   const res = await payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 100, depth: 1 })
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Гайди' }]} />
           <h1>Гайди від інженера</h1>

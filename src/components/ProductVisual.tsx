@@ -1,6 +1,7 @@
 /**
  * Схематичне зображення приладу, поки немає власного фото.
- * Єдиний стиль для всього каталогу: графітовий корпус, лаймовий показ на екрані.
+ * Єдиний «студійний» стиль для всього каталогу: світлий фон з мʼякою тінню,
+ * графітовий корпус з градієнтом, лаймовий показ на екрані. tone="dark" для темних банерів.
  */
 type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter'
 
@@ -8,32 +9,33 @@ export const visualKind = (title: string): Kind => {
   const t = title.toLowerCase()
   if (t.includes('otdr') || t.includes('рефлектометр')) return 'otdr'
   if (t.includes('vna') || t.includes('аналізатор')) return 'vna'
-  if (t.includes('підсилювач')) return 'amp'
-  if (t.includes('антена')) return 'antenna'
+  if (t.includes('підсилюв')) return 'amp'
+  if (t.includes('антен')) return 'antenna'
   if (t.includes('фільтр')) return 'filter'
   if (t.includes('атенюатор')) return 'atten'
   if (t.includes('кабель')) return 'cable'
-  if (t.includes('vfl') || t.includes('локатор')) return 'vfl'
-  if (t.includes('мультиметр') || t.includes('кліщі')) return 'multimeter'
+  if (t.includes('vfl') || t.includes('локатор') || t.includes('оптичн')) return 'vfl'
+  if (t.includes('мультиметр') || t.includes('кліщі') || t.includes('ізоляц')) return 'multimeter'
   return 'meter'
 }
 
-const BODY = '#1a1d20'
-const EDGE = '#3a3f45'
+
 const SCREEN = '#0a0b0c'
 const SIG = '#c6ff00'
-const METAL = '#b9bdc1'
 const mono = { fontFamily: 'var(--mono), ui-monospace, monospace' }
 
-const Sma = ({ x, y, r = 0 }: { x: number; y: number; r?: number }) => (
+const Sma = ({ x, y, r = 0, m }: { x: number; y: number; r?: number; m: string }) => (
   <g transform={`translate(${x} ${y}) rotate(${r})`}>
-    <rect x={-9} y={-18} width={18} height={18} rx={2} fill={METAL} />
+    <rect x={-9} y={-18} width={18} height={18} rx={2} fill={m} />
     <rect x={-6} y={-28} width={12} height={12} fill="#8f9499" />
     <circle cx={0} cy={-30} r={2.4} fill={SCREEN} />
   </g>
 )
 
-function Drawing({ kind, label }: { kind: Kind; label?: string }) {
+type Fills = { BODY: string; EDGE: string; METAL: string }
+
+function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
+  const { BODY, EDGE, METAL } = c
   switch (kind) {
     case 'vna':
       return (
@@ -44,8 +46,8 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
           <path d="M112 150 H250" stroke="#2a2e33" strokeDasharray="3 4" />
           <text x={112} y={102} fill={SIG} fontSize={10} style={mono}>S11  5.80 GHz</text>
           {[0, 1, 2, 3].map((i) => <rect key={i} x={268} y={92 + i * 22} width={30} height={14} rx={3} fill="#2a2e33" />)}
-          <Sma x={140} y={70} />
-          <Sma x={260} y={70} />
+          <Sma m={METAL} x={140} y={70} />
+          <Sma m={METAL} x={260} y={70} />
           <text x={128} y={208} fill="#7d8389" fontSize={10} style={mono}>PORT 1</text>
           <text x={226} y={208} fill="#7d8389" fontSize={10} style={mono}>PORT 2</text>
         </g>
@@ -70,8 +72,8 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
           <rect x={96} y={104} width={208} height={100} rx={8} fill={BODY} stroke={EDGE} strokeWidth={2} />
           <text x={116} y={146} fill={SIG} fontSize={16} style={mono}>5.8G  4W</text>
           <text x={116} y={172} fill="#7d8389" fontSize={10} style={mono}>IN 0..20 dBm  OUT 36 dBm</text>
-          <Sma x={96} y={156} r={-90} />
-          <Sma x={304} y={156} r={90} />
+          <Sma m={METAL} x={96} y={156} r={-90} />
+          <Sma m={METAL} x={304} y={156} r={90} />
           <rect x={186} y={204} width={28} height={12} fill="#c03a2b" />
         </g>
       )
@@ -81,7 +83,7 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
           <rect x={150} y={30} width={100} height={210} rx={4} fill={BODY} stroke={EDGE} strokeWidth={2} />
           <path d="M200 236 V150 C200 110 168 70 156 34 M200 150 C200 110 232 70 244 34" fill="none" stroke={SIG} strokeWidth={3} />
           <path d="M184 236 V160 M216 236 V160" stroke="#2c3035" strokeWidth={6} />
-          <Sma x={200} y={268} r={180} />
+          <Sma m={METAL} x={200} y={268} r={180} />
         </g>
       )
     case 'filter':
@@ -90,8 +92,8 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
           <rect x={120} y={120} width={160} height={60} rx={8} fill={BODY} stroke={EDGE} strokeWidth={2} />
           {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={146 + i * 27} cy={150} r={7} fill="#2c3035" stroke={EDGE} />)}
           <text x={150} y={110} fill="#5b6066" fontSize={12} style={mono}>BPF 5.7–5.9 GHz</text>
-          <Sma x={120} y={150} r={-90} />
-          <Sma x={280} y={150} r={90} />
+          <Sma m={METAL} x={120} y={150} r={-90} />
+          <Sma m={METAL} x={280} y={150} r={90} />
         </g>
       )
     case 'atten':
@@ -110,8 +112,8 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
         <g>
           <path d="M120 190 C120 90 280 90 280 190" fill="none" stroke="#1a1d20" strokeWidth={10} strokeLinecap="round" />
           <path d="M120 190 C120 90 280 90 280 190" fill="none" stroke={SIG} strokeWidth={2} strokeDasharray="2 10" />
-          <Sma x={120} y={194} r={180} />
-          <Sma x={280} y={194} r={180} />
+          <Sma m={METAL} x={120} y={194} r={180} />
+          <Sma m={METAL} x={280} y={194} r={180} />
         </g>
       )
     case 'vfl':
@@ -144,23 +146,45 @@ function Drawing({ kind, label }: { kind: Kind; label?: string }) {
           <text x={136} y={150} fill="#7d8389" fontSize={10} style={mono}>dBm · 5.800 GHz</text>
           {[0, 1, 2].map((i) => <rect key={i} x={130 + i * 50} y={180} width={38} height={18} rx={4} fill="#2a2e33" />)}
           <rect x={186} y={214} width={28} height={8} rx={2} fill="#2a2e33" />
-          <Sma x={200} y={70} />
+          <Sma m={METAL} x={200} y={70} />
         </g>
       )
   }
 }
 
-export function ProductVisual({ title, className, label }: { title: string; className?: string; label?: string }) {
+export function ProductVisual({ title, className, label, tone = 'light', kind, fit = 'meet', crop = false }: { title: string; className?: string; label?: string; tone?: 'light' | 'dark'; kind?: Kind; fit?: 'meet' | 'slice'; crop?: boolean }) {
+  const k = kind ?? visualKind(title)
+  const id = `pv-${k}-${tone}`
+  const c: Fills = { BODY: `url(#${id}-b)`, EDGE: `url(#${id}-e)`, METAL: `url(#${id}-m)` }
+  const dark = tone === 'dark'
   return (
-    <svg viewBox="0 0 400 300" className={className} role="img" aria-label={`Схема: ${title}`} style={{ width: '100%', height: '100%' }}>
+    <svg viewBox={crop ? '60 14 280 276' : '0 0 400 300'} preserveAspectRatio={`xMidYMid ${fit}`} className={className} role="img" aria-label={`Ілюстрація: ${title}`} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
       <defs>
-        <pattern id="pv-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M20 0H0V20" fill="none" stroke="#e2e2dc" strokeWidth={1} />
-        </pattern>
+        <radialGradient id={`${id}-bg`} cx="50%" cy="42%" r="70%">
+          <stop offset="0" stopColor={dark ? '#23282d' : '#ffffff'} />
+          <stop offset="1" stopColor={dark ? '#0e1012' : '#e9e9e4'} />
+        </radialGradient>
+        <linearGradient id={`${id}-b`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#353a40" />
+          <stop offset=".18" stopColor="#22262a" />
+          <stop offset="1" stopColor="#121416" />
+        </linearGradient>
+        <linearGradient id={`${id}-e`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#5d646b" />
+          <stop offset="1" stopColor="#1b1e21" />
+        </linearGradient>
+        <linearGradient id={`${id}-m`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#8d9298" />
+          <stop offset=".45" stopColor="#e4e6e8" />
+          <stop offset="1" stopColor="#9ba0a5" />
+        </linearGradient>
+        <filter id={`${id}-sh`} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
       </defs>
-      <rect width={400} height={300} fill="url(#pv-grid)" />
-      <ellipse cx={200} cy={276} rx={120} ry={8} fill="#d9d9d2" />
-      <Drawing kind={visualKind(title)} label={label} />
+      <rect x={-200} y={-150} width={800} height={600} fill={`url(#${id}-bg)`} />
+      <ellipse cx={200} cy={272} rx={130} ry={12} fill="#000" opacity={dark ? 0.55 : 0.18} filter={`url(#${id}-sh)`} />
+      <Drawing kind={k} label={label} c={c} />
     </svg>
   )
 }
+
+export type { Kind as VisualKind }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function WarrantyPage() {
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Гарантія і повернення' }]} />
           <h1>Гарантія і повернення</h1>

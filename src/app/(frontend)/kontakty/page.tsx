@@ -14,7 +14,7 @@ export default async function ContactsPage() {
   const tel = s.phone?.replace(/[^+\d]/g, '')
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Контакти' }]} />
           <h1>Контакти</h1>

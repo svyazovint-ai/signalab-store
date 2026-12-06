@@ -3,6 +3,7 @@ import type { Product } from '@/payload-types'
 import { availabilityLabel, formatPrice } from '@/lib/format'
 import { firstImage, mediaUrl } from '@/lib/media'
 import { ProductVisual } from './ProductVisual'
+import { AddToCartButton } from './AddToCart'
 
 export const specValue = (s: { valueText?: string | null; unit?: string | null }) =>
   s.unit && s.valueText && !s.valueText.includes(s.unit) ? `${s.valueText} ${s.unit}` : s.valueText ?? ''
@@ -22,7 +23,7 @@ export function ProductCard({ product, cardSpecKeys }: { product: Product; cardS
         {specs.length > 0 && <div className="chips">{specs.map((s) => <span key={s.key} className="chip">{specValue(s)}</span>)}</div>}
         <div className="foot">
           <span className="price">{formatPrice(product.source?.price)}<small>з ПДВ</small></span>
-          <Link href={`/p/${product.slug}`} className="btn btn-line btn-sm">Детальніше</Link>
+          <AddToCartButton id={product.id} disabled={a === 'out_of_stock' || !product.source?.price} label="У кошик" />
         </div>
       </div>
     </article>

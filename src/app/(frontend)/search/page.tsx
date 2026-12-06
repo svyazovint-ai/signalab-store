@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const cats = q ? catalog.top.filter((c) => c.count > 0 && c.title.toLowerCase().includes(q.toLowerCase())) : []
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <h1>{q ? <>Пошук: «{q}»</> : 'Пошук'}</h1>
           <p className="lead">{q ? `Знайдено ${found.length} ${modelsWord(found.length)}` : 'Шукайте за моделлю, артикулом або параметром: «NanoVNA», «1550», «SMA».'}</p>

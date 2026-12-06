@@ -55,12 +55,12 @@ export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) 
 }
 
 /** Компактна кнопка для таблиці товарів і нижньої панелі на телефоні. */
-export function AddToCartButton({ id, disabled, className = 'btn btn-ink btn-sm' }: { id: number; disabled?: boolean; className?: string }) {
+export function AddToCartButton({ id, disabled, className = 'btn btn-ink btn-sm', label = 'Додати в кошик' }: { id: number; disabled?: boolean; className?: string; label?: string }) {
   const [added, setAdded] = useState(false)
   if (added) return <a href="/cart" className={className}>У кошику ✓</a>
   return (
     <button type="button" className={className} disabled={disabled} onClick={() => { addLine(id, 1); setAdded(true) }}>
-      Додати в кошик
+      {label}
     </button>
   )
 }

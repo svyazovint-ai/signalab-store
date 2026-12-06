@@ -14,7 +14,7 @@ export default async function CatalogPage() {
   const cat = await getCatalog()
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Каталог' }]} />
           <h1>Каталог</h1>

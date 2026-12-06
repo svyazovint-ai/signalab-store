@@ -27,6 +27,8 @@ const getCategory = async (slug: string) => {
 
 const asArray = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v])
 
+const firstSentence = (t: string) => { const m = t.match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : t }
+
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }): Promise<Metadata> {
   const { slug } = await params
   const sp = await searchParams
@@ -118,11 +120,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
 
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Каталог', href: '/catalog' }, ...(parent ? [{ name: parent.title, href: `/c/${parent.slug}` }] : []), { name: cat.title }]} />
           <h1>{cat.title}</h1>
-          {cat.intro && <p className="lead">{cat.intro}</p>}
+          {cat.intro && <p className="lead">{firstSentence(cat.intro)}</p>}
           {nav.length > 1 && (
             <nav className="subcats" aria-label="Суміжні категорії">
               {nav.map((c) => (
@@ -219,7 +221,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                       ))}
                       <td className="stock"><span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span></td>
                       <td className="r"><span className="price">{formatPrice(p.source?.price)}</span></td>
-                      <td className="act"><AddToCartButton id={p.id} disabled={a === 'out_of_stock'} /></td>
+                      <td className="act"><AddToCartButton id={p.id} disabled={a === 'out_of_stock'} label="У кошик" /></td>
                     </tr>
                   )
                 })}
@@ -237,12 +239,20 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         )}
 
         <div className="cat-bottom">
+          <div className="cat-text">
+          {cat.intro && cat.intro !== firstSentence(cat.intro) && (
+            <section className="cat-about">
+              <h2>Як обрати: {cat.title.toLowerCase()}</h2>
+              <p>{cat.intro}</p>
+            </section>
+          )}
           {(cat.faq?.length ?? 0) > 0 && (
             <section className="faq">
               <h2>Питання про {cat.title.toLowerCase()}</h2>
               {cat.faq!.map((q) => <details key={q.id}><summary>{q.question}</summary><p>{q.answer}</p></details>)}
             </section>
           )}
+          </div>
           <aside className="ask-panel panel">
             <span className="eyebrow eyebrow-signal">ПІДБІР</span>
             <b>Не впевнені, яка модель потрібна?</b>

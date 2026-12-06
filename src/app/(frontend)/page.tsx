@@ -1,7 +1,12 @@
 import Link from 'next/link'
+import type { Category, Product } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
-import { getCatalog, modelsWord, VERTICALS } from '@/lib/catalog'
-import { ProductCard } from '@/components/ProductCard'
+import { getCatalog, modelsWord } from '@/lib/catalog'
+import { availabilityLabel, formatPrice } from '@/lib/format'
+import { firstImage, mediaUrl } from '@/lib/media'
+import { ProductCard, specValue } from '@/components/ProductCard'
+import { ProductVisual } from '@/components/ProductVisual'
+import { AddToCartButton } from '@/components/AddToCart'
 
 export const revalidate = 300
 
@@ -19,93 +24,124 @@ const steps = [
   { k: '04', title: 'Відправка Новою Поштою', text: 'Товари зі складу відправляємо в день замовлення до 16:00. Оплата при отриманні або на рахунок.' },
 ]
 
-/** Спектр із піком на 5.8 ГГц для екрана «приладу» в першому екрані. */
-const tracePath = () => {
-  const pts: string[] = []
-  for (let i = 0; i <= 120; i++) {
-    const x = (i / 120) * 560
-    const peak = 118 * Math.exp(-((i - 74) ** 2) / 14)
-    const side = 26 * Math.exp(-((i - 66) ** 2) / 6) + 22 * Math.exp(-((i - 82) ** 2) / 6)
-    const noise = 7 * Math.sin(i * 1.7) * Math.cos(i * 0.63) + 4 * Math.sin(i * 3.1)
-    const y = 170 - peak - side - noise
-    pts.push(`${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
-  }
-  return pts.join(' ')
+/** «Вимірювач потужності ВЧ ALT RF Power Meter V7» → тип і модель окремо, щоб модель була крупно. */
+const splitTitle = (title: string) => {
+  const m = title.match(/^(.*?[а-яіїєґʼ'.)])\s+([A-Z0-9].*)$/iu)
+  return m ? { kind: m[1], model: m[2] } : { kind: '', model: title }
 }
 
-const VIcon = ({ v }: { v: string }) => (
-  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="#C6FF00" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {v === 'rf' && <path d="M2 13h3l2-7 3 12 3-9 2 4h5" />}
-    {v === 'fiber' && <><circle cx="11" cy="11" r="7.5" /><circle cx="11" cy="11" r="2.5" /><path d="M11 3.5v3M11 15.5v3" /></>}
-    {v === 'electrical' && <path d="M12.5 2 5 12.5h5.5L9 20l8-11h-5.5z" />}
-    {v === 'other' && <rect x="4" y="4" width="14" height="14" rx="2" />}
-  </svg>
-)
+const catOf = (p: Product) => (typeof p.category === 'object' ? (p.category as Category) : null)
+
+/** Ключові характеристики з підписами з категорії: «Діапазон · 1 МГц–8 ГГц». */
+const labelledSpecs = (p: Product, n: number) => {
+  const defs = catOf(p)?.specFields ?? []
+  return (p.specs ?? [])
+    .map((s) => {
+      const d = defs.find((f) => f.key === s.key)
+      return d ? { key: s.key, label: d.label, value: specValue({ valueText: s.valueText, unit: d.unit }) } : null
+    })
+    .filter((x): x is { key: string; label: string; value: string } => !!x && !!x.value)
+    .slice(0, n)
+}
+
+function Pic({ p, tone, label, fit, crop }: { p: Product; tone?: 'light' | 'dark'; label?: string; fit?: 'meet' | 'slice'; crop?: boolean }) {
+  const src = mediaUrl(firstImage(p.images), 'card')
+  return src ? <img src={src} alt="" /> : <ProductVisual title={p.title} tone={tone} label={label} fit={fit} crop={crop} />
+}
 
 export default async function HomePage() {
   const payload = await getPayloadClient()
   const [cat, featured, guides] = await Promise.all([
     getCatalog(),
-    payload.find({ collection: 'products', where: { featured: { equals: true }, _status: { equals: 'published' } }, limit: 8, depth: 1 }),
+    payload.find({ collection: 'products', where: { featured: { equals: true }, _status: { equals: 'published' } }, sort: 'createdAt', limit: 8, depth: 1 }),
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 3, depth: 1 }),
   ])
   const cats = cat.top.filter((c) => c.count > 0)
   const kinds: Record<string, string> = { guide: 'Гайд', comparison: 'Порівняння', howto: 'Інструкція', review: 'Огляд' }
 
+  const inStock = (p: Product) => p.source?.availability === 'in_stock'
+  const hero = featured.docs.find((p) => inStock(p) && catOf(p)?.vertical === 'rf') ?? featured.docs[0]
+  const promo = featured.docs.find((p) => p !== hero && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero)
+  const rest = featured.docs.filter((p) => p !== hero && p !== promo)
+  const heroT = hero && splitTitle(hero.title)
+  const promoT = promo && splitTitle(promo.title)
+
   return (
     <>
-      <section className="panel hero-block">
-        <div className="wrap hero">
-          <div>
-            <span className="eyebrow eyebrow-signal">ВЧ · ОПТИКА · ЕЛЕКТРИКА</span>
-            <h1>Вимірювальні прилади для ВЧ, оптики та електрики</h1>
-            <p className="lead">
-              Вимірювачі потужності, VNA, рефлектометри OTDR, підсилювачі й антени. Реальна наявність на складі, рахунок з ПДВ
-              за хвилину і відправка Новою Поштою в день замовлення.
-            </p>
-            <div className="actions">
-              <a href="#zadacha" className="btn btn-signal">Підібрати під задачу</a>
-              <Link href="/catalog" className="btn btn-line">Відкрити каталог</Link>
-            </div>
-            <div className="readouts">
-              <div><b>{cat.inStock}</b><span>{modelsWord(cat.inStock)} на складі</span></div>
-              <div><b>16:00</b><span>відправка того ж дня</span></div>
-              <div><b>1 хв</b><span>рахунок з ПДВ на email</span></div>
-            </div>
-          </div>
-          <figure className="scope" aria-label="Ілюстрація: спектр сигналу на екрані приладу">
-            <div className="scope-row"><span>CH1 · SPAN 200 MHz</span><span>MKR <b>5.800 GHz</b></span></div>
-            <svg viewBox="0 0 560 200" aria-hidden="true">
-              <defs>
-                <linearGradient id="tr-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor="#C6FF00" stopOpacity=".22" />
-                  <stop offset="1" stopColor="#C6FF00" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {Array.from({ length: 11 }, (_, i) => <path key={`v${i}`} d={`M${i * 56} 0V200`} stroke="#1d2125" />)}
-              {Array.from({ length: 6 }, (_, i) => <path key={`h${i}`} d={`M0 ${i * 40}H560`} stroke="#1d2125" />)}
-              <path d={`${tracePath()} L560 200 L0 200 Z`} fill="url(#tr-fill)" />
-              <path d={tracePath()} fill="none" stroke="#C6FF00" strokeWidth="2" strokeLinejoin="round" />
-              <path d="M345 18V200" stroke="#C6FF00" strokeDasharray="3 5" strokeOpacity=".6" />
-              <rect x="352" y="14" width="96" height="22" rx="3" fill="#C6FF00" />
-              <text x="400" y="29" textAnchor="middle" fontSize="12" fill="#0F1113" style={{ fontFamily: 'var(--mono)' }}>+17.4 dBm</text>
-            </svg>
-            <div className="scope-row"><span>RBW 100 kHz</span><span>REF 20 dBm</span><span>ATT 30 dB</span></div>
-          </figure>
+      <section className="wrap home-top">
+        <div className="home-intro">
+          <h1>Вимірювальні прилади для ВЧ, оптики та електрики</h1>
+          <p>
+            <b>{cat.inStock} {modelsWord(cat.inStock)}</b> на складі в Україні · відправка в день замовлення · рахунок з ПДВ за хвилину
+          </p>
         </div>
-        <div className="wrap" id="zadacha">
-          <h2 className="tasks-title">Що потрібно зробити?</h2>
-          <div className="tasks">
-            {tasks.map((t) => (
-              <Link key={t.title} href={t.href} className="task">
-                <span className="k">{t.k}</span>
-                <b>{t.title}</b>
-                <span>{t.hint}</span>
-                <span className="go" aria-hidden="true">→</span>
+
+        <div className="hero-grid">
+          {hero && heroT && (
+            <article className="banner">
+              <div className="banner-copy">
+                <span className="banner-tag">Найчастіше купують для FPV і звʼязку</span>
+                {heroT.kind && <span className="banner-kind">{heroT.kind}</span>}
+                <h2><Link href={`/p/${hero.slug}`}>{heroT.model}</Link></h2>
+                <dl className="banner-specs">
+                  {labelledSpecs(hero, 4).map((s) => (
+                    <div key={s.key}><dt>{s.label}</dt><dd>{s.value}</dd></div>
+                  ))}
+                </dl>
+                <div className="banner-buy">
+                  <span className="price">{formatPrice(hero.source?.price)}<small>з ПДВ</small></span>
+                  <span className={`status status-${hero.source?.availability ?? 'out_of_stock'}`}>
+                    {inStock(hero) ? 'Є на складі · відправимо сьогодні до 16:00' : availabilityLabel(hero.source?.availability, hero.leadTimeDays)}
+                  </span>
+                </div>
+                <div className="banner-actions">
+                  <AddToCartButton id={hero.id} className="btn btn-signal" disabled={!hero.source?.price} />
+                  <Link href={`/p/${hero.slug}`} className="btn btn-line">Детальніше</Link>
+                </div>
+              </div>
+              <Link href={`/p/${hero.slug}`} className="banner-visual" tabIndex={-1} aria-hidden="true">
+                <Pic p={hero} tone="dark" label="+17.4" crop />
               </Link>
-            ))}
+            </article>
+          )}
+
+          <div className="promo-stack">
+            {promo && promoT && (
+              <Link href={`/p/${promo.slug}`} className="promo">
+                <span className="promo-copy">
+                  <span className="eyebrow">{catOf(promo)?.vertical === 'fiber' ? 'Для ВОЛЗ і провайдерів' : 'Також купують'}</span>
+                  <b>{promoT.kind ? `${promoT.kind} ${promoT.model}` : promoT.model}</b>
+                  <span className="price">{formatPrice(promo.source?.price)}</span>
+                  <span className={`status status-${promo.source?.availability ?? 'out_of_stock'}`}>{availabilityLabel(promo.source?.availability, promo.leadTimeDays)}</span>
+                </span>
+                <span className="promo-pic"><Pic p={promo} fit="slice" /></span>
+              </Link>
+            )}
+            <Link href="/#dlia-kompanii" className="promo promo-signal">
+              <span className="promo-copy">
+                <span className="eyebrow">Для ТОВ і ФОП</span>
+                <b>Рахунок з ПДВ за хвилину</b>
+                <span>Додайте товари в кошик і вкажіть ЄДРПОУ. PDF прийде на email, оплата на рахунок.</span>
+                <span className="promo-go">Як це працює →</span>
+              </span>
+            </Link>
           </div>
         </div>
+
+        <nav className="cat-row" aria-label="Категорії">
+          {cats.map((c) => (
+            <Link key={c.id} href={`/c/${c.slug}`} className="cat-pic">
+              <span className="pic"><ProductVisual title={c.title} fit="slice" /></span>
+              <b>{c.title}</b>
+              <span className="n">{c.count} {modelsWord(c.count)}</span>
+            </Link>
+          ))}
+          <Link href="/catalog" className="cat-pic cat-all">
+            <span className="pic" aria-hidden="true">→</span>
+            <b>Весь каталог</b>
+            <span className="n">{cat.total} {modelsWord(cat.total)}</span>
+          </Link>
+        </nav>
       </section>
 
       <section className="trust" aria-label="Умови">
@@ -117,37 +153,34 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="wrap section">
+      {rest.length > 0 && (
+        <section className="wrap section section-tight">
+          <div className="section-head">
+            <div><span className="eyebrow">ЧАСТО КУПУЮТЬ</span><h2>Популярні моделі</h2></div>
+            <Link href="/catalog" className="link">Весь каталог</Link>
+          </div>
+          <div className="pgrid">
+            {[...rest, ...featured.docs.filter((p) => !rest.includes(p))].slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+
+      <section className="wrap section section-tight" id="zadacha">
         <div className="section-head">
-          <div><span className="eyebrow">КАТАЛОГ</span><h2>Категорії приладів</h2></div>
-          <Link href="/catalog" className="link">Весь каталог · {cat.total} {modelsWord(cat.total)}</Link>
+          <div><span className="eyebrow">ПІДБІР ЗА ЗАДАЧЕЮ</span><h2>Що потрібно зробити?</h2></div>
+          <Link href="/guides" className="link">Гайди з вибору</Link>
         </div>
-        <div className="bento">
-          {cats.map((c, i) => (
-            <Link key={c.id} href={`/c/${c.slug}`} className={`cat-tile${i === 0 ? ' wide' : ''}`}>
-              <span className="ico"><VIcon v={c.vertical ?? 'other'} /></span>
-              <b>{c.title}</b>
-              {i === 0 && c.intro && <span className="intro">{c.intro.split('. ')[0]}.</span>}
-              <span className="meta">
-                <span>{VERTICALS.find((v) => v.id === (c.vertical ?? 'other'))?.short}</span>
-                <span>{c.count ? `${c.count} ${modelsWord(c.count)}` : 'скоро'}</span>
-              </span>
+        <div className="tasks">
+          {tasks.map((t) => (
+            <Link key={t.title} href={t.href} className="task">
+              <span className="k">{t.k}</span>
+              <b>{t.title}</b>
+              <span>{t.hint}</span>
+              <span className="go" aria-hidden="true">→</span>
             </Link>
           ))}
         </div>
       </section>
-
-      {featured.docs.length > 0 && (
-        <section className="wrap section section-tight">
-          <div className="section-head">
-            <div><span className="eyebrow">ЧАСТО КУПУЮТЬ</span><h2>Популярні моделі</h2></div>
-            <Link href="/catalog" className="link">Дивитися всі</Link>
-          </div>
-          <div className="pgrid">
-            {featured.docs.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-        </section>
-      )}
 
       <section className="panel" id="dlia-kompanii">
         <div className="wrap section">
@@ -173,7 +206,7 @@ export default async function HomePage() {
                 <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? ` · ${g.readingMinutes} хв` : ''}</span>
                 <b>{g.title}</b>
                 <p>{g.shortAnswer.length > 150 ? `${g.shortAnswer.slice(0, 150).replace(/\s+\S*$/, '')}…` : g.shortAnswer}</p>
-                {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}{g.author.jobTitle ? `, ${g.author.jobTitle.toLowerCase()}` : ''}</span>}
+                {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}{g.author.jobTitle ? `, ${g.author.jobTitle.charAt(0).toLowerCase() + g.author.jobTitle.slice(1)}` : ''}</span>}
               </Link>
             ))}
           </div>

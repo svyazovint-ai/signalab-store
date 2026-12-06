@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function DeliveryPage() {
   return (
     <>
-      <section className="panel">
+      <section className="page-top">
         <div className="wrap page-head">
           <Breadcrumbs items={[{ name: 'Доставка і оплата' }]} />
           <h1>Доставка і оплата</h1>
