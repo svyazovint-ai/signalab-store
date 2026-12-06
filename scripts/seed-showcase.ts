@@ -72,8 +72,9 @@ const v7 = await prod('Вимірювач потужності ВЧ ALT RF Power
     accessories: [att.id, cable.id],
     faq: [{ question: 'Чи працює без компʼютера?', answer: 'Так, показ на власному екрані, живлення від вбудованого акумулятора.' }],
   })
-await prod('Вимірювач потужності ВЧ ALT RF Power Meter V5', pm.id, 2900, 'in_stock', [{ key: 'freq', valueText: '1 МГц–6 ГГц' }, { key: 'power', valueText: '15' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'USB' }])
-await prod('Вимірювач потужності ВЧ 10 ГГц з дисплеєм', pm.id, 5600, 'on_order', [{ key: 'freq', valueText: '10 МГц–10 ГГц' }, { key: 'power', valueText: '20' }, { key: 'connector', valueText: 'N' }, { key: 'supply', valueText: 'акумулятор' }])
+const v5 = await prod('Вимірювач потужності ВЧ ALT RF Power Meter V5', pm.id, 2900, 'in_stock', [{ key: 'freq', valueText: '1 МГц–6 ГГц' }, { key: 'power', valueText: '15' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'USB' }])
+const pm10 = await prod('Вимірювач потужності ВЧ 10 ГГц з дисплеєм', pm.id, 5600, 'on_order', [{ key: 'freq', valueText: '10 МГц–10 ГГц' }, { key: 'power', valueText: '20' }, { key: 'connector', valueText: 'N' }, { key: 'supply', valueText: 'акумулятор' }])
+await payload.update({ collection: 'products', id: v7.id, data: { related: [v5.id, pm10.id] } as never })
 const nano = await prod('Векторний аналізатор NanoVNA-F V3', vna.id, 7800, 'in_stock', [{ key: 'freq', valueText: '1 МГц–6 ГГц' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'акумулятор' }], { featured: true, shortAnswer: 'Компактний двопортовий VNA для налаштування антен, фідерів і фільтрів.' })
 await prod('Підсилювач EDUP 5.8 ГГц, 4 Вт', amp.id, 3200, 'in_stock', [{ key: 'freq', valueText: '5.725–5.850 ГГц' }, { key: 'connector', valueText: 'SMA' }])
 await prod('Антена Vivaldi R101C', ant.id, 2700, 'on_order', [{ key: 'freq', valueText: '0.8–6 ГГц' }, { key: 'connector', valueText: 'SMA' }], { featured: true })

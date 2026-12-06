@@ -4,10 +4,6 @@ import { readCart, writeCart, type CartLine } from './AddToCart'
 
 type P = { id: number; title: string; slug: string; price: number | null; availability: string }
 const fmt = (n: number) => `${new Intl.NumberFormat('uk-UA').format(n)} ₴`
-const field: React.CSSProperties = { height: 48, border: '1px solid var(--line-2)', borderRadius: 10, padding: '0 14px', font: 'inherit', fontWeight: 400, background: '#fff' }
-const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }
-const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 14 }
-const box: React.CSSProperties = { padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }
 
 export function CartForm() {
   const [lines, setLines] = useState<CartLine[]>([])
@@ -73,86 +69,123 @@ export function CartForm() {
     }
   }
 
-  const err = (k: string) => errors[k] && <span role="alert" style={{ color: '#b42318', fontSize: 13, fontWeight: 400 }}>{errors[k]}</span>
-  const choice = (on: boolean): React.CSSProperties => ({
-    minHeight: 52, borderRadius: 10, font: 'inherit', fontWeight: 600, cursor: 'pointer', color: 'var(--ink)',
-    border: on ? '2px solid var(--accent)' : '1px solid var(--line-2)', background: on ? 'var(--accent-soft)' : '#fff',
-  })
+  const err = (k: string) => errors[k] && <span role="alert" className="err">{errors[k]}</span>
+  const count = rows.reduce((n, r) => n + r.qty, 0)
 
   if (loaded && !rows.length)
     return (
-      <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-        <b style={{ fontSize: 18 }}>Кошик порожній</b>
-        <a href="/catalog" className="btn btn-dark">Перейти в каталог</a>
+      <div className="form-card empty-cart">
+        <b>Кошик порожній</b>
+        <p className="muted">Додайте прилади з каталогу, і тут зʼявиться коротка форма заявки та рахунок з ПДВ.</p>
+        <a href="/catalog" className="btn btn-ink">Перейти в каталог</a>
       </div>
     )
 
   return (
     <form onSubmit={submit} className="layout-side" noValidate>
-      <div className="main" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <section className="card" style={box}>
-          <h2 style={{ fontSize: 20 }}>1. Хто купує</h2>
-          <div role="group" aria-label="Тип покупця" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-            <button type="button" aria-pressed={!org} style={choice(!org)} onClick={() => { setOrg(false); setPayment('cod') }}>Фізична особа</button>
-            <button type="button" aria-pressed={org} style={choice(org)} onClick={() => { setOrg(true); setPayment('invoice') }}>Організація або ФОП</button>
+      <div className="form-steps">
+        <section className="form-card">
+          <h2><span className="k">01</span>Хто купує</h2>
+          <div className="seg" role="group" aria-label="Тип покупця">
+            <button type="button" aria-pressed={!org} onClick={() => { setOrg(false); setPayment('cod') }}>Фізична особа</button>
+            <button type="button" aria-pressed={org} onClick={() => { setOrg(true); setPayment('invoice') }}>ТОВ або ФОП</button>
           </div>
           {org && (
-            <div style={grid}>
-              <label style={lbl}>ЄДРПОУ або ІПН<input name="edrpou" inputMode="numeric" placeholder="8 або 10 цифр" style={field} />{err('edrpou')}</label>
-              <label style={lbl}>Назва організації<input name="organizationName" style={field} /></label>
+            <div className="fgrid">
+              <label className="field">
+                <span>ЄДРПОУ або ІПН <span className="req">обовʼязково</span></span>
+                <input className="input" name="edrpou" inputMode="numeric" placeholder="8 або 10 цифр" />
+                <span className="hint">Впишемо в рахунок і видаткову накладну</span>
+                {err('edrpou')}
+              </label>
+              <label className="field">
+                <span>Назва організації <span className="req">необовʼязково</span></span>
+                <input className="input" name="organizationName" placeholder="ТОВ «...» або ФОП Прізвище" />
+              </label>
             </div>
           )}
-          <div style={grid}>
-            <label style={lbl}>Прізвище та імʼя<input name="contactName" autoComplete="name" required style={field} />{err('contactName')}</label>
-            <label style={lbl}>Телефон<input name="phone" type="tel" placeholder="+380" autoComplete="tel" required style={field} />{err('phone')}</label>
-            <label style={lbl}>Email{payment === 'invoice' ? ' для рахунку' : ''}<input name="email" type="email" autoComplete="email" style={field} />{err('email')}</label>
+          <div className="fgrid">
+            <label className="field">
+              <span>Прізвище та імʼя <span className="req">обовʼязково</span></span>
+              <input className="input" name="contactName" autoComplete="name" required />
+              {err('contactName')}
+            </label>
+            <label className="field">
+              <span>Телефон <span className="req">обовʼязково</span></span>
+              <input className="input" name="phone" type="tel" placeholder="+380" autoComplete="tel" required />
+              <span className="hint">Лише щоб підтвердити наявність і термін. Без розсилок.</span>
+              {err('phone')}
+            </label>
+            <label className="field">
+              <span>Email <span className="req">{payment === 'invoice' ? 'для рахунку' : 'необовʼязково'}</span></span>
+              <input className="input" name="email" type="email" autoComplete="email" />
+              {payment === 'invoice' && <span className="hint">Сюди одразу прийде PDF-рахунок</span>}
+              {err('email')}
+            </label>
           </div>
-          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: -9999, width: 1, height: 1 }} />
+          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
         </section>
-        <section className="card" style={box}>
-          <h2 style={{ fontSize: 20 }}>2. Доставка Новою Поштою</h2>
-          <div style={grid}>
-            <label style={lbl}>Місто<input name="city" style={field} /></label>
-            <label style={lbl}>Відділення або поштомат<input name="warehouse" placeholder="Номер або адреса" style={field} /></label>
+
+        <section className="form-card">
+          <h2><span className="k">02</span>Доставка Новою Поштою</h2>
+          <div className="fgrid">
+            <label className="field">
+              <span>Місто <span className="req">необовʼязково</span></span>
+              <input className="input" name="city" placeholder="Почніть вводити назву" autoComplete="address-level2" />
+            </label>
+            <label className="field">
+              <span>Відділення або поштомат <span className="req">необовʼязково</span></span>
+              <input className="input" name="warehouse" placeholder="Номер або адреса" />
+            </label>
           </div>
+          <p className="hint-line">Не знаєте відділення? Залиште порожнім, уточнимо при дзвінку.</p>
         </section>
-        <section className="card" style={box}>
-          <h2 style={{ fontSize: 20 }}>3. Оплата</h2>
+
+        <section className="form-card">
+          <h2><span className="k">03</span>Оплата</h2>
           {(['cod', 'invoice'] as const).map((v) => (
-            <label key={v} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '14px 16px', border: '1px solid var(--line-2)', borderRadius: 10 }}>
-              <input type="radio" name="payment-ui" checked={payment === v} onChange={() => setPayment(v)} style={{ width: 18, height: 18, marginTop: 3, accentColor: 'var(--accent)' }} />
+            <label key={v} className="radio-card">
+              <input type="radio" name="payment-ui" checked={payment === v} onChange={() => setPayment(v)} />
               <span>
-                <b>{v === 'cod' ? 'Накладений платіж' : org ? 'Безготівковий рахунок з ПДВ' : 'Оплата на рахунок (IBAN)'}</b><br />
-                <span style={{ color: 'var(--muted)' }}>{v === 'cod' ? 'Оплата при отриманні у відділенні' : 'PDF-рахунок прийде на email одразу після заявки'}</span>
+                <b>{v === 'cod' ? 'Післяплата при отриманні' : org ? 'Безготівковий рахунок з ПДВ' : 'Оплата на рахунок (IBAN)'}</b>
+                <span className="muted">{v === 'cod' ? 'Оплачуєте у відділенні Нової Пошти після огляду' : 'PDF-рахунок приходить на email одразу після заявки'}</span>
               </span>
             </label>
           ))}
-          <label style={lbl}>Коментар до заявки<textarea name="comment" rows={3} style={{ ...field, height: 'auto', padding: '12px 14px', resize: 'vertical' }} /></label>
+          <label className="field">
+            <span>Коментар <span className="req">необовʼязково</span></span>
+            <textarea className="input" name="comment" rows={3} placeholder="Наприклад: потрібен до пʼятниці, або з яким обладнанням буде працювати" />
+          </label>
         </section>
       </div>
-      <aside className="card side" style={{ ...box, maxWidth: 420, flexBasis: 340 }}>
-        <h2 style={{ fontSize: 20 }}>Ваш кошик</h2>
-        {!loaded && <p>Завантаження…</p>}
-        {rows.map((r) => (
-          <div key={r.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 14, borderBottom: '1px solid var(--soft)' }}>
-            <a href={`/p/${r.p!.slug}`} style={{ fontWeight: 600, lineHeight: 1.3 }}>{r.p!.title}</a>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <button type="button" aria-label="Менше" onClick={() => update(r.id, r.qty - 1)} className="btn card" style={{ minHeight: 44, width: 44, padding: 0 }}>−</button>
-                <span className="mono" aria-live="polite">{r.qty}</span>
-                <button type="button" aria-label="Більше" onClick={() => update(r.id, r.qty + 1)} className="btn card" style={{ minHeight: 44, width: 44, padding: 0 }}>+</button>
-              </span>
-              <b>{r.p!.price ? fmt(r.p!.price * r.qty) : 'Ціну уточнимо'}</b>
+
+      <aside className="form-card sticky-side order-summary">
+        <h2>Ваше замовлення <span className="k">{count} шт</span></h2>
+        {!loaded && <p className="muted">Завантаження…</p>}
+        <div className="sum-lines">
+          {rows.map((r) => (
+            <div key={r.id} className="sum-line">
+              <a href={`/p/${r.p!.slug}`}>{r.p!.title}</a>
+              <div className="sum-row">
+                <span className="qty">
+                  <button type="button" aria-label="Менше" onClick={() => update(r.id, r.qty - 1)}>−</button>
+                  <span aria-live="polite">{r.qty}</span>
+                  <button type="button" aria-label="Більше" onClick={() => update(r.id, r.qty + 1)}>+</button>
+                </span>
+                <b className="mono">{r.p!.price ? fmt(r.p!.price * r.qty) : 'Ціну уточнимо'}</b>
+              </div>
             </div>
-          </div>
-        ))}
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-2)', fontSize: 15 }}><span>Доставка</span><span>за тарифами Нової Пошти</span></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><b>Разом</b><b style={{ fontSize: 28 }}>{fmt(total)}</b></div>
+          ))}
+        </div>
+        <dl className="sum-facts">
+          <dt>Доставка</dt><dd>за тарифами Нової Пошти</dd>
+          <dt>Разом з ПДВ</dt><dd className="price">{fmt(total)}</dd>
+        </dl>
         {err('items')}{err('form')}
-        <button type="submit" className="btn btn-accent" disabled={sending || !rows.length} style={{ minHeight: 54 }}>
+        <button type="submit" className="btn btn-signal btn-block" disabled={sending || !rows.length}>
           {sending ? 'Надсилаємо…' : payment === 'invoice' ? 'Надіслати заявку і отримати рахунок' : 'Надіслати заявку'}
         </button>
-        <p style={{ fontSize: 14, color: 'var(--ink-2)' }}>Онлайн-оплати немає. Після заявки менеджер підтвердить наявність і термін відправки.</p>
+        <p className="muted small">Онлайн-оплати немає. Менеджер підтвердить наявність і термін відправки у робочий час.</p>
       </aside>
     </form>
   )

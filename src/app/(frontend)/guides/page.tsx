@@ -14,21 +14,29 @@ const kinds: Record<string, string> = { guide: 'Гайд', comparison: 'Порі
 
 export default async function GuidesPage() {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 100, depth: 0 })
+  const res = await payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 100, depth: 1 })
   return (
-    <div className="wrap">
-      <Breadcrumbs items={[{ name: 'Гайди' }]} />
-      <h1 style={{ fontSize: 40, marginBottom: 24 }}>Гайди від інженера</h1>
-      <div className="grid" style={{ ['--min' as string]: '340px', gap: 20 }}>
-        {res.docs.map((g) => (
-          <Link key={g.id} href={`/guides/${g.slug}`} className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>{kinds[g.kind ?? 'guide']}{g.readingMinutes ? ` · ${g.readingMinutes} хв` : ''}</span>
-            <b style={{ fontSize: 20, lineHeight: 1.3 }}>{g.title}</b>
-            <span style={{ fontSize: 15, color: 'var(--ink-2)' }}>{g.shortAnswer.slice(0, 180)}</span>
-          </Link>
-        ))}
-        {res.docs.length === 0 && <p>Перші гайди скоро зʼявляться.</p>}
+    <>
+      <section className="panel">
+        <div className="wrap page-head">
+          <Breadcrumbs items={[{ name: 'Гайди' }]} />
+          <h1>Гайди від інженера</h1>
+          <p className="lead">Коротка відповідь на початку кожного гайду, далі деталі, таблиці порівняння і прилади, які ми радимо під задачу.</p>
+        </div>
+      </section>
+      <div className="wrap section section-tight">
+        <div className="guide-grid">
+          {res.docs.map((g) => (
+            <Link key={g.id} href={`/guides/${g.slug}`} className="guide-card">
+              <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? ` · ${g.readingMinutes} хв` : ''}</span>
+              <b>{g.title}</b>
+              <p>{g.shortAnswer.length > 180 ? `${g.shortAnswer.slice(0, 180).replace(/\s+\S*$/, '')}…` : g.shortAnswer}</p>
+              {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}</span>}
+            </Link>
+          ))}
+          {res.docs.length === 0 && <p>Перші гайди скоро зʼявляться.</p>}
+        </div>
       </div>
-    </div>
+    </>
   )
 }

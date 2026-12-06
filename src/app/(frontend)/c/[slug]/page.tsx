@@ -3,9 +3,14 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { Category, Product } from '@/payload-types'
 import { getPayloadClient, SITE_URL } from '@/lib/payload'
-import { formatPrice } from '@/lib/format'
+import { availabilityLabel, formatPrice } from '@/lib/format'
+import { firstImage, mediaUrl } from '@/lib/media'
+import { getCatalog, modelsWord } from '@/lib/catalog'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
-import { ProductCard } from '@/components/ProductCard'
+import { ProductCard, specValue } from '@/components/ProductCard'
+import { ProductVisual } from '@/components/ProductVisual'
+import { AddToCartButton } from '@/components/AddToCart'
+import { AutoSubmitForm } from '@/components/AutoSubmitForm'
 import { JsonLd } from '@/components/JsonLd'
 
 type Params = Promise<{ slug: string }>
@@ -27,7 +32,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const sp = await searchParams
   const cat = await getCategory(slug)
   if (!cat) return {}
-  const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || k === 'stock' || k === 'sort' || k === 'page')
+  const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || ['stock', 'sort', 'page', 'view'].includes(k))
   return {
     title: cat.meta?.title || cat.title,
     description: cat.meta?.description || cat.intro || undefined,
@@ -43,37 +48,41 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const cat = await getCategory(slug)
   if (!cat) notFound()
   const payload = await getPayloadClient()
+  const catalog = await getCatalog()
 
-  const children = await payload.find({ collection: 'categories', where: { parent: { equals: cat.id } }, sort: 'sortOrder', depth: 0, limit: 50 })
-  const ids = [cat.id, ...children.docs.map((c) => c.id)]
+  const children = catalog.all.filter((c) => c.parent === cat.id)
+  const parent = cat.parent && typeof cat.parent === 'object' ? cat.parent : null
+  const nav = children.length
+    ? children
+    : catalog.all.filter((c) => (parent ? c.parent === parent.id : !c.parent && (c.vertical ?? 'other') === (cat.vertical ?? 'other')))
+  const ids = [cat.id, ...children.map((c) => c.id)]
   const all = (
-    await payload.find({
-      collection: 'products',
-      where: { category: { in: ids }, _status: { equals: 'published' } },
-      limit: 1000,
-      depth: 1,
-    })
+    await payload.find({ collection: 'products', where: { category: { in: ids }, _status: { equals: 'published' } }, limit: 1000, depth: 1 })
   ).docs as Product[]
 
-  const defs = (cat.specFields ?? []).filter((d) => d.filterable)
-  const cardKeys = (cat.specFields ?? []).filter((d) => d.showInCard).map((d) => d.key)
-  const compareDefs = (cat.specFields ?? []).filter((d) => d.showInCompare).slice(0, 6)
+  const specDefs = cat.specFields ?? []
+  const defs = specDefs.filter((d) => d.filterable)
+  const colDefs = (specDefs.some((d) => d.showInCompare) ? specDefs.filter((d) => d.showInCompare) : specDefs.filter((d) => d.showInCard)).slice(0, 4)
+  const cardKeys = specDefs.filter((d) => d.showInCard).map((d) => d.key)
 
   // Фасети: значення кожної характеристики-фільтра з кількістю товарів.
-  const facets = defs.map((d) => {
-    const counts = new Map<string, number>()
-    for (const p of all) {
-      const v = p.specs?.find((s) => s.key === d.key)?.valueText
-      if (v) counts.set(v, (counts.get(v) ?? 0) + 1)
-    }
-    const values = [...counts.entries()].sort((a, b) => {
-      const na = parseFloat(a[0]), nb = parseFloat(b[0])
-      return d.type === 'number' && !isNaN(na) && !isNaN(nb) ? na - nb : a[0].localeCompare(b[0], 'uk')
+  const facets = defs
+    .map((d) => {
+      const counts = new Map<string, number>()
+      for (const p of all) {
+        const v = p.specs?.find((s) => s.key === d.key)?.valueText
+        if (v) counts.set(v, (counts.get(v) ?? 0) + 1)
+      }
+      const values = [...counts.entries()].sort((a, b) => {
+        const na = parseFloat(a[0]), nb = parseFloat(b[0])
+        return d.type === 'number' && !isNaN(na) && !isNaN(nb) ? na - nb : a[0].localeCompare(b[0], 'uk')
+      })
+      return { def: d, values, selected: asArray(sp[`f_${d.key}`]) }
     })
-    return { def: d, values, selected: asArray(sp[`f_${d.key}`]) }
-  })
+    .filter((f) => f.values.length > 1 || f.selected.length)
 
   const onlyStock = sp.stock === '1'
+  const view = sp.view === 'cards' ? 'cards' : 'table'
   let list = all.filter((p) => {
     if (onlyStock && p.source?.availability !== 'in_stock') return false
     return facets.every((f) => !f.selected.length || f.selected.includes(p.specs?.find((s) => s.key === f.def.key)?.valueText ?? ''))
@@ -88,116 +97,160 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
-  const parent = cat.parent && typeof cat.parent === 'object' ? cat.parent : null
-  const pageHref = (n: number) => {
+  const href = (change: (q: URLSearchParams) => void) => {
     const q = new URLSearchParams()
     for (const [k, v] of Object.entries(sp)) if (k !== 'page') asArray(v).forEach((x) => q.append(k, x))
-    if (n > 1) q.set('page', String(n))
+    change(q)
     const s = q.toString()
     return `/c/${cat.slug}${s ? `?${s}` : ''}`
   }
+  const without = (key: string, value: string) =>
+    href((q) => {
+      const rest = q.getAll(key).filter((x) => x !== value)
+      q.delete(key)
+      rest.forEach((x) => q.append(key, x))
+    })
+  const applied = [
+    ...(onlyStock ? [{ label: 'Лише на складі', href: without('stock', '1') }] : []),
+    ...facets.flatMap((f) => f.selected.map((v) => ({ label: `${f.def.label}: ${specValue({ valueText: v, unit: f.def.unit })}`, href: without(`f_${f.def.key}`, v) }))),
+  ]
+  const inStockCount = all.filter((p) => p.source?.availability === 'in_stock').length
 
   return (
-    <div className="wrap">
-      <Breadcrumbs items={[...(parent ? [{ name: parent.title, href: `/c/${parent.slug}` }] : []), { name: cat.title }]} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
-        <h1 style={{ fontSize: 'clamp(30px, 4vw, 40px)' }}>{cat.title}</h1>
-        {cat.intro && <p className="lead">{cat.intro}</p>}
-      </div>
-
-      {children.docs.length > 0 && (
-        <nav aria-label="Підкатегорії" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
-          {children.docs.map((c) => (
-            <Link key={c.id} href={`/c/${c.slug}`} className="card" style={{ minHeight: 40, padding: '8px 16px', borderRadius: 20, fontSize: 14, fontWeight: 500 }}>{c.title}</Link>
-          ))}
-        </nav>
-      )}
-
-      <div className="layout-side">
-        <form className="card side" method="get" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <b style={{ fontSize: 17 }}>Фільтри</b>
-            <Link href={`/c/${cat.slug}`} className="link-accent" style={{ fontSize: 14 }}>Скинути</Link>
-          </div>
-          <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-            <legend style={{ fontWeight: 600, marginBottom: 10 }}>Наявність</legend>
-            <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 32 }}>
-              <input type="checkbox" name="stock" value="1" defaultChecked={onlyStock} style={{ width: 18, height: 18, accentColor: 'var(--accent)' }} />
-              Є на складі
-            </label>
-          </fieldset>
-          {facets.filter((f) => f.values.length > 1).map((f) => (
-            <fieldset key={f.def.key} style={{ border: 0, margin: 0, padding: 0 }}>
-              <legend style={{ fontWeight: 600, marginBottom: 10 }}>{f.def.label}{f.def.unit ? `, ${f.def.unit}` : ''}</legend>
-              {f.values.map(([v, n]) => (
-                <label key={v} style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 32 }}>
-                  <input type="checkbox" name={`f_${f.def.key}`} value={v} defaultChecked={f.selected.includes(v)} style={{ width: 18, height: 18, accentColor: 'var(--accent)' }} />
-                  <span style={{ flex: 1 }}>{v}</span>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>{n}</span>
-                </label>
-              ))}
-            </fieldset>
-          ))}
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600 }}>
-            Сортування
-            <select name="sort" defaultValue={sort} style={{ height: 44, border: '1px solid var(--line-2)', borderRadius: 8, padding: '0 10px', font: 'inherit', background: '#fff' }}>
-              <option value="stock">Спершу в наявності</option>
-              <option value="price_asc">Ціна: від дешевих</option>
-              <option value="price_desc">Ціна: від дорогих</option>
-            </select>
-          </label>
-          <button type="submit" className="btn btn-dark">Показати</button>
-        </form>
-
-        <div className="main" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <p style={{ color: 'var(--ink-2)' }}>Знайдено товарів: {list.length}</p>
-          {shown.length ? (
-            <div className="grid" style={{ ['--min' as string]: '250px' }}>
-              {shown.map((p) => <ProductCard key={p.id} product={p} cardSpecKeys={cardKeys} />)}
-            </div>
-          ) : (
-            <div className="card" style={{ padding: 24 }}>За цими фільтрами нічого немає. <Link href={`/c/${cat.slug}`} className="link-accent">Скинути фільтри</Link></div>
-          )}
-          {pages > 1 && (
-            <nav aria-label="Сторінки" style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                <Link key={n} href={pageHref(n)} aria-current={n === page ? 'page' : undefined} className={n === page ? 'btn btn-dark' : 'btn card'} style={{ minWidth: 44, padding: '0 12px' }}>{n}</Link>
+    <>
+      <section className="panel">
+        <div className="wrap page-head">
+          <Breadcrumbs items={[{ name: 'Каталог', href: '/catalog' }, ...(parent ? [{ name: parent.title, href: `/c/${parent.slug}` }] : []), { name: cat.title }]} />
+          <h1>{cat.title}</h1>
+          {cat.intro && <p className="lead">{cat.intro}</p>}
+          {nav.length > 1 && (
+            <nav className="subcats" aria-label="Суміжні категорії">
+              {nav.map((c) => (
+                <Link key={c.id} href={`/c/${c.slug}`} aria-current={c.id === cat.id ? 'page' : undefined}>
+                  {c.title} <span>{c.count}</span>
+                </Link>
               ))}
             </nav>
           )}
         </div>
+      </section>
+
+      <div className="filterbar">
+        <div className="wrap">
+          <AutoSubmitForm method="get" action={`/c/${cat.slug}`}>
+            {view === 'cards' && <input type="hidden" name="view" value="cards" />}
+            <label className={`toggle${onlyStock ? ' on' : ''}`}>
+              <input type="checkbox" name="stock" value="1" defaultChecked={onlyStock} data-auto />
+              На складі <span className="n">{inStockCount}</span>
+            </label>
+            {facets.map((f) => (
+              <details key={f.def.key} className={`fdrop${f.selected.length ? ' active' : ''}`}>
+                <summary>
+                  {f.def.label}
+                  {f.selected.length > 0 && <span className="cnt">{f.selected.length}</span>}
+                </summary>
+                <div className="pop">
+                  {f.values.map(([v, n]) => (
+                    <label key={v} className="opt">
+                      <input type="checkbox" name={`f_${f.def.key}`} value={v} defaultChecked={f.selected.includes(v)} />
+                      {specValue({ valueText: v, unit: f.def.unit })}
+                      <span className="n">{n}</span>
+                    </label>
+                  ))}
+                  <button type="submit" className="btn btn-ink btn-sm">Показати</button>
+                </div>
+              </details>
+            ))}
+            <div className="fbar-right">
+              <label className="sr-only" htmlFor="sort">Сортування</label>
+              <select id="sort" name="sort" defaultValue={sort} className="select" data-auto>
+                <option value="stock">Спершу в наявності</option>
+                <option value="price_asc">Ціна: від дешевих</option>
+                <option value="price_desc">Ціна: від дорогих</option>
+              </select>
+              <noscript><button type="submit" className="btn btn-ink btn-sm">Показати</button></noscript>
+            </div>
+          </AutoSubmitForm>
+        </div>
       </div>
 
-      {compareDefs.length > 0 && all.length > 1 && (
-        <section className="card" style={{ padding: 28, marginTop: 32 }}>
-          <h2 style={{ fontSize: 26, marginBottom: 16 }}>Порівняння моделей</h2>
-          <div className="table-box">
-            <table className="table">
+      <div className="wrap">
+        {applied.length > 0 && (
+          <div className="applied">
+            {applied.map((t) => <Link key={t.href + t.label} href={t.href} className="tag" aria-label={`Прибрати фільтр ${t.label}`}>{t.label}</Link>)}
+            <Link href={`/c/${cat.slug}`} className="link">Скинути все</Link>
+          </div>
+        )}
+        <div className="results-meta">
+          <span>Знайдено <b className="num">{list.length}</b> {modelsWord(list.length)}</span>
+          <nav className="view-toggle" aria-label="Вигляд списку">
+            <Link href={href((q) => q.delete('view'))} aria-current={view === 'table' ? 'true' : undefined}>Таблиця</Link>
+            <Link href={href((q) => q.set('view', 'cards'))} aria-current={view === 'cards' ? 'true' : undefined}>Картки</Link>
+          </nav>
+        </div>
+
+        {shown.length === 0 ? (
+          <div className="empty">За цими фільтрами нічого немає. <Link href={`/c/${cat.slug}`} className="link">Скинути фільтри</Link> або запитайте інженера: підберемо аналог.</div>
+        ) : view === 'cards' ? (
+          <div className="pgrid">{shown.map((p) => <ProductCard key={p.id} product={p} cardSpecKeys={cardKeys} />)}</div>
+        ) : (
+          <div className="ptable-box">
+            <table className="ptable">
               <thead>
-                <tr><th>Модель</th>{compareDefs.map((d) => <th key={d.key}>{d.label}{d.unit ? `, ${d.unit}` : ''}</th>)}<th>Ціна</th></tr>
+                <tr>
+                  <th aria-label="Фото" />
+                  <th>Модель</th>
+                  {colDefs.map((d) => <th key={d.key}>{d.label}{d.unit ? `, ${d.unit}` : ''}</th>)}
+                  <th>Наявність</th>
+                  <th className="r">Ціна з ПДВ</th>
+                  <th aria-label="Дія" />
+                </tr>
               </thead>
               <tbody>
-                {all.slice(0, 12).map((p) => (
-                  <tr key={p.id}>
-                    <td><Link href={`/p/${p.slug}`} style={{ fontWeight: 600 }}>{p.title}</Link></td>
-                    {compareDefs.map((d) => <td key={d.key} className="mono">{p.specs?.find((s) => s.key === d.key)?.valueText ?? '—'}</td>)}
-                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatPrice(p.source?.price)}</td>
-                  </tr>
-                ))}
+                {shown.map((p) => {
+                  const src = mediaUrl(firstImage(p.images), 'thumb')
+                  const a = p.source?.availability ?? 'out_of_stock'
+                  return (
+                    <tr key={p.id}>
+                      <td className="thumbc"><Link href={`/p/${p.slug}`} className="thumb" tabIndex={-1} aria-hidden="true">{src ? <img src={src} alt="" /> : <ProductVisual title={p.title} />}</Link></td>
+                      <td className="model"><Link href={`/p/${p.slug}`}>{p.title}</Link>{p.source?.sku && <small>{p.source.sku}</small>}</td>
+                      {colDefs.map((d, i) => (
+                        <td key={d.key} className={`v${i === 0 ? ' keep' : ''}`}>{p.specs?.find((s) => s.key === d.key)?.valueText ?? '—'}</td>
+                      ))}
+                      <td className="stock"><span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span></td>
+                      <td className="r"><span className="price">{formatPrice(p.source?.price)}</span></td>
+                      <td className="act"><AddToCartButton id={p.id} disabled={a === 'out_of_stock'} /></td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
-        </section>
-      )}
+        )}
 
-      {(cat.faq?.length ?? 0) > 0 && (
-        <section className="faq" style={{ marginTop: 32, maxWidth: 860 }}>
-          <h2 style={{ fontSize: 26, marginBottom: 12 }}>Питання про {cat.title.toLowerCase()}</h2>
-          {cat.faq!.map((q) => (
-            <details key={q.id} className="card"><summary>{q.question}</summary><p>{q.answer}</p></details>
-          ))}
-        </section>
-      )}
+        {pages > 1 && (
+          <nav aria-label="Сторінки" className="pager">
+            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+              <Link key={n} href={href((q) => n > 1 && q.set('page', String(n)))} aria-current={n === page ? 'page' : undefined}>{n}</Link>
+            ))}
+          </nav>
+        )}
+
+        <div className="cat-bottom">
+          {(cat.faq?.length ?? 0) > 0 && (
+            <section className="faq">
+              <h2>Питання про {cat.title.toLowerCase()}</h2>
+              {cat.faq!.map((q) => <details key={q.id}><summary>{q.question}</summary><p>{q.answer}</p></details>)}
+            </section>
+          )}
+          <aside className="ask-panel panel">
+            <span className="eyebrow eyebrow-signal">ПІДБІР</span>
+            <b>Не впевнені, яка модель потрібна?</b>
+            <p>Напишіть, що і на якій частоті міряєте. Інженер відповість у робочий час і порадить, з чим сумісно.</p>
+            <a href="#" className="btn btn-signal">Запитати інженера</a>
+          </aside>
+        </div>
+      </div>
 
       <JsonLd
         data={{
@@ -209,6 +262,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           itemListElement: shown.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/p/${p.slug}`, name: p.title })),
         }}
       />
-    </div>
+    </>
   )
 }

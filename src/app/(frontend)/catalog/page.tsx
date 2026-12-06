@@ -1,49 +1,53 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import type { Category } from '@/payload-types'
-import { getPayloadClient } from '@/lib/payload'
+import { getCatalog, modelsWord, VERTICALS } from '@/lib/catalog'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 
 export const revalidate = 600
 export const metadata: Metadata = {
   title: 'Каталог вимірювальних приладів',
-  description: 'ВЧ-вимірювання, оптика, електрика: усі категорії магазину.',
+  description: 'ВЧ-вимірювання, оптичні мережі, електрика: усі категорії магазину з наявністю на складі.',
   alternates: { canonical: '/catalog' },
 }
 
-const groups = [
-  { id: 'rf', title: 'ВЧ-вимірювання і радіо' },
-  { id: 'fiber', title: 'Оптика' },
-  { id: 'electrical', title: 'Електрика' },
-  { id: 'other', title: 'Інше' },
-]
-
 export default async function CatalogPage() {
-  const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'categories', sort: 'sortOrder', limit: 500, depth: 0 })
-  const top = res.docs.filter((c) => !c.parent) as Category[]
-  const childrenOf = (id: number) => res.docs.filter((c) => c.parent === id)
+  const cat = await getCatalog()
   return (
-    <div className="wrap">
-      <Breadcrumbs items={[{ name: 'Каталог' }]} />
-      <h1 style={{ fontSize: 40, marginBottom: 24 }}>Каталог</h1>
-      {groups.map((g) => {
-        const cats = top.filter((c) => (c.vertical ?? 'other') === g.id)
-        if (!cats.length) return null
-        return (
-          <section key={g.id} id={g.id} style={{ marginBottom: 40 }}>
-            <h2 style={{ fontSize: 26, marginBottom: 16 }}>{g.title}</h2>
-            <div className="grid">
-              {cats.map((c) => (
-                <div key={c.id} className="card tile">
-                  <Link href={`/c/${c.slug}`}><b>{c.title}</b></Link>
-                  {childrenOf(c.id).map((s) => <Link key={s.id} href={`/c/${s.slug}`} style={{ fontSize: 14, color: 'var(--ink-2)' }}>{s.title}</Link>)}
-                </div>
-              ))}
-            </div>
-          </section>
-        )
-      })}
-    </div>
+    <>
+      <section className="panel">
+        <div className="wrap page-head">
+          <Breadcrumbs items={[{ name: 'Каталог' }]} />
+          <h1>Каталог</h1>
+          <p className="lead">{cat.total} {modelsWord(cat.total)}, з них {cat.inStock} на складі в Україні. Оберіть категорію або задачу.</p>
+          <nav className="subcats" aria-label="Напрями">
+            {VERTICALS.filter((v) => cat.top.some((c) => (c.vertical ?? 'other') === v.id)).map((v) => <a key={v.id} href={`#${v.id}`}>{v.title}</a>)}
+          </nav>
+        </div>
+      </section>
+      <div className="wrap">
+        {VERTICALS.map((v) => {
+          const list = cat.top.filter((c) => (c.vertical ?? 'other') === v.id)
+          if (!list.length) return null
+          return (
+            <section key={v.id} id={v.id} className="section section-tight">
+              <div className="section-head"><h2>{v.title}</h2></div>
+              <div className="bento">
+                {list.map((c) => {
+                  const kids = cat.all.filter((x) => x.parent === c.id)
+                  return (
+                    <Link key={c.id} href={`/c/${c.slug}`} className="cat-tile">
+                      <b>{c.title}</b>
+                      {c.intro && <span className="intro">{c.intro.split('. ')[0]}.</span>}
+                      {kids.length > 0 && <span className="intro">{kids.map((k) => k.title).join(' · ')}</span>}
+                      <span className="meta"><span>{c.inStock} на складі</span><span>{c.count ? `${c.count} ${modelsWord(c.count)}` : 'скоро'}</span></span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    </>
   )
 }

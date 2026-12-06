@@ -1,14 +1,16 @@
 import React from 'react'
-import type { Metadata } from 'next'
-import { Onest, IBM_Plex_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Geist, Geist_Mono } from 'next/font/google'
 import './styles.css'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { JsonLd } from '@/components/JsonLd'
 import { SITE_URL, getSettings } from '@/lib/payload'
 
-const onest = Onest({ subsets: ['cyrillic', 'latin'], variable: '--font-onest', display: 'swap' })
-const plexMono = IBM_Plex_Mono({ subsets: ['cyrillic', 'latin'], weight: ['400', '500'], variable: '--font-plex-mono', display: 'swap' })
+const geist = Geist({ subsets: ['cyrillic', 'latin'], variable: '--font-geist', display: 'swap' })
+const geistMono = Geist_Mono({ subsets: ['cyrillic', 'latin'], variable: '--font-geist-mono', display: 'swap' })
+
+export const viewport: Viewport = { themeColor: '#0e1012' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings()
@@ -24,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings()
   return (
-    <html lang="uk" className={`${onest.variable} ${plexMono.variable}`}>
+    <html lang="uk" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         <Header />
         <main>{children}</main>

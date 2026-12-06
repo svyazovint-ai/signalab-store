@@ -5,8 +5,13 @@ export const metadata: Metadata = { title: 'Кошик і заявка', robots:
 
 export default function CartPage() {
   return (
-    <div className="wrap" style={{ paddingBlock: 32, display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <h1 style={{ fontSize: 36 }}>Оформлення заявки</h1>
+    <div className="wrap cart-page">
+      <div className="cart-head">
+        <h1>Оформлення заявки</h1>
+        <ol className="progress" aria-label="Кроки">
+          <li aria-current="step">Заявка</li><li>Рахунок PDF</li><li>Підтвердження</li><li>Відправка</li>
+        </ol>
+      </div>
       <CartForm />
     </div>
   )
