@@ -588,6 +588,7 @@ export interface OrderRequest {
   id: number;
   number?: string | null;
   seq?: number | null;
+  accessToken?: string | null;
   status?: ('new' | 'confirmed' | 'awaiting_payment' | 'shipped' | 'completed' | 'cancelled') | null;
   buyerType: 'person' | 'organization';
   edrpou?: string | null;
@@ -1245,6 +1246,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface OrderRequestsSelect<T extends boolean = true> {
   number?: T;
   seq?: T;
+  accessToken?: T;
   status?: T;
   buyerType?: T;
   edrpou?: T;

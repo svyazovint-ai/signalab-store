@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto'
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import { canHandleOrders, isAdmin } from '../access'
 
@@ -12,7 +13,7 @@ const assignNumber: CollectionBeforeChangeHook = async ({ data, operation, req }
     req,
   })
   const seq = ((last.docs[0]?.seq as number | undefined) ?? 1000) + 1
-  return { ...data, seq, number: `SL-${seq}` }
+  return { ...data, seq, number: `SL-${seq}`, accessToken: data.accessToken || randomBytes(18).toString('base64url') }
 }
 
 const computeTotal: CollectionBeforeChangeHook = ({ data }) => {
@@ -40,6 +41,8 @@ export const OrderRequests: CollectionConfig = {
   fields: [
     { name: 'number', label: 'Номер', type: 'text', unique: true, admin: { readOnly: true, position: 'sidebar' } },
     { name: 'seq', type: 'number', index: true, admin: { hidden: true } },
+    // Секрет для посилання на PDF-рахунок у листі покупцю.
+    { name: 'accessToken', type: 'text', index: true, admin: { hidden: true }, access: { read: () => false } },
     {
       name: 'status',
       label: 'Статус',

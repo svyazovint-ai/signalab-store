@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // pdfkit читає свої файли шрифтів з диска, тому не бандлимо його.
+  serverExternalPackages: ['pdfkit'],
   images: {
     localPatterns: [
       {
