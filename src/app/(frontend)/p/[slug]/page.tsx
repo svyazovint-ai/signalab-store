@@ -10,6 +10,9 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { AddToCart } from '@/components/AddToCart'
 
+const specValue = (s: { valueText?: string | null; unit?: string | null }) =>
+  s.unit && s.valueText && !s.valueText.includes(s.unit) ? `${s.valueText} ${s.unit}` : s.valueText ?? ''
+
 type Params = Promise<{ slug: string }>
 export const revalidate = 300
 
@@ -78,7 +81,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {keySpecs.map((s) => (
                 <div key={s.id} className="card" style={{ padding: '12px 14px' }}>
                   <dt style={{ fontSize: 13, color: 'var(--muted)' }}>{s.label}</dt>
-                  <dd className="mono" style={{ margin: 0, fontWeight: 500 }}>{s.valueText}</dd>
+                  <dd className="mono" style={{ margin: 0, fontWeight: 500 }}>{specValue(s)}</dd>
                 </div>
               ))}
             </dl>
@@ -125,7 +128,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <table className="table card" style={{ minWidth: 0 }}>
                 <tbody>
                   {p.specs!.map((s) => (
-                    <tr key={s.id}><th scope="row" style={{ fontWeight: 400, width: '50%' }}>{s.label || s.key}</th><td className="mono">{s.valueText}</td></tr>
+                    <tr key={s.id}><th scope="row" style={{ fontWeight: 400, width: '50%' }}>{s.label || s.key}</th><td className="mono">{specValue(s)}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -180,7 +183,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
           ...(images.length ? { image: images.map((m) => `${SITE_URL}${m.url}`) } : {}),
           ...(cat ? { category: cat.title } : {}),
-          additionalProperty: (p.specs ?? []).map((s) => ({ '@type': 'PropertyValue', name: s.label || s.key, value: s.valueText })),
+          additionalProperty: (p.specs ?? []).map((s) => ({ '@type': 'PropertyValue', name: s.label || s.key, value: specValue(s) })),
           ...(typeof p.source?.price === 'number'
             ? {
                 offers: {
