@@ -16,6 +16,13 @@ export const SiteSettings: GlobalConfig = {
         { name: 'email', label: 'Email', type: 'email' },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        { name: 'viber', label: 'Viber (посилання viber://chat?number=...)', type: 'text' },
+        { name: 'telegram', label: 'Telegram (посилання https://t.me/...)', type: 'text' },
+      ],
+    },
     { name: 'orderNotifyEmails', label: 'Куди надсилати заявки', type: 'array', fields: [{ name: 'email', type: 'email', required: true }] },
     { name: 'address', label: 'Адреса складу', type: 'text', localized: true },
     { name: 'workHours', label: 'Графік', type: 'text', localized: true, defaultValue: 'Пн–Пт 9:00–18:00' },

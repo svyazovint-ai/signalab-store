@@ -88,9 +88,9 @@ export default async function HomePage() {
               <path d={tracePath()} fill="none" stroke="#C6FF00" strokeWidth="2" strokeLinejoin="round" />
               <path d="M345 18V200" stroke="#C6FF00" strokeDasharray="3 5" strokeOpacity=".6" />
               <rect x="352" y="14" width="96" height="22" rx="3" fill="#C6FF00" />
-              <text x="400" y="29" textAnchor="middle" fontSize="12" fill="#0F1113" style={{ fontFamily: 'var(--mono)' }}>+27.4 dBm</text>
+              <text x="400" y="29" textAnchor="middle" fontSize="12" fill="#0F1113" style={{ fontFamily: 'var(--mono)' }}>+17.4 dBm</text>
             </svg>
-            <div className="scope-row"><span>RBW 100 kHz</span><span>REF 30 dBm</span><span>ALT V7</span></div>
+            <div className="scope-row"><span>RBW 100 kHz</span><span>REF 20 dBm</span><span>ATT 30 dB</span></div>
           </figure>
         </div>
         <div className="wrap" id="zadacha">

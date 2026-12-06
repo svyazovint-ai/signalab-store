@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 ) : (
                   <><b>Сумніваєтесь, чи підійде?</b> Інженер перевірить сумісність з вашим обладнанням.</>
                 )}
-                <br /><a href="#" className="link">Запитати у Viber або Telegram</a>
+                <br /><a href="/kontakty#inzhener" className="link">Запитати у Viber або Telegram</a>
               </span>
             </div>
           </div>
@@ -187,7 +187,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   <>
                     <span className="doc"><span className="ext">PDF</span>Інструкція українською</span>
                     <span className="doc"><span className="ext">PDF</span>Даташит виробника</span>
-                    <a href="#" className="doc"><span className="ext">PDF</span>Комерційна пропозиція на цей товар</a>
+                    <a href="/cart" className="doc"><span className="ext">PDF</span>Комерційна пропозиція на цей товар</a>
                   </>
                 )}
             </div>

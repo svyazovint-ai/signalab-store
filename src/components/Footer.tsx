@@ -17,7 +17,7 @@ export async function Footer() {
         </div>
         <div>
           <h3>Каталог</h3>
-          <ul>{cat.top.slice(0, 7).map((c) => <li key={c.id}><Link href={`/c/${c.slug}`}>{c.title}</Link></li>)}</ul>
+          <ul>{cat.top.filter((c) => c.count > 0).slice(0, 7).map((c) => <li key={c.id}><Link href={`/c/${c.slug}`}>{c.title}</Link></li>)}</ul>
         </div>
         <div>
           <h3>Покупцям</h3>
@@ -32,14 +32,14 @@ export async function Footer() {
           <h3>Звʼязок</h3>
           <ul>
             {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
-            <li><a href="#">Viber</a></li>
-            <li><a href="#">Telegram</a></li>
-            {s.address && <li>{s.address}</li>}
+            {s.viber && <li><a href={s.viber}>Viber</a></li>}
+            {s.telegram && <li><a href={s.telegram}>Telegram</a></li>}
+            <li><Link href="/kontakty">Контакти і реквізити</Link></li>
           </ul>
         </div>
       </div>
       <div className="wrap legal">
-        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}. Ціни з ПДВ.</span>
+        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? ` · ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни з ПДВ.</span>
         <span>Оплата: післяплата Новою Поштою або рахунок (IBAN)</span>
       </div>
     </footer>

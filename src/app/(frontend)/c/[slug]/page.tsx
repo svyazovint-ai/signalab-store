@@ -54,7 +54,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const parent = cat.parent && typeof cat.parent === 'object' ? cat.parent : null
   const nav = children.length
     ? children
-    : catalog.all.filter((c) => (parent ? c.parent === parent.id : !c.parent && (c.vertical ?? 'other') === (cat.vertical ?? 'other')))
+    : catalog.all.filter((c) => (c.count > 0 || c.id === cat.id) && (parent ? c.parent === parent.id : !c.parent && (c.vertical ?? 'other') === (cat.vertical ?? 'other')))
   const ids = [cat.id, ...children.map((c) => c.id)]
   const all = (
     await payload.find({ collection: 'products', where: { category: { in: ids }, _status: { equals: 'published' } }, limit: 1000, depth: 1 })
@@ -194,7 +194,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         ) : view === 'cards' ? (
           <div className="pgrid">{shown.map((p) => <ProductCard key={p.id} product={p} cardSpecKeys={cardKeys} />)}</div>
         ) : (
-          <div className="ptable-box">
+          <div className="ptable-box" tabIndex={0} role="region" aria-label="Список товарів">
             <table className="ptable">
               <thead>
                 <tr>
@@ -247,7 +247,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             <span className="eyebrow eyebrow-signal">ПІДБІР</span>
             <b>Не впевнені, яка модель потрібна?</b>
             <p>Напишіть, що і на якій частоті міряєте. Інженер відповість у робочий час і порадить, з чим сумісно.</p>
-            <a href="#" className="btn btn-signal">Запитати інженера</a>
+            <a href="/kontakty#inzhener" className="btn btn-signal">Запитати інженера</a>
           </aside>
         </div>
       </div>

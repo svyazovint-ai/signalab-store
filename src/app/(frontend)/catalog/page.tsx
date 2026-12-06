@@ -26,7 +26,7 @@ export default async function CatalogPage() {
       </section>
       <div className="wrap">
         {VERTICALS.map((v) => {
-          const list = cat.top.filter((c) => (c.vertical ?? 'other') === v.id)
+          const list = cat.top.filter((c) => c.count > 0 && (c.vertical ?? 'other') === v.id)
           if (!list.length) return null
           return (
             <section key={v.id} id={v.id} className="section section-tight">

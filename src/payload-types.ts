@@ -1426,6 +1426,8 @@ export interface SiteSetting {
   tagline?: string | null;
   phone?: string | null;
   email?: string | null;
+  viber?: string | null;
+  telegram?: string | null;
   orderNotifyEmails?:
     | {
         email: string;
@@ -1459,6 +1461,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   phone?: T;
   email?: T;
+  viber?: T;
+  telegram?: T;
   orderNotifyEmails?:
     | T
     | {

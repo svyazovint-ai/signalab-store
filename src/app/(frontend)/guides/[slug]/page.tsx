@@ -64,7 +64,7 @@ export default async function GuidePage({ params }: { params: Params }) {
         {cols.length > 0 && rows.length > 0 && (
           <section>
             {a.comparison?.caption && <h2 className="block-h">{a.comparison.caption}</h2>}
-            <div className="table-box">
+            <div className="table-box" tabIndex={0} role="region" aria-label="Таблиця порівняння">
               <table className="table">
                 <thead><tr>{cols.map((c) => <th key={c.id}>{c.label}</th>)}</tr></thead>
                 <tbody>{rows.map((r) => <tr key={r.id}>{(r.cells ?? []).map((c, i) => <td key={c.id ?? i}>{c.value}</td>)}</tr>)}</tbody>
@@ -102,7 +102,7 @@ export default async function GuidePage({ params }: { params: Params }) {
           <span className="eyebrow eyebrow-signal">ПІДБІР</span>
           <b>Не знайшли відповідь?</b>
           <p>Опишіть задачу, і інженер підбере прилад та аксесуари до нього.</p>
-          <a href="#" className="btn btn-signal">Запитати інженера</a>
+          <a href="/kontakty#inzhener" className="btn btn-signal">Запитати інженера</a>
         </div>
       </aside>
       <JsonLd
