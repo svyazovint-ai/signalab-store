@@ -14,7 +14,7 @@ const tasks = [
   { href: '/c/vymiriuvachi-potuzhnosti-vch', k: 'dBm · W', title: 'Виміряти потужність передавача', hint: 'Відеолінки, керування, підсилювачі після ремонту' },
   { href: '/c/vektorni-analizatory-vna', k: 'S11 · КСХ', title: 'Налаштувати антену або фідер', hint: 'КСХ, імпеданс, втрати в кабелі і фільтрі' },
   { href: '/c/reflektometry-otdr', k: 'OTDR · нм', title: 'Знайти обрив в оптиці', hint: 'Відстань до події, загасання, зварки' },
-  { href: '/c/multymetry-i-klishchi', k: 'V · A · Ω', title: 'Перевірити електрику', hint: 'Напруга, струм, ізоляція, заземлення' },
+  { href: '/c/analizatory-spektru', k: 'МГц · dBm', title: 'Знайти заваду в ефірі', hint: 'Зайняті канали, гармоніки, джерело сигналу' },
 ]
 
 const steps = [
@@ -138,7 +138,7 @@ export default async function HomePage() {
                     <path d="M64 114H144M64 130H144" stroke="#deded8" />
                     <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>Без ПДВ</text>
                     <rect x="98" y="138" width="46" height="18" rx="3" fill="#c6ff00" />
-                    <text x="121" y="151" textAnchor="middle" fontSize="10" fill="#0f1113" style={{ fontFamily: 'var(--mono)' }}>3 900 ₴</text>
+                    <text x="121" y="151" textAnchor="middle" fontSize="10" fill="#0f1113" style={{ fontFamily: 'var(--mono)' }}>5 350 ₴</text>
                   </g>
                 </svg>
               </span>

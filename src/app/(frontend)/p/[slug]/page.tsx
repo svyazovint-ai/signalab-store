@@ -177,7 +177,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {p.kit && (
             <section id="komplektatsiia">
               <h2>Комплектація</h2>
-              <ul className="uses">{p.kit.split(/[,\n]/).map((x) => x.trim().replace(/\.$/, '')).filter(Boolean).map((x) => <li key={x}>{x[0].toUpperCase() + x.slice(1)}</li>)}</ul>
+              <ul className="uses">{p.kit.split(/[;\n]/.test(p.kit) ? /[;\n]/ : /,/).map((x) => x.trim().replace(/\.$/, '')).filter(Boolean).map((x) => <li key={x}>{x[0].toUpperCase() + x.slice(1)}</li>)}</ul>
             </section>
           )}
           {(p.documents?.length || DEMO) && <section id="dokumenty">

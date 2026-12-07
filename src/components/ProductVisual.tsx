@@ -34,8 +34,23 @@ const Sma = ({ x, y, r = 0, m }: { x: number; y: number; r?: number; m: string }
 
 type Fills = { BODY: string; EDGE: string; METAL: string }
 
-function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
+/** Підписи на «екранах» беремо з назви товару, щоб малюнок не суперечив характеристикам. */
+const screenText = (title: string) => {
+  const t = title.replace(/,/g, '.')
+  const ghz = t.match(/(\d+(?:\.\d+)?)\s*ГГц/)?.[1]
+  const w = t.match(/(\d+(?:\.\d+)?)\s*Вт/)?.[1]
+  const db = t.match(/(\d+)\s*dB/)?.[1]
+  return {
+    vna: /спектр/i.test(title) ? `SPAN 0.1–${ghz ?? '6'} GHz` : 'S11  5.80 GHz',
+    amp: ghz ? `${ghz}G${w ? `  ${w}W` : ''}` : 'RF AMP',
+    ampSub: /5[.,]8/.test(t) ? 'IN 3..20 dBm  OUT 36 dBm' : 'IN 3..20 dBm',
+    atten: db ? `${db} dB` : 'ATT',
+  }
+}
+
+function Drawing({ kind, label, c, title }: { kind: Kind; label?: string; c: Fills; title: string }) {
   const { BODY, EDGE, METAL } = c
+  const st = screenText(title)
   switch (kind) {
     case 'vna':
       return (
@@ -44,7 +59,7 @@ function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
           <rect x={106} y={86} width={150} height={104} rx={4} fill={SCREEN} />
           <path d="M112 120 C130 120 140 176 160 176 S190 104 210 120 S240 140 250 132" fill="none" stroke={SIG} strokeWidth={2.2} />
           <path d="M112 150 H250" stroke="#2a2e33" strokeDasharray="3 4" />
-          <text x={112} y={102} fill={SIG} fontSize={10} style={mono}>S11  5.80 GHz</text>
+          <text x={112} y={102} fill={SIG} fontSize={10} style={mono}>{st.vna}</text>
           {[0, 1, 2, 3].map((i) => <rect key={i} x={268} y={92 + i * 22} width={30} height={14} rx={3} fill="#2a2e33" />)}
           <Sma m={METAL} x={140} y={70} />
           <Sma m={METAL} x={260} y={70} />
@@ -70,8 +85,8 @@ function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
         <g>
           {Array.from({ length: 9 }, (_, i) => <rect key={i} x={110 + i * 21} y={70} width={10} height={40} fill="#2c3035" />)}
           <rect x={96} y={104} width={208} height={100} rx={8} fill={BODY} stroke={EDGE} strokeWidth={2} />
-          <text x={116} y={146} fill={SIG} fontSize={16} style={mono}>5.8G  4W</text>
-          <text x={116} y={172} fill="#7d8389" fontSize={10} style={mono}>IN 0..20 dBm  OUT 36 dBm</text>
+          <text x={116} y={146} fill={SIG} fontSize={16} style={mono}>{st.amp}</text>
+          <text x={116} y={172} fill="#7d8389" fontSize={10} style={mono}>{st.ampSub}</text>
           <Sma m={METAL} x={96} y={156} r={-90} />
           <Sma m={METAL} x={304} y={156} r={90} />
           <rect x={186} y={204} width={28} height={12} fill="#c03a2b" />
@@ -104,7 +119,7 @@ function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
           <rect x={92} y={134} width={40} height={32} rx={4} fill={METAL} />
           <rect x={268} y={134} width={40} height={32} rx={4} fill={METAL} />
           <rect x={170} y={140} width={60} height={20} rx={3} fill={SIG} />
-          <text x={200} y={155} fill="#0f1113" fontSize={12} textAnchor="middle" style={mono}>30 dB</text>
+          <text x={200} y={155} fill="#0f1113" fontSize={12} textAnchor="middle" style={mono}>{st.atten}</text>
         </g>
       )
     case 'cable':
@@ -182,7 +197,7 @@ export function ProductVisual({ title, className, label, tone = 'light', kind, f
       </defs>
       <rect x={-200} y={-150} width={800} height={600} fill={`url(#${id}-bg)`} />
       <ellipse cx={200} cy={272} rx={130} ry={12} fill="#000" opacity={dark ? 0.55 : 0.18} filter={`url(#${id}-sh)`} />
-      <Drawing kind={k} label={label} c={c} />
+      <Drawing kind={k} label={label} c={c} title={title} />
     </svg>
   )
 }
