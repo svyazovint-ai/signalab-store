@@ -142,7 +142,7 @@ function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
         <g>
           <rect x={110} y={70} width={180} height={160} rx={16} fill={BODY} stroke={EDGE} strokeWidth={2} />
           <rect x={126} y={88} width={148} height={70} rx={4} fill={SCREEN} />
-          <text x={264} y={132} fill={SIG} fontSize={26} textAnchor="end" style={mono}>{label || '+20.0'}</text>
+          <text x={264} y={132} fill={SIG} fontSize={26} textAnchor="end" style={mono}>{label || '+17.4'}</text>
           <text x={136} y={150} fill="#7d8389" fontSize={10} style={mono}>dBm · 5.800 GHz</text>
           {[0, 1, 2].map((i) => <rect key={i} x={130 + i * 50} y={180} width={38} height={18} rx={4} fill="#2a2e33" />)}
           <rect x={186} y={214} width={28} height={8} rx={2} fill="#2a2e33" />
@@ -152,13 +152,13 @@ function Drawing({ kind, label, c }: { kind: Kind; label?: string; c: Fills }) {
   }
 }
 
-export function ProductVisual({ title, className, label, tone = 'light', kind, fit = 'meet', crop = false }: { title: string; className?: string; label?: string; tone?: 'light' | 'dark'; kind?: Kind; fit?: 'meet' | 'slice'; crop?: boolean }) {
+export function ProductVisual({ title, className, label, tone = 'light', kind, fit = 'meet', crop = false, decorative = true }: { title: string; className?: string; label?: string; tone?: 'light' | 'dark'; kind?: Kind; fit?: 'meet' | 'slice'; crop?: boolean; decorative?: boolean }) {
   const k = kind ?? visualKind(title)
   const id = `pv-${k}-${tone}`
   const c: Fills = { BODY: `url(#${id}-b)`, EDGE: `url(#${id}-e)`, METAL: `url(#${id}-m)` }
   const dark = tone === 'dark'
   return (
-    <svg viewBox={crop ? '60 14 280 276' : '0 0 400 300'} preserveAspectRatio={`xMidYMid ${fit}`} className={className} role="img" aria-label={`Ілюстрація: ${title}`} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+    <svg viewBox={crop ? '60 14 280 276' : '0 0 400 300'} preserveAspectRatio={`xMidYMid ${fit}`} className={className} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': `Ілюстрація: ${title}` })} style={{ width: '100%', height: '100%', overflow: 'visible' }}>
       <defs>
         <radialGradient id={`${id}-bg`} cx="50%" cy="42%" r="70%">
           <stop offset="0" stopColor={dark ? '#23282d' : '#ffffff'} />

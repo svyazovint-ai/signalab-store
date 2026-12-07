@@ -51,9 +51,10 @@ function Pic({ p, tone, label, fit, crop }: { p: Product; tone?: 'light' | 'dark
 
 export default async function HomePage() {
   const payload = await getPayloadClient()
-  const [cat, featured, guides] = await Promise.all([
+  const [cat, featured, fresh, guides] = await Promise.all([
     getCatalog(),
     payload.find({ collection: 'products', where: { featured: { equals: true }, _status: { equals: 'published' } }, sort: 'createdAt', limit: 8, depth: 1 }),
+    payload.find({ collection: 'products', where: { _status: { equals: 'published' }, 'source.availability': { equals: 'in_stock' } }, sort: '-updatedAt', limit: 8, depth: 1 }),
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 3, depth: 1 }),
   ])
   const cats = cat.top.filter((c) => c.count > 0)
@@ -62,7 +63,8 @@ export default async function HomePage() {
   const inStock = (p: Product) => p.source?.availability === 'in_stock'
   const hero = featured.docs.find((p) => inStock(p) && catOf(p)?.vertical === 'rf') ?? featured.docs[0]
   const promo = featured.docs.find((p) => p !== hero && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero)
-  const rest = featured.docs.filter((p) => p !== hero && p !== promo)
+  const shown = new Set([hero?.id, promo?.id])
+  const popular = [...featured.docs, ...fresh.docs].filter((p) => !shown.has(p.id) && (shown.add(p.id), true)).slice(0, 4)
   const heroT = hero && splitTitle(hero.title)
   const promoT = promo && splitTitle(promo.title)
 
@@ -96,7 +98,7 @@ export default async function HomePage() {
                 </div>
                 <div className="banner-actions">
                   <AddToCartButton id={hero.id} className="btn btn-signal" disabled={!hero.source?.price} />
-                  <Link href={`/p/${hero.slug}`} className="btn btn-line">Детальніше</Link>
+                  <Link href={`/p/${hero.slug}`} className="btn btn-line">Усі характеристики</Link>
                 </div>
               </div>
               <Link href={`/p/${hero.slug}`} className="banner-visual" tabIndex={-1} aria-hidden="true">
@@ -117,12 +119,28 @@ export default async function HomePage() {
                 <span className="promo-pic"><Pic p={promo} fit="slice" /></span>
               </Link>
             )}
-            <Link href="/#dlia-kompanii" className="promo promo-signal">
+            <Link href="/#dlia-kompanii" className="promo promo-invoice">
               <span className="promo-copy">
                 <span className="eyebrow">Для ТОВ і ФОП</span>
                 <b>Рахунок з ПДВ за хвилину</b>
-                <span>Додайте товари в кошик і вкажіть ЄДРПОУ. PDF прийде на email, оплата на рахунок.</span>
+                <span className="promo-text">Вкажіть ЄДРПОУ в заявці, PDF прийде на email.</span>
                 <span className="promo-go">Як це працює →</span>
+              </span>
+              <span className="promo-pic" aria-hidden="true">
+                <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%' }}>
+                  <rect width="200" height="200" fill="#f4f4f1" />
+                  <ellipse cx="104" cy="182" rx="62" ry="7" fill="#000" opacity=".1" />
+                  <g transform="rotate(-6 100 100)">
+                    <rect x="52" y="30" width="104" height="140" rx="6" fill="#fff" stroke="#deded8" />
+                    <rect x="64" y="44" width="34" height="16" rx="3" fill="#0f1113" />
+                    <text x="81" y="56" textAnchor="middle" fontSize="10" fill="#c6ff00" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
+                    {[72, 84, 96].map((y) => <rect key={y} x="64" y={y} width={y === 96 ? 50 : 80} height="5" rx="2" fill="#e4e4de" />)}
+                    <path d="M64 114H144M64 130H144" stroke="#deded8" />
+                    <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>ПДВ 20%</text>
+                    <rect x="98" y="138" width="46" height="18" rx="3" fill="#c6ff00" />
+                    <text x="121" y="151" textAnchor="middle" fontSize="10" fill="#0f1113" style={{ fontFamily: 'var(--mono)' }}>3 900 ₴</text>
+                  </g>
+                </svg>
               </span>
             </Link>
           </div>
@@ -153,14 +171,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {rest.length > 0 && (
+      {popular.length > 0 && (
         <section className="wrap section section-tight">
           <div className="section-head">
             <div><span className="eyebrow">ЧАСТО КУПУЮТЬ</span><h2>Популярні моделі</h2></div>
             <Link href="/catalog" className="link">Весь каталог</Link>
           </div>
           <div className="pgrid">
-            {[...rest, ...featured.docs.filter((p) => !rest.includes(p))].slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
+            {popular.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
       )}
@@ -185,7 +203,7 @@ export default async function HomePage() {
       <section className="panel" id="dlia-kompanii">
         <div className="wrap section">
           <div className="section-head">
-            <div><span className="eyebrow eyebrow-signal">ЯК ЗАМОВИТИ</span><h2>Без онлайн-оплати і зайвих дзвінків</h2></div>
+            <div><span className="eyebrow eyebrow-signal">ЯК ЗАМОВИТИ</span><h2>Без реєстрації і передоплати</h2></div>
             <span className="muted">Для фізосіб, ФОП і ТОВ однаково просто</span>
           </div>
           <ol className="steps">

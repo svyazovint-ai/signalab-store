@@ -16,11 +16,11 @@ export async function Footer() {
           {s.workHours && <span>{s.workHours}</span>}
         </div>
         <div>
-          <h3>Каталог</h3>
+          <h2 className="foot-h">Каталог</h2>
           <ul>{cat.top.filter((c) => c.count > 0).slice(0, 7).map((c) => <li key={c.id}><Link href={`/c/${c.slug}`}>{c.title}</Link></li>)}</ul>
         </div>
         <div>
-          <h3>Покупцям</h3>
+          <h2 className="foot-h">Покупцям</h2>
           <ul>
             <li><Link href="/dostavka-i-oplata">Доставка і оплата</Link></li>
             <li><Link href="/harantiia">Гарантія і повернення</Link></li>
@@ -29,7 +29,7 @@ export async function Footer() {
           </ul>
         </div>
         <div>
-          <h3>Звʼязок</h3>
+          <h2 className="foot-h">Звʼязок</h2>
           <ul>
             {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
             {s.viber && <li><a href={s.viber}>Viber</a></li>}

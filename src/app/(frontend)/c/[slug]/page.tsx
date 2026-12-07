@@ -200,12 +200,12 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             <table className="ptable">
               <thead>
                 <tr>
-                  <th aria-label="Фото" />
+                  <th><span className="sr-only">Фото</span></th>
                   <th>Модель</th>
                   {colDefs.map((d) => <th key={d.key}>{d.label}{d.unit ? `, ${d.unit}` : ''}</th>)}
                   <th>Наявність</th>
                   <th className="r">Ціна з ПДВ</th>
-                  <th aria-label="Дія" />
+                  <th><span className="sr-only">Дія</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -242,13 +242,13 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           <div className="cat-text">
           {cat.intro && cat.intro !== firstSentence(cat.intro) && (
             <section className="cat-about">
-              <h2>Як обрати: {cat.title.toLowerCase()}</h2>
+              <h2>Як обрати</h2>
               <p>{cat.intro}</p>
             </section>
           )}
           {(cat.faq?.length ?? 0) > 0 && (
             <section className="faq">
-              <h2>Питання про {cat.title.toLowerCase()}</h2>
+              <h2>Часті питання</h2>
               {cat.faq!.map((q) => <details key={q.id}><summary>{q.question}</summary><p>{q.answer}</p></details>)}
             </section>
           )}

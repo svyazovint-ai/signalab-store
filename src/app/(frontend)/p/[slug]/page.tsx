@@ -10,6 +10,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { AddToCart, AddToCartButton } from '@/components/AddToCart'
 import { ProductVisual } from '@/components/ProductVisual'
+import { MobileBuyToggle } from '@/components/MobileBuyToggle'
 import { specValue } from '@/components/ProductCard'
 
 type Params = Promise<{ slug: string }>
@@ -88,7 +89,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="product-top">
           <div className="gallery">
             <div className="main">
-              {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} alt={images[0].alt} /> : <ProductVisual title={p.title} />}
+              {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} alt={images[0].alt} /> : <ProductVisual title={p.title} decorative={false} />}
             </div>
             {images.length > 1 && <div className="thumbs">
               {images.length > 1
@@ -230,6 +231,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </aside>
       </div>
 
+      <MobileBuyToggle />
       <div className="mobile-buy">
         <span className="price">{price}</span>
         <AddToCartButton id={p.id} disabled={a === 'out_of_stock'} className="btn btn-signal" />

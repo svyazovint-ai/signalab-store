@@ -36,7 +36,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <div className="wrap section section-tight">
         {cats.length > 0 && <nav className="applied" aria-label="Категорії">{cats.map((c) => <Link key={c.id} href={`/c/${c.slug}`} className="chip-link">{c.title} · {c.count}</Link>)}</nav>}
         {found.length > 0 ? (
-          <div className="pgrid">{found.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <>
+            <h2 className="sr-only">Результати</h2>
+            <div className="pgrid">{found.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          </>
         ) : (
           q && <div className="empty">Нічого не знайшли. Спробуйте коротший запит або <Link href="/kontakty" className="link">напишіть інженеру</Link>: підберемо модель під задачу.</div>
         )}

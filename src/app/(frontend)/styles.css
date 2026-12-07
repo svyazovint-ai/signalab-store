@@ -725,3 +725,38 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 }
 .ptable .model a { display: inline-block; padding-block: 3px; }
 .site-footer a { display: inline-block; padding-block: 2px; }
+
+/* ===== v5: правки за design-critique, accessibility-review, ux-copy ===== */
+/* ціни гротеском з табличними цифрами: читаються як ціна, а не як код */
+.price { font-family: var(--font); font-weight: 700; letter-spacing: -0.025em; font-feature-settings: "tnum" 1; }
+.price small { font-weight: 400; }
+.site-footer h2.foot-h { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 12px; }
+/* промо рахунку: світла картка, лайм лише акцентом */
+.promo-invoice { background: var(--surface); }
+.promo-invoice .promo-text { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.promo-invoice .promo-go { color: var(--link); }
+.promo-invoice:hover .promo-go { text-decoration: underline; text-underline-offset: 3px; }
+/* товар: галерея прилипає, поки справа довгий блок покупки */
+@media (min-width: 861px) { .product-top .gallery { position: sticky; top: 132px; } }
+/* телефон: нижня панель лише після прокрутки блоку покупки */
+@media (max-width: 640px) {
+  body:not(.show-mobile-buy) .mobile-buy { transform: translateY(110%); }
+  .mobile-buy { transition: transform .2s; }
+  /* цілі для пальця 44 px */
+  .btn, .btn-sm, .catalog-btn, .fdrop > summary, .subcats a, .view-toggle a { min-height: 44px; }
+  .toggle { height: 44px; }
+  .search { height: 46px; }
+  .ask .link { display: inline-block; padding-block: 10px; }
+  /* компактні картки по дві в ряд */
+  .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pcard .body { padding: 10px 12px 12px; gap: 6px; }
+  .pcard h3.name { font-size: 14px; }
+  .pcard .chips { display: none; }
+  .pcard .foot { flex-direction: column; align-items: stretch; gap: 8px; }
+  .pcard .foot .btn { width: 100%; }
+  .pcard .price { font-size: 18px; }
+  .pcard .status { font-size: 12px; }
+}
+@media (max-width: 640px) {
+  .ptable td.act .btn, .filterbar select { min-height: 44px; }
+}

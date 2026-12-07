@@ -17,6 +17,7 @@ export function CartForm() {
   useEffect(() => {
     const l = readCart()
     setLines(l)
+    if (new URLSearchParams(window.location.search).get('rakhunok') === '1') { setOrg(true); setPayment('invoice') }
     if (!l.length) return setLoaded(true)
     fetch(`/cart/products?ids=${l.map((x) => x.id).join(',')}`)
       .then((r) => r.json())
@@ -185,7 +186,7 @@ export function CartForm() {
         <button type="submit" className="btn btn-signal btn-block" disabled={sending || !rows.length}>
           {sending ? 'Надсилаємо…' : payment === 'invoice' ? 'Надіслати заявку і отримати рахунок' : 'Надіслати заявку'}
         </button>
-        <p className="muted small">Онлайн-оплати немає. Менеджер підтвердить наявність і термін відправки у робочий час.</p>
+        <p className="muted small">Оплата при отриманні або на рахунок, без передоплати карткою. Менеджер підтвердить наявність і термін у робочий час.</p>
       </aside>
     </form>
   )
