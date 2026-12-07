@@ -38,7 +38,7 @@ export default async function ContactsPage() {
           <dl className="info-list">
             {s.legal?.name && <><dt>Продавець</dt><dd>{s.legal.name}</dd></>}
             {s.legal?.code && <><dt>ІПН / ЄДРПОУ</dt><dd className="mono">{s.legal.code}</dd></>}
-            {s.legal?.vatPayer && <><dt>ПДВ</dt><dd>Платник ПДВ, рахунок і видаткова накладна з ПДВ</dd></>}
+            <dt>ПДВ</dt><dd>{s.legal?.vatPayer ? 'Платник ПДВ, рахунок і видаткова накладна з ПДВ' : 'Не є платником ПДВ, ціни вказані без ПДВ'}</dd>
             {s.address && <><dt>Склад</dt><dd>{s.address}</dd></>}
           </dl>
           <p className="muted small">Рахунок формується автоматично після заявки і приходить на email у PDF.</p>

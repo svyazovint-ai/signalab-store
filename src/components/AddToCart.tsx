@@ -44,7 +44,7 @@ const useInCart = (id: number) => {
   return inCart
 }
 
-/** Повний блок для сторінки товару: кількість, «Додати в кошик», «Рахунок з ПДВ». */
+/** Повний блок для сторінки товару: кількість, «Додати в кошик», «Отримати рахунок». */
 export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) {
   const [qty, setQty] = useState(1)
   const added = useInCart(id)

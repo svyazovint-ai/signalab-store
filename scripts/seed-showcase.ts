@@ -9,7 +9,7 @@ for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'c
 }
 await payload.updateGlobal({
   slug: 'site-settings',
-  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'hello@signalab.example', workHours: 'Пн–Пт 9:00–18:00', address: 'м. Харків (демо-адреса)', viber: 'viber://chat?number=%2B380670000000', telegram: 'https://t.me/signalab_demo', legal: { name: 'ФОП Прізвище Імʼя По батькові (демо)', code: '0000000000', vatPayer: true } } as never,
+  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'hello@signalab.example', workHours: 'Пн–Пт 9:00–18:00', address: 'м. Харків (демо-адреса)', viber: 'viber://chat?number=%2B380670000000', telegram: 'https://t.me/signalab_demo', legal: { name: 'ФОП Прізвище Імʼя По батькові (демо)', code: '0000000000', vatPayer: false } } as never,
 })
 const expert = await payload.create({ collection: 'authors', data: { name: 'Олександр Коваленко', jobTitle: 'Інженер з ВЧ-вимірювань', bio: 'Демо-профіль експерта.' } })
 
@@ -33,7 +33,7 @@ const pm = await cat('Вимірювачі потужності ВЧ', 'rf', 10,
   [
     { question: 'Чи можна міряти потужний підсилювач напряму?', answer: 'Ні. На вхід вимірювача подається обмежена потужність, тому ставлять атенюатор і додають його загасання до показу.' },
     { question: 'Чим вимірювач потужності відрізняється від VNA?', answer: 'Вимірювач показує потужність сигналу. VNA вимірює, як антена чи фільтр пропускає і відбиває сигнал: КСХ, S11, S21.' },
-    { question: 'Чи дасте рахунок з ПДВ?', answer: 'Так. Оберіть «Організація» при оформленні заявки, і PDF-рахунок прийде на email одразу.' },
+    { question: 'Чи дасте рахунок для ТОВ?', answer: 'Так. Оберіть «ТОВ або ФОП» при оформленні заявки, і PDF-рахунок прийде на email одразу. Ціни без ПДВ.' },
   ])
 const vna = await cat('Векторні аналізатори (VNA)', 'rf', 20, 'VNA вимірює КСХ, імпеданс і втрати. Потрібен для налаштування антен, фідерів і фільтрів.', rfSpecs)
 const amp = await cat('Підсилювачі потужності', 'rf', 30, 'Підсилювачі для відеолінків, систем керування і звʼязку на 2.4 і 5.8 ГГц та інших діапазонах.', rfSpecs)

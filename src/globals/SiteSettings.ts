@@ -36,7 +36,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'code', label: 'ІПН / ЄДРПОУ', type: 'text' },
         { name: 'iban', label: 'IBAN', type: 'text' },
         { name: 'bank', label: 'Банк', type: 'text' },
-        { name: 'vatPayer', label: 'Платник ПДВ', type: 'checkbox', defaultValue: true },
+        { name: 'vatPayer', label: 'Платник ПДВ', type: 'checkbox', defaultValue: false },
       ],
     },
     { name: 'social', label: 'Соцмережі', type: 'array', fields: [{ name: 'url', type: 'text', required: true }] },

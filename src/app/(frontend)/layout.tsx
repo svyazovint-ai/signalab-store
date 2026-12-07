@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${name} — вимірювальні прилади для ВЧ, оптики та електрики`, template: `%s | ${name}` },
-    description: s.tagline || 'Вимірювачі потужності ВЧ, VNA, рефлектометри OTDR, підсилювачі й антени. Підбір під задачу, рахунок з ПДВ, Нова Пошта.',
+    description: s.tagline || 'Вимірювачі потужності ВЧ, VNA, рефлектометри OTDR, підсилювачі й антени. Підбір під задачу, рахунок для ТОВ і ФОП, Нова Пошта.',
     openGraph: { siteName: name, locale: 'uk_UA', type: 'website' },
   }
 }

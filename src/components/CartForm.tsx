@@ -77,7 +77,7 @@ export function CartForm() {
     return (
       <div className="form-card empty-cart">
         <b>Кошик порожній</b>
-        <p className="muted">Додайте прилади з каталогу, і тут зʼявиться коротка форма заявки та рахунок з ПДВ.</p>
+        <p className="muted">Додайте прилади з каталогу, і тут зʼявиться коротка форма заявки і рахунок на оплату.</p>
         <a href="/catalog" className="btn btn-ink">Перейти в каталог</a>
       </div>
     )
@@ -148,7 +148,7 @@ export function CartForm() {
             <label key={v} className="radio-card">
               <input type="radio" name="payment-ui" checked={payment === v} onChange={() => setPayment(v)} />
               <span>
-                <b>{v === 'cod' ? 'Післяплата при отриманні' : org ? 'Безготівковий рахунок з ПДВ' : 'Оплата на рахунок (IBAN)'}</b>
+                <b>{v === 'cod' ? 'Післяплата при отриманні' : org ? 'Безготівковий рахунок' : 'Оплата на рахунок (IBAN)'}</b>
                 <span className="muted">{v === 'cod' ? 'Оплачуєте у відділенні Нової Пошти після огляду' : 'PDF-рахунок приходить на email одразу після заявки'}</span>
               </span>
             </label>
@@ -180,7 +180,7 @@ export function CartForm() {
         </div>
         <dl className="sum-facts">
           <dt>Доставка</dt><dd>за тарифами Нової Пошти</dd>
-          <dt>Разом з ПДВ</dt><dd className="price">{fmt(total)}</dd>
+          <dt>Разом</dt><dd className="price">{fmt(total)}</dd>
         </dl>
         {err('items')}{err('form')}
         <button type="submit" className="btn btn-signal btn-block" disabled={sending || !rows.length}>

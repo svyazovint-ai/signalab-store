@@ -204,7 +204,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                   <th>Модель</th>
                   {colDefs.map((d) => <th key={d.key}>{d.label}{d.unit ? `, ${d.unit}` : ''}</th>)}
                   <th>Наявність</th>
-                  <th className="r">Ціна з ПДВ</th>
+                  <th className="r">Ціна</th>
                   <th><span className="sr-only">Дія</span></th>
                 </tr>
               </thead>

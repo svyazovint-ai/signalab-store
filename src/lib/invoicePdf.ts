@@ -12,7 +12,7 @@ const money = (n: number) =>
   new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
 
 /**
- * Рахунок на оплату (PDF). Ціни на сайті вже з ПДВ, тому для платника ПДВ
+ * Рахунок на оплату (PDF). Для платника ПДВ ціни вважаються такими, що включають ПДВ,
  * виділяємо "у т.ч. ПДВ 20%" = сума / 6.
  */
 export const renderInvoicePdf = (order: OrderRequest, settings: SiteSetting): Promise<Buffer> =>

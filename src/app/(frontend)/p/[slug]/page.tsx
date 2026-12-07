@@ -117,7 +117,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             <div className="buybox" id="kupyty">
               <div className="row">
-                <span className="price">{price}<small>з ПДВ · рахунок для ТОВ і ФОП</small></span>
+                <span className="price">{price}<small>без ПДВ · рахунок для ТОВ і ФОП</small></span>
                 <span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span>
               </div>
               {a === 'in_stock' ? (
@@ -130,7 +130,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <AddToCart id={p.id} disabled={a === 'out_of_stock'} />
               <dl className="facts">
                 <dt>Доставка</dt><dd>Нова Пошта, відділення або поштомат, за тарифами перевізника</dd>
-                <dt>Оплата</dt><dd>Після огляду у відділенні Нової Пошти або на рахунок з ПДВ. Без передоплати.</dd>
+                <dt>Оплата</dt><dd>Після огляду у відділенні Нової Пошти або на рахунок. Без передоплати.</dd>
                 <dt>Гарантія</dt><dd>{p.warrantyMonths ? `${p.warrantyMonths} місяців` : 'від виробника'}, повернення 14 днів</dd>
               </dl>
             </div>
@@ -198,7 +198,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <h2>Доставка, оплата, гарантія</h2>
             <div className="terms">
               <div><b>Нова Пошта</b><span>Відправка в день замовлення до 16:00 для товарів зі складу. Доставка 1–2 дні.</span></div>
-              <div><b>Післяплата або рахунок</b><span>Оплата при отриманні або безготівково. Рахунок з ПДВ приходить на email одразу.</span></div>
+              <div><b>Післяплата або рахунок</b><span>Оплата при отриманні або безготівково. Рахунок на оплату приходить на email одразу.</span></div>
               <div><b>Гарантія і повернення</b><span>{p.warrantyMonths ?? 12} міс. гарантії. Повернення протягом 14 днів, якщо прилад не підійшов.</span></div>
             </div>
           </section>

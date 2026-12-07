@@ -11,7 +11,7 @@ export async function Footer() {
       <div className="wrap grid">
         <div className="f-about">
           <Link href="/" className="logo"><LogoMark size={26} />{s.siteName || 'Signalab'}</Link>
-          <p>{s.tagline || 'Вимірювальні прилади для ВЧ, оптичних мереж та електрики. Підбір під задачу, рахунок з ПДВ, відправка Новою Поштою.'}</p>
+          <p>{s.tagline || 'Вимірювальні прилади для ВЧ, оптичних мереж та електрики. Підбір під задачу, рахунок для ТОВ і ФОП, відправка Новою Поштою.'}</p>
           {s.phone && <a href={`tel:${tel}`} className="f-phone">{s.phone}</a>}
           {s.workHours && <span>{s.workHours}</span>}
         </div>
@@ -39,7 +39,7 @@ export async function Footer() {
         </div>
       </div>
       <div className="wrap legal">
-        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? ` · ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни з ПДВ.</span>
+        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? ` · ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни без ПДВ.</span>
         <span>Оплата: післяплата Новою Поштою або рахунок (IBAN)</span>
       </div>
     </footer>

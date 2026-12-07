@@ -19,7 +19,7 @@ const tasks = [
 
 const steps = [
   { k: '01', title: 'Кошик і коротка форма', text: 'Без реєстрації. Імʼя, телефон, місто і відділення. Для організацій ще ЄДРПОУ.' },
-  { k: '02', title: 'Рахунок PDF одразу', text: 'Рахунок з ПДВ приходить на email за хвилину, його можна відразу передати в бухгалтерію.' },
+  { k: '02', title: 'Рахунок PDF одразу', text: 'Рахунок на оплату приходить на email за хвилину, його можна відразу передати в бухгалтерію.' },
   { k: '03', title: 'Підтвердження', text: 'Менеджер перевіряє наявність, термін і, якщо треба, сумісність з вашим обладнанням.' },
   { k: '04', title: 'Відправка Новою Поштою', text: 'Товари зі складу відправляємо в день замовлення до 16:00. Оплата при отриманні або на рахунок.' },
 ]
@@ -74,7 +74,7 @@ export default async function HomePage() {
         <div className="home-intro">
           <h1>Вимірювальні прилади для ВЧ, оптики та електрики</h1>
           <p>
-            <b>{cat.inStock} {modelsWord(cat.inStock)}</b> на складі в Україні · відправка в день замовлення · рахунок з ПДВ за хвилину
+            <b>{cat.inStock} {modelsWord(cat.inStock)}</b> на складі в Україні · відправка в день замовлення · рахунок для ТОВ і ФОП за хвилину
           </p>
         </div>
 
@@ -91,7 +91,7 @@ export default async function HomePage() {
                   ))}
                 </dl>
                 <div className="banner-buy">
-                  <span className="price">{formatPrice(hero.source?.price)}<small>з ПДВ</small></span>
+                  <span className="price">{formatPrice(hero.source?.price)}</span>
                   <span className={`status status-${hero.source?.availability ?? 'out_of_stock'}`}>
                     {inStock(hero) ? 'Є на складі · відправимо сьогодні до 16:00' : availabilityLabel(hero.source?.availability, hero.leadTimeDays)}
                   </span>
@@ -122,7 +122,7 @@ export default async function HomePage() {
             <Link href="/#dlia-kompanii" className="promo promo-invoice">
               <span className="promo-copy">
                 <span className="eyebrow">Для ТОВ і ФОП</span>
-                <b>Рахунок з ПДВ за хвилину</b>
+                <b>Рахунок для ТОВ і ФОП за хвилину</b>
                 <span className="promo-text">Вкажіть ЄДРПОУ в заявці, PDF прийде на email.</span>
                 <span className="promo-go">Як це працює →</span>
               </span>
@@ -136,7 +136,7 @@ export default async function HomePage() {
                     <text x="81" y="56" textAnchor="middle" fontSize="10" fill="#c6ff00" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
                     {[72, 84, 96].map((y) => <rect key={y} x="64" y={y} width={y === 96 ? 50 : 80} height="5" rx="2" fill="#e4e4de" />)}
                     <path d="M64 114H144M64 130H144" stroke="#deded8" />
-                    <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>ПДВ 20%</text>
+                    <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>Без ПДВ</text>
                     <rect x="98" y="138" width="46" height="18" rx="3" fill="#c6ff00" />
                     <text x="121" y="151" textAnchor="middle" fontSize="10" fill="#0f1113" style={{ fontFamily: 'var(--mono)' }}>3 900 ₴</text>
                   </g>
@@ -165,7 +165,7 @@ export default async function HomePage() {
       <section className="trust" aria-label="Умови">
         <div className="wrap">
           <div><b>Склад в Україні</b><span>Показуємо реальну наявність і термін</span></div>
-          <div><b>Рахунок з ПДВ</b><span>PDF одразу після заявки, для ТОВ і ФОП</span></div>
+          <div><b>Рахунок для ТОВ і ФОП</b><span>PDF одразу після заявки, оплата на IBAN</span></div>
           <div><b>Гарантія 12 місяців</b><span>Повернення 14 днів, сервіс в Україні</span></div>
           <div><b>Підбір інженером</b><span>Перевіримо сумісність до відправки</span></div>
         </div>
