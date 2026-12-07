@@ -36,18 +36,19 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 }
 
-const SideItem = ({ p, note }: { p: Product; note?: string }) => (
-  <Link href={`/p/${p.slug}`} className="side-item">
+const SideItem = ({ p, note, buy }: { p: Product; note?: string; buy?: boolean }) => (
+  <div className={`side-item${buy ? ' with-buy' : ''}`}>
     <span className="t">{mediaUrl((p.images ?? [])[0], 'thumb') ? <img src={mediaUrl((p.images ?? [])[0], 'thumb')!} alt="" /> : <ProductVisual title={p.title} />}</span>
     <span>
-      <b>{p.title}</b>
+      <Link href={`/p/${p.slug}`} className="side-link"><b>{p.title}</b></Link>
       <span className="side-meta">
         <span className="price">{formatPrice(p.source?.price)}</span>
         <span className={`status status-${p.source?.availability ?? 'out_of_stock'}`}>{availabilityLabel(p.source?.availability, p.leadTimeDays)}</span>
       </span>
       {note && <span className="muted side-note">{note}</span>}
     </span>
-  </Link>
+    {buy && <AddToCartButton id={p.id} disabled={p.source?.availability === 'out_of_stock' || !p.source?.price} className="btn btn-line btn-sm" label="+ У кошик" />}
+  </div>
 )
 
 export default async function ProductPage({ params }: { params: Params }) {
@@ -129,7 +130,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <AddToCart id={p.id} disabled={a === 'out_of_stock'} />
               <dl className="facts">
                 <dt>Доставка</dt><dd>Нова Пошта, відділення або поштомат, за тарифами перевізника</dd>
-                <dt>Оплата</dt><dd>Післяплата при отриманні або рахунок з ПДВ (IBAN)</dd>
+                <dt>Оплата</dt><dd>Після огляду у відділенні Нової Пошти або на рахунок з ПДВ. Без передоплати.</dd>
                 <dt>Гарантія</dt><dd>{p.warrantyMonths ? `${p.warrantyMonths} місяців` : 'від виробника'}, повернення 14 днів</dd>
               </dl>
             </div>
@@ -213,7 +214,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {accessories.length > 0 && (
             <section>
               <h2 className="side-h">Сумісні аксесуари</h2>
-              <div className="side-list">{accessories.map((x) => <SideItem key={x.id} p={x} />)}</div>
+              <div className="side-list">{accessories.map((x) => <SideItem key={x.id} p={x} buy />)}</div>
             </section>
           )}
           {alternatives.length > 0 && (

@@ -760,3 +760,9 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 @media (max-width: 640px) {
   .ptable td.act .btn, .filterbar select { min-height: 44px; }
 }
+
+/* аксесуари з кнопкою прямо на сторінці товару */
+.side-item.with-buy { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.side-item:hover { border-color: var(--line); }
+.side-item .side-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.side-item .btn-sm { padding: 0 12px; }

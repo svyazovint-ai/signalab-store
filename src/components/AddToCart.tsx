@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export const CART_KEY = 'signalab-cart'
 export const CART_EVENT = 'signalab-cart'
@@ -31,10 +31,23 @@ const addLine = (id: number, qty: number) => {
   writeCart(lines)
 }
 
+/** Чи є товар у кошику. Синхронізує всі кнопки сторінки: блок покупки, нижню панель, аксесуари. */
+const useInCart = (id: number) => {
+  const [inCart, setInCart] = useState(false)
+  useEffect(() => {
+    const sync = () => setInCart(readCart().some((l) => l.id === id))
+    sync()
+    window.addEventListener(CART_EVENT, sync)
+    window.addEventListener('storage', sync)
+    return () => { window.removeEventListener(CART_EVENT, sync); window.removeEventListener('storage', sync) }
+  }, [id])
+  return inCart
+}
+
 /** Повний блок для сторінки товару: кількість, «Додати в кошик», «Рахунок з ПДВ». */
 export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) {
   const [qty, setQty] = useState(1)
-  const [added, setAdded] = useState(false)
+  const added = useInCart(id)
   return (
     <div className="buy-actions">
       <div className="qty" aria-label="Кількість">
@@ -45,7 +58,7 @@ export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) 
       {added ? (
         <a href="/cart" className="btn btn-ink">Оформити заявку →</a>
       ) : (
-        <button type="button" className="btn btn-signal" disabled={disabled} onClick={() => { addLine(id, qty); setAdded(true) }}>
+        <button type="button" className="btn btn-signal" disabled={disabled} onClick={() => addLine(id, qty)}>
           Додати в кошик
         </button>
       )}
@@ -56,10 +69,10 @@ export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) 
 
 /** Компактна кнопка для таблиці товарів і нижньої панелі на телефоні. */
 export function AddToCartButton({ id, disabled, className = 'btn btn-ink btn-sm', label = 'Додати в кошик' }: { id: number; disabled?: boolean; className?: string; label?: string }) {
-  const [added, setAdded] = useState(false)
+  const added = useInCart(id)
   if (added) return <a href="/cart" className={className}>У кошику ✓</a>
   return (
-    <button type="button" className={className} disabled={disabled} onClick={() => { addLine(id, 1); setAdded(true) }}>
+    <button type="button" className={className} disabled={disabled} onClick={() => addLine(id, 1)}>
       {label}
     </button>
   )
