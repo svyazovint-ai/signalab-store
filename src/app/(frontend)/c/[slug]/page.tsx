@@ -12,6 +12,7 @@ import { ProductVisual } from '@/components/ProductVisual'
 import { AddToCartButton } from '@/components/AddToCart'
 import { AutoSubmitForm } from '@/components/AutoSubmitForm'
 import { JsonLd } from '@/components/JsonLd'
+import { faqJsonLd, metaDescription } from '@/lib/seo'
 
 type Params = Promise<{ slug: string }>
 type Search = Promise<Record<string, string | string[] | undefined>>
@@ -37,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || ['stock', 'sort', 'page', 'view'].includes(k))
   return {
     title: cat.meta?.title || cat.title,
-    description: cat.meta?.description || cat.intro || undefined,
+    description: cat.meta?.description || metaDescription(cat.intro),
     alternates: { canonical: `/c/${cat.slug}` },
     // Комбінації фільтрів не індексуємо: тільки сама категорія і обрані сторінки фільтрів.
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -272,6 +273,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           itemListElement: shown.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/p/${p.slug}`, name: p.title })),
         }}
       />
+      {faqJsonLd(cat.faq) && <JsonLd data={faqJsonLd(cat.faq)!} />}
     </>
   )
 }

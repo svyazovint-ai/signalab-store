@@ -8,6 +8,7 @@ import { formatPrice, availabilityLabel } from '@/lib/format'
 import { mediaUrl } from '@/lib/media'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
+import { faqJsonLd, metaDescription } from '@/lib/seo'
 import { ProductVisual } from '@/components/ProductVisual'
 
 type Params = Promise<{ slug: string }>
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!a) return {}
   return {
     title: a.meta?.title || a.title,
-    description: a.meta?.description || a.shortAnswer,
+    description: a.meta?.description || metaDescription(a.shortAnswer),
     alternates: { canonical: `/guides/${a.slug}` },
     openGraph: { type: 'article', modifiedTime: a.reviewedAt },
   }
@@ -115,9 +116,11 @@ export default async function GuidePage({ params }: { params: Params }) {
           datePublished: a.createdAt,
           mainEntityOfPage: `${SITE_URL}/guides/${a.slug}`,
           inLanguage: 'uk',
-          ...(author ? { author: { '@type': 'Person', name: author.name, jobTitle: author.jobTitle, url: `${SITE_URL}/experts/${author.slug}`, sameAs: (author.sameAs ?? []).map((s) => s.url) } } : {}),
+          publisher: { '@type': 'Organization', name: 'Signalab', url: SITE_URL },
+          ...(author ? { author: { '@type': 'Person', name: author.name, jobTitle: author.jobTitle, ...((author.sameAs ?? []).length ? { sameAs: (author.sameAs ?? []).map((s) => s.url) } : {}) } } : {}),
         }}
       />
+      {faqJsonLd(a.faq) && <JsonLd data={faqJsonLd(a.faq)!} />}
     </div>
   )
 }

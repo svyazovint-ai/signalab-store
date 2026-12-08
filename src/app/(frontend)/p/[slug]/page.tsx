@@ -5,7 +5,8 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Author, Brand, Category, Media, Product } from '@/payload-types'
 import { getPayloadClient, SITE_URL } from '@/lib/payload'
 import { availabilityLabel, formatPrice, schemaAvailability } from '@/lib/format'
-import { mediaUrl } from '@/lib/media'
+import { mediaUrl, mediaSrcSet } from '@/lib/media'
+import { faqJsonLd, metaDescription, RETURN_POLICY, shippingDetails } from '@/lib/seo'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { AddToCart, AddToCartButton } from '@/components/AddToCart'
@@ -30,9 +31,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const img = (p.images ?? []).find((m) => typeof m === 'object') as Media | undefined
   return {
     title: p.meta?.title || p.title,
-    description: p.meta?.description || p.shortAnswer || undefined,
+    description: p.meta?.description || metaDescription(p.shortAnswer),
     alternates: { canonical: `/p/${p.slug}` },
-    openGraph: { type: 'website', images: img?.url ? [img.url] : undefined },
+    openGraph: { type: 'website', locale: 'uk_UA', images: img ? [mediaUrl(img, 'large') ?? img.url ?? ''] : undefined },
   }
 }
 
@@ -90,11 +91,11 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="product-top">
           <div className="gallery">
             <div className="main">
-              {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} alt={images[0].alt} /> : <ProductVisual title={p.title} decorative={false} />}
+              {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} srcSet={mediaSrcSet(images[0])} sizes="(max-width: 900px) 100vw, 560px" width={images[0].width ?? undefined} height={images[0].height ?? undefined} alt={images[0].alt || p.title} fetchPriority="high" /> : <ProductVisual title={p.title} decorative={false} />}
             </div>
             {images.length > 1 && <div className="thumbs">
               {images.length > 1
-                ? images.slice(0, 5).map((m) => <img key={m.id} src={mediaUrl(m, 'thumb') ?? ''} alt={m.alt} loading="lazy" />)
+                ? images.slice(0, 5).map((m, i) => <img key={m.id} src={mediaUrl(m, 'thumb') ?? ''} alt={m.alt || `${p.title}, фото ${i + 1}`} width={160} height={160} loading="lazy" />)
                 : ['Фото зі складу', 'Розʼєми', 'Комплект', 'Екран', 'Відео'].map((t, i) => (
                     <span key={t} aria-current={i === 0 ? 'true' : undefined}>{i === 0 ? <ProductVisual title={p.title} /> : t}</span>
                   ))}
@@ -105,7 +106,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="p-meta">
               {brand && <span>{brand.name}</span>}
               {p.source?.sku && <span className="mono">Арт. {p.source.sku}</span>}
-              {p.reviewedAt && <span>Перевірено інженером</span>}
+              {p.reviewedAt && <span>Перевірено інженером <time dateTime={p.reviewedAt}>{new Date(p.reviewedAt).toLocaleDateString('uk-UA')}</time></span>}
             </div>
             <h1 className="p-title">{p.title}</h1>
             {p.shortAnswer && <p className="summary">{p.shortAnswer}</p>}
@@ -247,7 +248,10 @@ export default async function ProductPage({ params }: { params: Params }) {
           ...(p.source?.sku ? { sku: p.source.sku } : {}),
           ...(p.shortAnswer ? { description: p.shortAnswer } : {}),
           ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
-          ...(images.length ? { image: images.map((m) => `${SITE_URL}${m.url}`) } : {}),
+          ...(images.length ? { image: images.map((m) => new URL(mediaUrl(m, 'large') ?? m.url ?? '', SITE_URL).href) } : {}),
+          ...(p.source?.promId ? { productID: String(p.source.promId) } : {}),
+          ...(p.reviewedAt ? { dateModified: p.reviewedAt } : {}),
+          inLanguage: 'uk',
           ...(cat ? { category: cat.title } : {}),
           additionalProperty: specs.map((s) => ({ '@type': 'PropertyValue', name: s.label || s.key, value: specValue(s) })),
           ...(typeof p.source?.price === 'number'
@@ -259,11 +263,15 @@ export default async function ProductPage({ params }: { params: Params }) {
                   availability: schemaAvailability(a),
                   url: `${SITE_URL}/p/${p.slug}`,
                   itemCondition: 'https://schema.org/NewCondition',
+                  seller: { '@type': 'Organization', name: 'Signalab', url: SITE_URL },
+                  hasMerchantReturnPolicy: RETURN_POLICY,
+                  ...(a !== 'out_of_stock' ? { shippingDetails: shippingDetails(a === 'in_stock' ? 1 : (p.leadTimeDays ?? 14)) } : {}),
                 },
               }
             : {}),
         }}
       />
+      {faqJsonLd(p.faq) && <JsonLd data={faqJsonLd(p.faq)!} />}
     </>
   )
 }
