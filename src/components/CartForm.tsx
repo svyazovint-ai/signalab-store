@@ -64,7 +64,7 @@ export function CartForm() {
       const q = new URLSearchParams({ n: d.number ?? '', inv: d.invoiceUrl ?? '' })
       window.location.href = `/cart/done?${q}`
     } catch {
-      setErrors({ form: 'Немає звʼязку. Спробуйте ще раз.' })
+      setErrors({ form: 'Немає зв’язку. Спробуйте ще раз.' })
     } finally {
       setSending(false)
     }
@@ -77,7 +77,7 @@ export function CartForm() {
     return (
       <div className="form-card empty-cart">
         <b>Кошик порожній</b>
-        <p className="muted">Додайте прилади з каталогу, і тут зʼявиться коротка форма заявки і рахунок на оплату.</p>
+        <p className="muted">Додайте прилади з каталогу, і тут з’явиться коротка форма заявки і рахунок на оплату.</p>
         <a href="/catalog" className="btn btn-ink">Перейти в каталог</a>
       </div>
     )
@@ -103,31 +103,31 @@ export function CartForm() {
           {org && (
             <div className="fgrid">
               <label className="field">
-                <span>ЄДРПОУ або ІПН <span className="req">обовʼязково</span></span>
+                <span>ЄДРПОУ або ІПН <span className="req">обов’язково</span></span>
                 <input className="input" name="edrpou" inputMode="numeric" placeholder="8 або 10 цифр" />
                 <span className="hint">Впишемо в рахунок і видаткову накладну</span>
                 {err('edrpou')}
               </label>
               <label className="field">
-                <span>Назва організації <span className="req">необовʼязково</span></span>
+                <span>Назва організації <span className="req">необов’язково</span></span>
                 <input className="input" name="organizationName" placeholder="ТОВ «...» або ФОП Прізвище" />
               </label>
             </div>
           )}
           <div className="fgrid">
             <label className="field">
-              <span>Прізвище та імʼя <span className="req">обовʼязково</span></span>
+              <span>Прізвище та ім’я <span className="req">обов’язково</span></span>
               <input className="input" name="contactName" autoComplete="name" required />
               {err('contactName')}
             </label>
             <label className="field">
-              <span>Телефон <span className="req">обовʼязково</span></span>
+              <span>Телефон <span className="req">обов’язково</span></span>
               <input className="input" name="phone" type="tel" placeholder="+380" autoComplete="tel" required />
               <span className="hint">Лише щоб підтвердити наявність і термін. Без розсилок.</span>
               {err('phone')}
             </label>
             <label className="field">
-              <span>Email <span className="req">{payment === 'invoice' ? 'для рахунку' : 'необовʼязково'}</span></span>
+              <span>Email <span className="req">{payment === 'invoice' ? 'для рахунку' : 'необов’язково'}</span></span>
               <input className="input" name="email" type="email" autoComplete="email" />
               {payment === 'invoice' && <span className="hint">Сюди одразу прийде PDF-рахунок</span>}
               {err('email')}
@@ -140,11 +140,11 @@ export function CartForm() {
           <h2><span className="k">02</span>Доставка Новою Поштою</h2>
           <div className="fgrid">
             <label className="field">
-              <span>Місто <span className="req">необовʼязково</span></span>
+              <span>Місто <span className="req">необов’язково</span></span>
               <input className="input" name="city" placeholder="Почніть вводити назву" autoComplete="address-level2" />
             </label>
             <label className="field">
-              <span>Відділення або поштомат <span className="req">необовʼязково</span></span>
+              <span>Відділення або поштомат <span className="req">необов’язково</span></span>
               <input className="input" name="warehouse" placeholder="Номер або адреса" />
             </label>
           </div>
@@ -163,8 +163,8 @@ export function CartForm() {
             </label>
           ))}
           <label className="field">
-            <span>Коментар <span className="req">необовʼязково</span></span>
-            <textarea className="input" name="comment" rows={3} placeholder="Наприклад: потрібен до пʼятниці, або з яким обладнанням буде працювати" />
+            <span>Коментар <span className="req">необов’язково</span></span>
+            <textarea className="input" name="comment" rows={3} placeholder="Наприклад: потрібен до п’ятниці, або з яким обладнанням буде працювати" />
           </label>
         </section>
       </div>

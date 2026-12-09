@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const catalog = await getCatalog()
   let found: Product[] = []
   if (q) {
-    // Невеликий каталог: шукаємо в памʼяті, щоб «nanovna f v3» знаходило «NanoVNA-F V3».
+    // Невеликий каталог: шукаємо в пам’яті, щоб «nanovna f v3» знаходило «NanoVNA-F V3».
     const all = (await payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, limit: 5000, depth: 1 })).docs as Product[]
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
     found = all.filter((p) => {

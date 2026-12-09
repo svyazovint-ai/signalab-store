@@ -58,7 +58,7 @@ export async function Header() {
             {s.phone && (
               <a href={`tel:${tel}`} className="head-contact hide-sm">
                 <b>{s.phone}</b>
-                <span>{s.workHours || 'Інженер на звʼязку'}</span>
+                <span>{s.workHours || 'Інженер на зв’язку'}</span>
               </a>
             )}
             {s.phone && <a href={`tel:${tel}`} className="head-phone" aria-label={`Подзвонити ${s.phone}`}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 1.8 7 4.6 5.6 6.7a10 10 0 0 0 5.7 5.7l2.1-1.4 2.8 2.5-1.5 2.6C9 16.3 1.7 9 1.9 3.3z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg></a>}

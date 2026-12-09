@@ -952,3 +952,7 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 }
 .search .n, .chip-link .n { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
 @media (max-width: 700px) { .ptable td.v.keep::before { content: attr(data-label) ": "; font-family: var(--font); } }
+
+/* Самоперевірка 09.12: тінь під малюнком приладу не вилазить на назву категорії */
+.cat-tile .tile-pic { overflow: hidden; }
+.cat-tile .tile-pic svg { overflow: hidden !important; }

@@ -10,7 +10,7 @@ const cat = await payload.create({
     vertical: 'rf',
     specFields: [
       { key: 'freq_max', label: 'Верхня частота', unit: 'МГц', type: 'number', filterable: true, showInCard: true },
-      { key: 'connector', label: 'Розʼєм', type: 'text' },
+      { key: 'connector', label: 'Роз’єм', type: 'text' },
     ],
   },
 })

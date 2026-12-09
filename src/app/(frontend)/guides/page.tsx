@@ -34,7 +34,7 @@ export default async function GuidesPage() {
               {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}</span>}
             </Link>
           ))}
-          {res.docs.length === 0 && <p>Перші гайди скоро зʼявляться.</p>}
+          {res.docs.length === 0 && <p>Перші гайди скоро з’являться.</p>}
         </div>
       </div>
     </>

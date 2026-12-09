@@ -32,7 +32,7 @@ export async function Footer() {
           </ul>
         </div>
         <div>
-          <h2 className="foot-h">Звʼязок</h2>
+          <h2 className="foot-h">Зв’язок</h2>
           <ul>
             {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
             {s.viber && <li><a href={s.viber}>Viber</a></li>}

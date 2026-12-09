@@ -14,7 +14,7 @@ export const Users: CollectionConfig = {
       Boolean(req.user && ((req.user as { roles?: string[] }).roles?.includes('admin') || req.user.id === id)),
   },
   fields: [
-    { name: 'name', label: 'Імʼя', type: 'text' },
+    { name: 'name', label: 'Ім’я', type: 'text' },
     {
       name: 'roles',
       label: 'Ролі',

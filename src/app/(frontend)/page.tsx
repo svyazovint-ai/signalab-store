@@ -23,7 +23,7 @@ const tasks = [
 ]
 
 const steps = [
-  { k: '01', title: 'Кошик і коротка форма', text: 'Без реєстрації. Імʼя, телефон, місто і відділення. Для організацій ще ЄДРПОУ.' },
+  { k: '01', title: 'Кошик і коротка форма', text: 'Без реєстрації. Ім’я, телефон, місто і відділення. Для організацій ще ЄДРПОУ.' },
   { k: '02', title: 'Рахунок PDF одразу', text: 'Рахунок на оплату приходить на email за хвилину, його можна відразу передати в бухгалтерію.' },
   { k: '03', title: 'Підтвердження', text: 'Менеджер перевіряє наявність, термін і, якщо треба, сумісність з вашим обладнанням.' },
   { k: '04', title: 'Відправка Новою Поштою', text: 'Товари зі складу відправляємо в день замовлення до 16:00. Оплата при отриманні або на рахунок.' },
@@ -31,7 +31,7 @@ const steps = [
 
 /** «Вимірювач потужності ВЧ ALT RF Power Meter V7» → тип і модель окремо, щоб модель була крупно. */
 const splitTitle = (title: string) => {
-  const m = title.match(/^(.*?[а-яіїєґʼ'.)])\s+([A-Z0-9].*)$/iu)
+  const m = title.match(/^(.*?[а-яіїєґ’'.)])\s+([A-Z0-9].*)$/iu)
   return m ? { kind: m[1], model: m[2] } : { kind: '', model: title }
 }
 
@@ -98,7 +98,7 @@ export default async function HomePage() {
                 return (
                   <article className="banner" key={p.id} aria-roledescription="банер" aria-label={`${n + 1} з ${slides.length}`}>
                     <div className="banner-copy">
-                      <span className="banner-tag">{n === 0 ? 'Найчастіше купують для FPV і звʼязку' : catOf(p)?.title}</span>
+                      <span className="banner-tag">{n === 0 ? 'Найчастіше купують для FPV і зв’язку' : catOf(p)?.title}</span>
                       {t.kind && <span className="banner-kind">{t.kind}</span>}
                       {n === 0 ? <h2><Link href={`/p/${p.slug}`}>{t.model}</Link></h2> : <p className="h2"><Link href={`/p/${p.slug}`}>{t.model}</Link></p>}
                       <dl className="banner-specs">

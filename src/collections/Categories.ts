@@ -30,7 +30,7 @@ export const Categories: CollectionConfig = {
             },
             { name: 'body', label: 'Текст під товарами', type: 'richText', localized: true },
             faqField,
-            { name: 'guides', label: 'Повʼязані гайди', type: 'relationship', relationTo: 'articles', hasMany: true },
+            { name: 'guides', label: 'Пов’язані гайди', type: 'relationship', relationTo: 'articles', hasMany: true },
           ],
         },
         {

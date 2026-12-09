@@ -1,6 +1,6 @@
 /**
  * Схематичне зображення приладу, поки немає власного фото.
- * Єдиний «студійний» стиль для всього каталогу: світлий фон з мʼякою тінню,
+ * Єдиний «студійний» стиль для всього каталогу: світлий фон з м’якою тінню,
  * графітовий корпус з градієнтом, лаймовий показ на екрані. tone="dark" для темних банерів.
  */
 type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter' | 'scope' | 'thermal' | 'clamp' | 'cleaver' | 'psu' | 'gen' | 'tracer' | 'opm'
@@ -16,7 +16,7 @@ export const visualKind = (title: string): Kind => {
   if (t.includes('генератор')) return 'gen'
   if (t.includes('шукач') || t.includes('трасошукач')) return 'tracer'
   if (t.includes('оптичний тестер') || t.includes('оптичні тестери') || t.includes('ідентифікатор') || t.includes('вимірювач оптичної')) return 'opm'
-  if (t.includes('vna') || t.includes('аналізатор')) return 'vna'
+  if (t.includes('vna') || t.includes('аналізатор') || t.includes('детектор') || t.includes('tinysa') || t.includes('hackrf')) return 'vna'
   if (t.includes('підсилюв')) return 'amp'
   if (t.includes('антен')) return 'antenna'
   if (t.includes('фільтр')) return 'filter'

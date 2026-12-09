@@ -19,7 +19,7 @@ const rf = await payload.create({
     specFields: [
       { key: 'freq_max', label: 'Верхня частота', unit: 'ГГц', type: 'number', filterable: true, showInCard: true, showInCompare: true },
       { key: 'power_max', label: 'Макс. вхід', unit: 'dBm', type: 'number', filterable: true, showInCard: true, showInCompare: true },
-      { key: 'connector', label: 'Розʼєм', type: 'text', filterable: true, showInCompare: true },
+      { key: 'connector', label: 'Роз’єм', type: 'text', filterable: true, showInCompare: true },
     ],
     faq: [{ question: 'Чи можна міряти потужний підсилювач напряму?', answer: 'Ні, для цього ставлять атенюатор і додають його загасання до показу.' }],
   },

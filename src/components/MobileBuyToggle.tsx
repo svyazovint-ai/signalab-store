@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 
-/** Нижня панель «Додати в кошик» на телефоні зʼявляється лише тоді, коли основний блок покупки вже прокручено. */
+/** Нижня панель «Додати в кошик» на телефоні з’являється лише тоді, коли основний блок покупки вже прокручено. */
 export function MobileBuyToggle() {
   useEffect(() => {
     const box = document.getElementById('kupyty')

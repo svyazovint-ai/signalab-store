@@ -81,7 +81,7 @@ export const OrderRequests: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'contactName', label: 'Імʼя', type: 'text', required: true },
+        { name: 'contactName', label: 'Ім’я', type: 'text', required: true },
         { name: 'phone', label: 'Телефон', type: 'text', required: true },
         { name: 'email', label: 'Email', type: 'email' },
       ],

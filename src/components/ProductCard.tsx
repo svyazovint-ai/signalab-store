@@ -5,8 +5,10 @@ import { firstImage, mediaUrl } from '@/lib/media'
 import { ProductVisual } from './ProductVisual'
 import { AddToCartButton } from './AddToCart'
 
+/** Число й коротка одиниця не розриваються переносом рядка: «5 В», «120 Вт». */
+const keepUnit = (v: string) => v.replace(/(\d) (?=[^\s\d]{1,4}(?=[\s,;.)]|$))/g, '$1\u00a0')
 export const specValue = (s: { valueText?: string | null; unit?: string | null }) =>
-  s.unit && s.valueText && !s.valueText.includes(s.unit) ? `${s.valueText} ${s.unit}` : s.valueText ?? ''
+  keepUnit(s.unit && s.valueText && !s.valueText.includes(s.unit) ? `${s.valueText} ${s.unit}` : s.valueText ?? '')
 
 export function ProductCard({ product, cardSpecKeys }: { product: Product; cardSpecKeys?: string[] }) {
   const src = mediaUrl(firstImage(product.images), 'card')

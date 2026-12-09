@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 
-/** Швидке замовлення з картки товару: імʼя і телефон, решту менеджер уточнить дзвінком. */
+/** Швидке замовлення з картки товару: ім’я і телефон, решту менеджер уточнить дзвінком. */
 export function QuickOrder({ id, title }: { id: number; title: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [number, setNumber] = useState('')
@@ -35,7 +35,7 @@ export function QuickOrder({ id, title }: { id: number; title: string }) {
       }
       setErrors(j.errors ?? { form: j.error ?? 'Не вдалося надіслати. Зателефонуйте нам.' })
     } catch {
-      setErrors({ form: 'Немає звʼязку. Спробуйте ще раз або зателефонуйте нам.' })
+      setErrors({ form: 'Немає зв’язку. Спробуйте ще раз або зателефонуйте нам.' })
     }
     setState('idle')
   }
@@ -51,10 +51,10 @@ export function QuickOrder({ id, title }: { id: number; title: string }) {
     <details className="quick">
       <summary className="btn btn-line btn-block">Швидке замовлення</summary>
       <form onSubmit={submit} noValidate>
-        <p className="muted">Лише імʼя і телефон. Менеджер передзвонить, уточнить відділення Нової Пошти й оплату. Без реєстрації і передоплати.</p>
+        <p className="muted">Лише ім’я і телефон. Менеджер передзвонить, уточнить відділення Нової Пошти й оплату. Без реєстрації і передоплати.</p>
         <div className="quick-row">
           <label>
-            <span>Імʼя</span>
+            <span>Ім’я</span>
             <input className="input" name="name" autoComplete="name" required aria-invalid={!!errors.contactName} aria-describedby={errors.contactName ? 'qo-name-err' : undefined} />
             {errors.contactName && <small id="qo-name-err" className="err">{errors.contactName}</small>}
           </label>

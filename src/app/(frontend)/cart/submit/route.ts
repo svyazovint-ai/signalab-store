@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   const email = str(body.email, 200)
   const payment = body.payment === 'invoice' ? 'invoice' : 'cod'
   const edrpou = str(body.edrpou, 20).replace(/\D/g, '')
-  if (contactName.length < 2) errors.contactName = 'Вкажіть імʼя.'
+  if (contactName.length < 2) errors.contactName = 'Вкажіть ім’я.'
   if (phoneDigits.length < 10 || phoneDigits.length > 13) errors.phone = 'Вкажіть телефон, наприклад +380 67 123 45 67.'
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Перевірте email.'
   if (payment === 'invoice' && !email) errors.email = 'Для рахунку потрібен email.'

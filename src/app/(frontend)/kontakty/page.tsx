@@ -23,7 +23,7 @@ export default async function ContactsPage() {
       </section>
       <div className="wrap section section-tight info-grid">
         <section className="form-card" id="inzhener">
-          <h2>Звʼязатися</h2>
+          <h2>Зв’язатися</h2>
           <dl className="info-list">
             {s.phone && <><dt>Телефон</dt><dd><a className="link" href={`tel:${tel}`}>{s.phone}</a></dd></>}
             {s.viber && <><dt>Viber</dt><dd><a className="link" href={s.viber}>Написати у Viber</a></dd></>}
@@ -31,7 +31,7 @@ export default async function ContactsPage() {
             {s.email && <><dt>Email</dt><dd><a className="link" href={`mailto:${s.email}`}>{s.email}</a></dd></>}
             {s.workHours && <><dt>Графік</dt><dd>{s.workHours}</dd></>}
           </dl>
-          <p className="muted small">Підбір приладу і перевірка сумісності безкоштовні. Напишіть модель вашого обладнання або фото розʼємів.</p>
+          <p className="muted small">Підбір приладу і перевірка сумісності безкоштовні. Напишіть модель вашого обладнання або фото роз’ємів.</p>
         </section>
         <section className="form-card">
           <h2>Реквізити</h2>

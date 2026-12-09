@@ -46,7 +46,7 @@ export const Articles: CollectionConfig = {
           ],
         },
         {
-          label: 'Звʼязки',
+          label: 'Зв’язки',
           fields: [
             { name: 'recommended', label: 'Рекомендовані товари', type: 'relationship', relationTo: 'products', hasMany: true },
             { name: 'categories', label: 'Категорії', type: 'relationship', relationTo: 'categories', hasMany: true },
