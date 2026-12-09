@@ -40,7 +40,7 @@ export default async function CatalogPage() {
                       <span className="tile-pic"><ProductVisual title={c.title} fit="slice" /></span>
                       <b>{c.title}</b>
                       {c.intro && <span className="intro">{c.intro.split('. ')[0]}.</span>}
-                      {kids.length > 0 && <span className="intro">{kids.map((k) => k.title).join(' · ')}</span>}
+                      {kids.length > 0 && <span className="intro">{kids.map((k) => k.title).join(', ')}</span>}
                       <span className="meta"><span>{c.inStock} на складі</span><span>{c.count ? `${c.count} ${modelsWord(c.count)}` : 'скоро'}</span></span>
                     </Link>
                   )

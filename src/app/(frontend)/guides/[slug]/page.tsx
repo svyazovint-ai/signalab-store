@@ -53,12 +53,12 @@ export default async function GuidePage({ params }: { params: Params }) {
               : <span className="avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 13h3l2-7 3 12 3-9 2 4h5" /></svg></span>}
             <span>
               <b>{author.name}</b>{author.jobTitle ? `, ${author.jobTitle.charAt(0).toLowerCase() + author.jobTitle.slice(1)}` : ''}<br />
-              Перевірено <time dateTime={a.reviewedAt}>{dateFmt.format(new Date(a.reviewedAt))}</time>{a.readingMinutes ? ` · ${a.readingMinutes} хв читання` : ''}
+              Перевірено <time dateTime={a.reviewedAt}>{dateFmt.format(new Date(a.reviewedAt))}</time>{a.readingMinutes ? `, ${a.readingMinutes} хв читання` : ''}
             </span>
           </div>
         )}
         <div className="answer">
-          <span className="k">КОРОТКА ВІДПОВІДЬ</span>
+          <span className="k">Коротка відповідь</span>
           <p>{a.shortAnswer}</p>
         </div>
         {a.body && <div className="prose"><RichText data={a.body} /></div>}
@@ -100,7 +100,7 @@ export default async function GuidePage({ params }: { params: Params }) {
       </article>
       <aside className="guide-side">
         <div className="ask-panel panel sticky-side">
-          <span className="eyebrow eyebrow-signal">ПІДБІР</span>
+          <span className="eyebrow eyebrow-signal">Підбір</span>
           <b>Не знайшли відповідь?</b>
           <p>Опишіть задачу, і інженер підбере прилад та аксесуари до нього.</p>
           <a href="/kontakty#inzhener" className="btn btn-signal">Запитати інженера</a>

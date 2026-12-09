@@ -49,9 +49,9 @@ export function QuickOrder({ id, title }: { id: number; title: string }) {
 
   return (
     <details className="quick">
-      <summary>Швидке замовлення: лише імʼя і телефон</summary>
+      <summary className="btn btn-line btn-block">Швидке замовлення</summary>
       <form onSubmit={submit} noValidate>
-        <p className="muted">Менеджер передзвонить, уточнить відділення Нової Пошти й оплату. Без реєстрації і передоплати.</p>
+        <p className="muted">Лише імʼя і телефон. Менеджер передзвонить, уточнить відділення Нової Пошти й оплату. Без реєстрації і передоплати.</p>
         <div className="quick-row">
           <label>
             <span>Імʼя</span>

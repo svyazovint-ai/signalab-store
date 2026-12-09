@@ -37,7 +37,7 @@ export default function DeliveryPage() {
           <li>Видаткова накладна</li>
           <li>Гарантійний талон, якщо його надає виробник</li>
         </ul>
-        <p><Link href="/harantiia" className="link">Гарантія і повернення</Link> · <Link href="/kontakty" className="link">Контакти і реквізити</Link></p>
+        <p><Link href="/harantiia" className="link">Гарантія і повернення</Link> <Link href="/kontakty" className="link">Контакти і реквізити</Link></p>
       </div>
     </>
   )

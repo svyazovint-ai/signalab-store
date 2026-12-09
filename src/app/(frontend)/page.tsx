@@ -12,14 +12,14 @@ import { AddToCartButton } from '@/components/AddToCart'
 export const revalidate = 300
 
 const tasks = [
-  { href: '/c/vymiriuvachi-potuzhnosti-vch', k: 'dBm · W', title: 'Виміряти потужність передавача', hint: 'Відеолінки, керування, підсилювачі після ремонту' },
-  { href: '/c/vektorni-analizatory-vna', k: 'S11 · КСХ', title: 'Налаштувати антену або фідер', hint: 'КСХ, імпеданс, втрати в кабелі і фільтрі' },
-  { href: '/c/reflektometry-otdr', k: 'OTDR · нм', title: 'Знайти обрив в оптиці', hint: 'Відстань до події, загасання, зварки' },
-  { href: '/c/analizatory-spektru', k: 'МГц · dBm', title: 'Знайти заваду в ефірі', hint: 'Зайняті канали, гармоніки, джерело сигналу' },
-  { href: '/c/teplovizory', k: '°C · щит', title: 'Знайти перегрів у щиті', hint: 'Контакти, автомати, кабелі під навантаженням' },
-  { href: '/c/mehaommetry-i-testery-izoliatsii', k: 'МОм · кВ', title: 'Перевірити ізоляцію кабелю', hint: 'Приймання лінії, двигуни, проводка після ремонту' },
-  { href: '/c/strumovymiriuvalni-klishchi', k: 'A · DC', title: 'Виміряти струм без розриву', hint: 'Сонячні станції, акумулятори, двигуни' },
-  { href: '/c/ostsylohrafy', k: 'МГц · В', title: 'Подивитися форму сигналу', hint: 'Пульсації, ШІМ, датчики, ремонт електроніки' },
+  { href: '/c/vymiriuvachi-potuzhnosti-vch', k: 'dBm / W', title: 'Виміряти потужність передавача', hint: 'Відеолінки, керування, підсилювачі після ремонту' },
+  { href: '/c/vektorni-analizatory-vna', k: 'S11 / КСХ', title: 'Налаштувати антену або фідер', hint: 'КСХ, імпеданс, втрати в кабелі і фільтрі' },
+  { href: '/c/reflektometry-otdr', k: 'OTDR / нм', title: 'Знайти обрив в оптиці', hint: 'Відстань до події, загасання, зварки' },
+  { href: '/c/analizatory-spektru', k: 'МГц / dBm', title: 'Знайти заваду в ефірі', hint: 'Зайняті канали, гармоніки, джерело сигналу' },
+  { href: '/c/teplovizory', k: '°C / щит', title: 'Знайти перегрів у щиті', hint: 'Контакти, автомати, кабелі під навантаженням' },
+  { href: '/c/mehaommetry-i-testery-izoliatsii', k: 'МОм / кВ', title: 'Перевірити ізоляцію кабелю', hint: 'Приймання лінії, двигуни, проводка після ремонту' },
+  { href: '/c/strumovymiriuvalni-klishchi', k: 'A / DC', title: 'Виміряти струм без розриву', hint: 'Сонячні станції, акумулятори, двигуни' },
+  { href: '/c/ostsylohrafy', k: 'МГц / В', title: 'Подивитися форму сигналу', hint: 'Пульсації, ШІМ, датчики, ремонт електроніки' },
 ]
 
 const steps = [
@@ -67,7 +67,8 @@ export default async function HomePage() {
 
   const inStock = (p: Product) => p.source?.availability === 'in_stock'
   const hero = featured.docs.find((p) => inStock(p) && catOf(p)?.vertical === 'rf') ?? featured.docs[0]
-  const promo = featured.docs.find((p) => p !== hero && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero)
+  // Промо праворуч: лише товар у наявності, бажано з оптики.
+  const promo = featured.docs.find((p) => p !== hero && inStock(p) && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero && inStock(p))
   // Банери каруселі: перший — головний ВЧ-товар, далі товари з інших категорій у наявності.
   // Спершу по одному товару з кожного напряму (ВЧ, електрика, лабораторія), потім решта.
   const pool = [hero, ...featured.docs.filter((p) => p !== hero && p !== promo && inStock(p))]
@@ -85,7 +86,7 @@ export default async function HomePage() {
         <div className="home-intro">
           <h1>Вимірювальні прилади для ВЧ, оптики та електрики</h1>
           <p>
-            <b>{cat.inStock} {modelsWord(cat.inStock)}</b> на складі в Україні · відправка в день замовлення · рахунок для ТОВ і ФОП за хвилину
+            <b>{cat.inStock} {modelsWord(cat.inStock)}</b> на складі в Україні. Відправка в день замовлення, рахунок для ТОВ і ФОП за хвилину.
           </p>
         </div>
 
@@ -101,14 +102,14 @@ export default async function HomePage() {
                       {t.kind && <span className="banner-kind">{t.kind}</span>}
                       {n === 0 ? <h2><Link href={`/p/${p.slug}`}>{t.model}</Link></h2> : <p className="h2"><Link href={`/p/${p.slug}`}>{t.model}</Link></p>}
                       <dl className="banner-specs">
-                        {labelledSpecs(p, 4).map((s) => (
+                        {labelledSpecs(p, 2).map((s) => (
                           <div key={s.key}><dt>{s.label}</dt><dd>{s.value}</dd></div>
                         ))}
                       </dl>
                       <div className="banner-buy">
                         <span className="price">{formatPrice(p.source?.price)}</span>
                         <span className={`status status-${p.source?.availability ?? 'out_of_stock'}`}>
-                          {inStock(p) ? 'Є на складі · відправимо сьогодні до 16:00' : availabilityLabel(p.source?.availability, p.leadTimeDays)}
+                          {inStock(p) ? 'Є на складі, відправимо сьогодні до 16:00' : availabilityLabel(p.source?.availability, p.leadTimeDays)}
                         </span>
                       </div>
                       <div className="banner-actions">
@@ -142,7 +143,7 @@ export default async function HomePage() {
                 <span className="eyebrow">Для ТОВ і ФОП</span>
                 <b>Рахунок для ТОВ і ФОП за хвилину</b>
                 <span className="promo-text">Вкажіть ЄДРПОУ в заявці, PDF прийде на email.</span>
-                <span className="promo-go">Як це працює →</span>
+                <span className="promo-go">Як це працює</span>
               </span>
               <span className="promo-pic" aria-hidden="true">
                 <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%' }}>
@@ -200,7 +201,7 @@ export default async function HomePage() {
       {popular.length > 0 && (
         <section className="wrap section section-tight">
           <div className="section-head">
-            <div><span className="eyebrow">ЧАСТО КУПУЮТЬ</span><h2>Популярні моделі</h2></div>
+            <div><span className="eyebrow">Часто купують</span><h2>Популярні моделі</h2></div>
             <Link href="/catalog" className="link">Весь каталог</Link>
           </div>
           <div className="pgrid">
@@ -211,7 +212,7 @@ export default async function HomePage() {
 
       <section className="wrap section section-tight" id="zadacha">
         <div className="section-head">
-          <div><span className="eyebrow">ПІДБІР ЗА ЗАДАЧЕЮ</span><h2>Що потрібно зробити?</h2></div>
+          <div><span className="eyebrow">Підбір за задачею</span><h2>Що потрібно зробити?</h2></div>
           <Link href="/guides" className="link">Гайди з вибору</Link>
         </div>
         <div className="tasks">
@@ -220,7 +221,6 @@ export default async function HomePage() {
               <span className="k">{t.k}</span>
               <b>{t.title}</b>
               <span>{t.hint}</span>
-              <span className="go" aria-hidden="true">→</span>
             </Link>
           ))}
         </div>
@@ -229,7 +229,7 @@ export default async function HomePage() {
       <section className="panel" id="dlia-kompanii">
         <div className="wrap section">
           <div className="section-head">
-            <div><span className="eyebrow eyebrow-signal">ЯК ЗАМОВИТИ</span><h2>Без реєстрації і передоплати</h2></div>
+            <div><span className="eyebrow eyebrow-signal">Як замовити</span><h2>Без реєстрації і передоплати</h2></div>
             <span className="muted">Для фізосіб, ФОП і ТОВ однаково просто</span>
           </div>
           <ol className="steps">
@@ -241,13 +241,13 @@ export default async function HomePage() {
       {guides.docs.length > 0 && (
         <section className="wrap section">
           <div className="section-head">
-            <div><span className="eyebrow">ГАЙДИ ВІД ІНЖЕНЕРА</span><h2>Розберіться до покупки</h2></div>
+            <div><span className="eyebrow">Гайди від інженера</span><h2>Розберіться до покупки</h2></div>
             <Link href="/guides" className="link">Усі гайди</Link>
           </div>
           <div className="guide-grid">
             {guides.docs.map((g) => (
               <Link key={g.id} href={`/guides/${g.slug}`} className="guide-card">
-                <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? ` · ${g.readingMinutes} хв` : ''}</span>
+                <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? `, ${g.readingMinutes} хв` : ''}</span>
                 <b>{g.title}</b>
                 <p>{g.shortAnswer.length > 150 ? `${g.shortAnswer.slice(0, 150).replace(/\s+\S*$/, '')}…` : g.shortAnswer}</p>
                 {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}{g.author.jobTitle ? `, ${g.author.jobTitle.charAt(0).toLowerCase() + g.author.jobTitle.slice(1)}` : ''}</span>}

@@ -227,9 +227,13 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                     <tr key={p.id}>
                       <td className="thumbc"><Link href={`/p/${p.slug}`} className="thumb" tabIndex={-1} aria-hidden="true">{src ? <img src={src} alt="" /> : <ProductVisual title={p.title} />}</Link></td>
                       <td className="model"><Link href={`/p/${p.slug}`}>{p.title}</Link>{p.source?.sku && <small>{p.source.sku}</small>}</td>
-                      {colDefs.map((d, i) => (
-                        <td key={d.key} className={`v${i === 0 ? ' keep' : ''}`}>{p.specs?.find((s) => s.key === d.key)?.valueText ?? '—'}</td>
-                      ))}
+                      {(() => {
+                        const vals = colDefs.map((d) => p.specs?.find((s) => s.key === d.key)?.valueText)
+                        const keep = vals.findIndex(Boolean) // на телефоні показуємо першу заповнену характеристику, не прочерк
+                        return colDefs.map((d, i) => (
+                          <td key={d.key} data-label={d.label} className={`v${i === keep ? ' keep' : ''}${vals[i] ? '' : ' empty'}`}>{vals[i] ?? <span title="Виробник не вказує">—</span>}</td>
+                        ))
+                      })()}
                       <td className="stock"><span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span></td>
                       <td className="r"><span className="price">{formatPrice(p.source?.price)}</span></td>
                       <td className="act"><AddToCartButton id={p.id} disabled={a === 'out_of_stock'} label="У кошик" /></td>
@@ -265,7 +269,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           )}
           </div>
           <aside className="ask-panel panel">
-            <span className="eyebrow eyebrow-signal">ПІДБІР</span>
+            <span className="eyebrow eyebrow-signal">Підбір</span>
             <b>Не впевнені, яка модель потрібна?</b>
             <p>{ASK_HINT[cat.vertical ?? 'other'] ?? ASK_HINT.other} Інженер відповість у робочий час і порадить модель.</p>
             <a href="/kontakty#inzhener" className="btn btn-signal">Запитати інженера</a>

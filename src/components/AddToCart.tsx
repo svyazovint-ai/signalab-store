@@ -56,7 +56,7 @@ export function AddToCart({ id, disabled }: { id: number; disabled?: boolean }) 
         <button type="button" aria-label="Більше" onClick={() => setQty((q) => q + 1)}>+</button>
       </div>
       {added ? (
-        <a href="/cart" className="btn btn-ink">Оформити заявку →</a>
+        <a href="/cart" className="btn btn-ink">Оформити заявку</a>
       ) : (
         <button type="button" className="btn btn-signal" disabled={disabled} onClick={() => addLine(id, qty)}>
           Додати в кошик

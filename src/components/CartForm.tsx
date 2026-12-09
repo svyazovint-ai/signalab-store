@@ -84,6 +84,15 @@ export function CartForm() {
 
   return (
     <form onSubmit={submit} className="layout-side" noValidate>
+      <details className="cart-mini">
+        <summary>
+          <span>{count} шт у заявці</span>
+          <b className="mono">{fmt(total)}</b>
+        </summary>
+        <ul>
+          {rows.map((r) => <li key={r.id}><span>{r.p!.title}</span><span className="mono">{r.qty} × {r.p!.price ? fmt(r.p!.price) : 'ціну уточнимо'}</span></li>)}
+        </ul>
+      </details>
       <div className="form-steps">
         <section className="form-card">
           <h2><span className="k">01</span>Хто купує</h2>

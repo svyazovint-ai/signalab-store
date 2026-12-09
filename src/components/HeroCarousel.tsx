@@ -39,13 +39,13 @@ export function HeroCarousel({ count, children, label = 'Пропозиції' }
       <div className="banner-track" ref={track}>{children}</div>
       {count > 1 && (
         <div className="car-ctrl">
-          <button type="button" className="car-arrow" aria-label="Попередній банер" onClick={() => go(i - 1)}>←</button>
+          <button type="button" className="car-arrow" aria-label="Попередній банер" onClick={() => go(i - 1)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
           <div className="car-dots">
             {Array.from({ length: count }, (_, k) => (
               <button key={k} type="button" aria-label={`Банер ${k + 1} з ${count}`} aria-current={k === i ? 'true' : undefined} onClick={() => go(k)}><span /></button>
             ))}
           </div>
-          <button type="button" className="car-arrow" aria-label="Наступний банер" onClick={() => go(i + 1)}>→</button>
+          <button type="button" className="car-arrow" aria-label="Наступний банер" onClick={() => go(i + 1)}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
         </div>
       )}
     </section>

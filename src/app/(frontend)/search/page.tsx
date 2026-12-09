@@ -34,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
       <div className="wrap section section-tight">
-        {cats.length > 0 && <nav className="applied" aria-label="Категорії">{cats.map((c) => <Link key={c.id} href={`/c/${c.slug}`} className="chip-link">{c.title} · {c.count}</Link>)}</nav>}
+        {cats.length > 0 && <nav className="applied" aria-label="Категорії">{cats.map((c) => <Link key={c.id} href={`/c/${c.slug}`} className="chip-link">{c.title} <span className="n">{c.count}</span></Link>)}</nav>}
         {found.length > 0 ? (
           <>
             <h2 className="sr-only">Результати</h2>

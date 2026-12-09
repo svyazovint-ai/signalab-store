@@ -9,7 +9,7 @@ export default async function DonePage({ searchParams }: { searchParams: Promise
   const invoice = inv && inv.includes('/invoice/') ? new URL(inv, 'http://x').pathname + new URL(inv, 'http://x').search : null
   return (
     <div className="wrap section done">
-      <span className="eyebrow">ЗАЯВКУ ПРИЙНЯТО</span>
+      <span className="eyebrow">Заявку прийнято</span>
       <h1>Дякуємо{number ? <>, ваша заявка <span className="mono">{number}</span></> : ''}</h1>
       <ol className="done-steps">
         <li className="ok"><b>Заявка отримана</b><span>Копія прийде на email, якщо ви його вказали</span></li>

@@ -42,7 +42,7 @@ export async function Footer() {
         </div>
       </div>
       <div className="wrap legal">
-        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? ` · ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни без ПДВ.</span>
+        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? `, ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни без ПДВ.</span>
         <span>Оплата: післяплата Новою Поштою або рахунок (IBAN)</span>
       </div>
     </footer>

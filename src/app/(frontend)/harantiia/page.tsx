@@ -30,7 +30,7 @@ export default function WarrantyPage() {
           <li>Отримайте підтвердження і реквізити для відправки</li>
           <li>Надішліть товар Новою Поштою</li>
         </ol>
-        <p><Link href="/kontakty" className="link">Контакти</Link> · <Link href="/dostavka-i-oplata" className="link">Доставка і оплата</Link></p>
+        <p><Link href="/kontakty" className="link">Контакти</Link> <Link href="/dostavka-i-oplata" className="link">Доставка і оплата</Link></p>
       </div>
     </>
   )

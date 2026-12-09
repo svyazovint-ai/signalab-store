@@ -28,7 +28,7 @@ export default async function GuidesPage() {
         <div className="guide-grid">
           {res.docs.map((g) => (
             <Link key={g.id} href={`/guides/${g.slug}`} className="guide-card">
-              <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? ` · ${g.readingMinutes} хв` : ''}</span>
+              <span className="eyebrow">{kinds[g.kind ?? 'guide']}{g.readingMinutes ? `, ${g.readingMinutes} хв` : ''}</span>
               <b>{g.title}</b>
               <p>{g.shortAnswer.length > 180 ? `${g.shortAnswer.slice(0, 180).replace(/\s+\S*$/, '')}…` : g.shortAnswer}</p>
               {typeof g.author === 'object' && g.author && <span className="by">{g.author.name}</span>}

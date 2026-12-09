@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             <div className="buybox" id="kupyty">
               <div className="row">
-                <span className="price">{price}<small>без ПДВ · рахунок для ТОВ і ФОП</small></span>
+                <span className="price">{price}<small>без ПДВ, рахунок для ТОВ і ФОП</small></span>
                 <span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span>
               </div>
               {a === 'in_stock' ? (
@@ -229,7 +229,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           )}
           {guides.map((g) => typeof g === 'object' && (
             <Link key={g.id} href={`/guides/${g.slug}`} className="answer guide-link">
-              <span className="k">ГАЙД</span>
+              <span className="k">Гайд</span>
               <b>{g.title}</b>
             </Link>
           ))}
