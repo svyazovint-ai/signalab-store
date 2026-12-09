@@ -41,3 +41,33 @@ export const shippingDetails = (handlingMaxDays: number) => ({
     transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
   },
 })
+
+const uah = (n: number) => n.toLocaleString('uk-UA').replace(/ | /g, ' ')
+const AVAIL: Record<string, string> = { in_stock: 'є на складі, відправка сьогодні', on_order: 'під замовлення', out_of_stock: 'немає в наявності' }
+
+/** Title товару для пошуку: назва + «ціна, купити», якщо влазить у ~65 символів. */
+export const productTitle = (title: string) => (title.length <= 42 ? `${title}: ціна, купити в Україні` : title)
+
+/** Description товару: ціна і наявність спершу (це шукають), далі суть з короткої відповіді. */
+export const productDescription = (o: { title: string; price?: number | null; availability?: string | null; shortAnswer?: string | null }) => {
+  const head = [o.price ? `${uah(o.price)} грн без ПДВ` : null, o.availability ? AVAIL[o.availability] : null].filter(Boolean).join(', ')
+  const lead = head ? `${o.title}: ${head}.` : `${o.title}.`
+  const rest = (o.shortAnswer ?? '').replace(/\s+/g, ' ').trim()
+  const tail = ' Рахунок для ТОВ і ФОП.'
+  let body = ''
+  for (const s of rest.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []) {
+    if ((lead + ' ' + body + s + tail).length > 230) break
+    body += s
+  }
+  return `${lead} ${body.trim()}${tail}`.replace(/\s+/g, ' ').trim()
+}
+
+/** Title і description категорії з цифрами: кількість моделей, ціни від–до, бренди. */
+export const categoryTitle = (title: string) => `${title}: ціни, купити в Україні`
+export const categoryDescription = (o: { title: string; count: number; inStock: number; min?: number; max?: number; brands: string[] }) => {
+  const parts = [`${o.title} у Signalab: ${o.count} ${o.count === 1 ? 'модель' : o.count < 5 ? 'моделі' : 'моделей'}`]
+  if (o.min && o.max) parts.push(o.min === o.max ? `ціна ${uah(o.min)} грн` : `від ${uah(o.min)} до ${uah(o.max)} грн`)
+  if (o.inStock) parts.push(`${o.inStock} на складі`)
+  const brands = o.brands.length ? ` ${o.brands.join(', ')}.` : ''
+  return `${parts.join(', ')}.${brands} Порівняння характеристик, підбір інженером, Нова Пошта, рахунок для ТОВ і ФОП.`
+}

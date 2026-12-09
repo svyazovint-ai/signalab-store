@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { productDescription, productTitle } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -10,6 +11,7 @@ import { faqJsonLd, metaDescription, RETURN_POLICY, shippingDetails } from '@/li
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
 import { AddToCart, AddToCartButton } from '@/components/AddToCart'
+import { QuickOrder } from '@/components/QuickOrder'
 import { ProductVisual } from '@/components/ProductVisual'
 import { MobileBuyToggle } from '@/components/MobileBuyToggle'
 import { specValue } from '@/components/ProductCard'
@@ -30,8 +32,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!p) return {}
   const img = (p.images ?? []).find((m) => typeof m === 'object') as Media | undefined
   return {
-    title: p.meta?.title || p.title,
-    description: p.meta?.description || metaDescription(p.shortAnswer),
+    title: p.meta?.title || productTitle(p.title),
+    description: p.meta?.description || productDescription({ title: p.title, price: p.source?.price, availability: p.source?.availability, shortAnswer: p.shortAnswer }),
     alternates: { canonical: `/p/${p.slug}` },
     openGraph: { type: 'website', locale: 'uk_UA', images: img ? [mediaUrl(img, 'large') ?? img.url ?? ''] : undefined },
   }
@@ -126,9 +128,10 @@ export default async function ProductPage({ params }: { params: Params }) {
               ) : a === 'on_order' ? (
                 <p className="ship-note wait"><b>Під замовлення{p.leadTimeDays ? ` за ${p.leadTimeDays} днів` : ''}.</b> Точний термін підтвердить менеджер до оплати.</p>
               ) : (
-                <p className="ship-note wait">Зараз немає. Залиште заявку, і ми повідомимо про надходження або запропонуємо аналог.</p>
+                <p className="ship-note wait">Зараз немає. <a href="/kontakty#inzhener" className="link">Напишіть нам</a>, і ми повідомимо про надходження або запропонуємо аналог.</p>
               )}
               <AddToCart id={p.id} disabled={a === 'out_of_stock'} />
+              {a !== 'out_of_stock' && <QuickOrder id={p.id} title={p.title} />}
               <dl className="facts">
                 <dt>Доставка</dt><dd>Нова Пошта, відділення або поштомат, за тарифами перевізника</dd>
                 <dt>Оплата</dt><dd>Після огляду у відділенні Нової Пошти або на рахунок. Без передоплати.</dd>

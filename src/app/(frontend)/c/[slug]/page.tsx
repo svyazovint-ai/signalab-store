@@ -12,12 +12,18 @@ import { ProductVisual } from '@/components/ProductVisual'
 import { AddToCartButton } from '@/components/AddToCart'
 import { AutoSubmitForm } from '@/components/AutoSubmitForm'
 import { JsonLd } from '@/components/JsonLd'
-import { faqJsonLd, metaDescription } from '@/lib/seo'
+import { categoryDescription, categoryTitle, faqJsonLd } from '@/lib/seo'
 
 type Params = Promise<{ slug: string }>
 type Search = Promise<Record<string, string | string[] | undefined>>
 
 const PER_PAGE = 24
+const ASK_HINT: Record<string, string> = {
+  rf: 'Напишіть, що і на якій частоті міряєте, яка потужність і розʼєм.',
+  fiber: 'Напишіть, яка у вас лінія: довжина, FTTx чи магістраль, тип конекторів.',
+  electrical: 'Напишіть, що перевіряєте: щит, кабель, двигун чи сонячну станцію, і яка напруга.',
+  other: 'Напишіть, що ремонтуєте або тестуєте і які сигнали чи напруги потрібні.',
+}
 const availabilityRank: Record<string, number> = { in_stock: 0, on_order: 1, out_of_stock: 2 }
 
 const getCategory = async (slug: string) => {
@@ -36,9 +42,13 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const cat = await getCategory(slug)
   if (!cat) return {}
   const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || ['stock', 'sort', 'page', 'view'].includes(k))
+  const payload = await getPayloadClient()
+  const prods = await payload.find({ collection: 'products', where: { category: { equals: cat.id }, _status: { equals: 'published' } }, limit: 200, depth: 1 })
+  const prices = prods.docs.map((x) => x.source?.price).filter((n): n is number => typeof n === 'number' && n > 0)
+  const brands = [...new Set(prods.docs.map((x) => (typeof x.brand === 'object' && x.brand ? x.brand.name : null)).filter((b): b is string => !!b))]
   return {
-    title: cat.meta?.title || cat.title,
-    description: cat.meta?.description || metaDescription(cat.intro),
+    title: cat.meta?.title || categoryTitle(cat.title),
+    description: cat.meta?.description || categoryDescription({ title: cat.title, count: prods.totalDocs, inStock: prods.docs.filter((x) => x.source?.availability === 'in_stock').length, min: prices.length ? Math.min(...prices) : undefined, max: prices.length ? Math.max(...prices) : undefined, brands }),
     alternates: { canonical: `/c/${cat.slug}` },
     // Комбінації фільтрів не індексуємо: тільки сама категорія і обрані сторінки фільтрів.
     robots: filtered ? { index: false, follow: true } : undefined,
@@ -257,7 +267,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           <aside className="ask-panel panel">
             <span className="eyebrow eyebrow-signal">ПІДБІР</span>
             <b>Не впевнені, яка модель потрібна?</b>
-            <p>Напишіть, що і на якій частоті міряєте. Інженер відповість у робочий час і порадить, з чим сумісно.</p>
+            <p>{ASK_HINT[cat.vertical ?? 'other'] ?? ASK_HINT.other} Інженер відповість у робочий час і порадить модель.</p>
             <a href="/kontakty#inzhener" className="btn btn-signal">Запитати інженера</a>
           </aside>
         </div>

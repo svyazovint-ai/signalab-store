@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${name} — вимірювальні прилади для ВЧ, оптики та електрики`, template: `%s | ${name}` },
-    description: s.tagline || 'Вимірювачі потужності ВЧ, VNA, рефлектометри OTDR, підсилювачі й антени. Підбір під задачу, рахунок для ТОВ і ФОП, Нова Пошта.',
+    description: s.tagline || 'Вимірювальні прилади з українського складу: ВЧ-вимірювачі, VNA, OTDR, мультиметри, кліщі, тепловізори, осцилографи. Підбір інженером, рахунок для ТОВ і ФОП, Нова Пошта.',
     openGraph: { siteName: name, locale: 'uk_UA', type: 'website' },
   }
 }
@@ -47,6 +47,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             areaServed: 'UA',
             currenciesAccepted: 'UAH',
             paymentAccepted: 'Cash on delivery, Bank transfer',
+          }}
+        />
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: s.siteName || 'Signalab',
+            url: SITE_URL,
+            inLanguage: 'uk-UA',
+            potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
           }}
         />
       </body>
