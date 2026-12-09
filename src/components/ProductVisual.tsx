@@ -21,7 +21,7 @@ export const visualKind = (title: string): Kind => {
 
 
 const SCREEN = '#0a0b0c'
-const SIG = '#c6ff00'
+const SIG = 'var(--pv-sig, #c6ff00)'
 const mono = { fontFamily: 'var(--mono), ui-monospace, monospace' }
 
 const Sma = ({ x, y, r = 0, m }: { x: number; y: number; r?: number; m: string }) => (

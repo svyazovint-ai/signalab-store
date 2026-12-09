@@ -6,6 +6,7 @@ import { availabilityLabel, formatPrice } from '@/lib/format'
 import { firstImage, mediaUrl } from '@/lib/media'
 import { ProductCard, specValue } from '@/components/ProductCard'
 import { ProductVisual } from '@/components/ProductVisual'
+import { HeroCarousel } from '@/components/HeroCarousel'
 import { AddToCartButton } from '@/components/AddToCart'
 
 export const revalidate = 300
@@ -63,9 +64,12 @@ export default async function HomePage() {
   const inStock = (p: Product) => p.source?.availability === 'in_stock'
   const hero = featured.docs.find((p) => inStock(p) && catOf(p)?.vertical === 'rf') ?? featured.docs[0]
   const promo = featured.docs.find((p) => p !== hero && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero)
-  const shown = new Set([hero?.id, promo?.id])
+  // Банери каруселі: перший — головний ВЧ-товар, далі товари з інших категорій у наявності.
+  const slides = [hero, ...featured.docs.filter((p) => p !== hero && p !== promo && inStock(p))]
+    .filter((p, n, a): p is Product => !!p && a.findIndex((x) => catOf(x)?.id === catOf(p)?.id) === n)
+    .slice(0, 4)
+  const shown = new Set([...slides.map((p) => p.id), promo?.id])
   const popular = [...featured.docs, ...fresh.docs].filter((p) => !shown.has(p.id) && (shown.add(p.id), true)).slice(0, 4)
-  const heroT = hero && splitTitle(hero.title)
   const promoT = promo && splitTitle(promo.title)
 
   return (
@@ -79,32 +83,39 @@ export default async function HomePage() {
         </div>
 
         <div className="hero-grid">
-          {hero && heroT && (
-            <article className="banner">
-              <div className="banner-copy">
-                <span className="banner-tag">Найчастіше купують для FPV і звʼязку</span>
-                {heroT.kind && <span className="banner-kind">{heroT.kind}</span>}
-                <h2><Link href={`/p/${hero.slug}`}>{heroT.model}</Link></h2>
-                <dl className="banner-specs">
-                  {labelledSpecs(hero, 4).map((s) => (
-                    <div key={s.key}><dt>{s.label}</dt><dd>{s.value}</dd></div>
-                  ))}
-                </dl>
-                <div className="banner-buy">
-                  <span className="price">{formatPrice(hero.source?.price)}</span>
-                  <span className={`status status-${hero.source?.availability ?? 'out_of_stock'}`}>
-                    {inStock(hero) ? 'Є на складі · відправимо сьогодні до 16:00' : availabilityLabel(hero.source?.availability, hero.leadTimeDays)}
-                  </span>
-                </div>
-                <div className="banner-actions">
-                  <AddToCartButton id={hero.id} className="btn btn-signal" disabled={!hero.source?.price} />
-                  <Link href={`/p/${hero.slug}`} className="btn btn-line">Усі характеристики</Link>
-                </div>
-              </div>
-              <Link href={`/p/${hero.slug}`} className="banner-visual" tabIndex={-1} aria-hidden="true">
-                <Pic p={hero} tone="dark" label="+17.4" crop />
-              </Link>
-            </article>
+          {slides.length > 0 && (
+            <HeroCarousel count={slides.length} label="Популярні прилади">
+              {slides.map((p, n) => {
+                const t = splitTitle(p.title)
+                return (
+                  <article className="banner" key={p.id} aria-roledescription="банер" aria-label={`${n + 1} з ${slides.length}`}>
+                    <div className="banner-copy">
+                      <span className="banner-tag">{n === 0 ? 'Найчастіше купують для FPV і звʼязку' : catOf(p)?.title}</span>
+                      {t.kind && <span className="banner-kind">{t.kind}</span>}
+                      {n === 0 ? <h2><Link href={`/p/${p.slug}`}>{t.model}</Link></h2> : <p className="h2"><Link href={`/p/${p.slug}`}>{t.model}</Link></p>}
+                      <dl className="banner-specs">
+                        {labelledSpecs(p, 4).map((s) => (
+                          <div key={s.key}><dt>{s.label}</dt><dd>{s.value}</dd></div>
+                        ))}
+                      </dl>
+                      <div className="banner-buy">
+                        <span className="price">{formatPrice(p.source?.price)}</span>
+                        <span className={`status status-${p.source?.availability ?? 'out_of_stock'}`}>
+                          {inStock(p) ? 'Є на складі · відправимо сьогодні до 16:00' : availabilityLabel(p.source?.availability, p.leadTimeDays)}
+                        </span>
+                      </div>
+                      <div className="banner-actions">
+                        <AddToCartButton id={p.id} className="btn btn-signal" disabled={!p.source?.price} />
+                        <Link href={`/p/${p.slug}`} className="btn btn-line">Усі характеристики</Link>
+                      </div>
+                    </div>
+                    <Link href={`/p/${p.slug}`} className="banner-visual" tabIndex={-1} aria-hidden="true">
+                      <Pic p={p} tone="dark" label="+17.4" crop />
+                    </Link>
+                  </article>
+                )
+              })}
+            </HeroCarousel>
           )}
 
           <div className="promo-stack">
@@ -128,17 +139,17 @@ export default async function HomePage() {
               </span>
               <span className="promo-pic" aria-hidden="true">
                 <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%' }}>
-                  <rect width="200" height="200" fill="#f4f4f1" />
+                  <rect width="200" height="200" style={{ fill: 'var(--bg)' }} />
                   <ellipse cx="104" cy="182" rx="62" ry="7" fill="#000" opacity=".1" />
                   <g transform="rotate(-6 100 100)">
                     <rect x="52" y="30" width="104" height="140" rx="6" fill="#fff" stroke="#deded8" />
                     <rect x="64" y="44" width="34" height="16" rx="3" fill="#0f1113" />
-                    <text x="81" y="56" textAnchor="middle" fontSize="10" fill="#c6ff00" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
+                    <text x="81" y="56" textAnchor="middle" fontSize="10" fill="var(--pv-sig, #c6ff00)" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
                     {[72, 84, 96].map((y) => <rect key={y} x="64" y={y} width={y === 96 ? 50 : 80} height="5" rx="2" fill="#e4e4de" />)}
                     <path d="M64 114H144M64 130H144" stroke="#deded8" />
                     <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>Без ПДВ</text>
-                    <rect x="98" y="138" width="46" height="18" rx="3" fill="#c6ff00" />
-                    <text x="121" y="151" textAnchor="middle" fontSize="10" fill="#0f1113" style={{ fontFamily: 'var(--mono)' }}>5 350 ₴</text>
+                    <rect x="98" y="138" width="46" height="18" rx="3" style={{ fill: 'var(--signal)' }} />
+                    <text x="121" y="151" textAnchor="middle" fontSize="10" style={{ fill: 'var(--on-signal)', fontFamily: 'var(--mono)' }}>5 350 ₴</text>
                   </g>
                 </svg>
               </span>
