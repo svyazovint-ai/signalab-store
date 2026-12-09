@@ -6,6 +6,15 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
+import type { Content } from './content/types'
+import { RF } from './content/rf'
+import { FIBER } from './content/fiber'
+import { RF_MORE } from './content/rf-more'
+import { FIBER_MORE } from './content/fiber-more'
+import { MORE_FAQ } from './content/rf-faq'
+import { EL } from './content/el'
+import { LAB } from './content/lab'
+import { MORE2, MORE3 } from './content/more2'
 
 const payload = await getPayload({ config })
 for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'categories', 'brands', 'authors'] as const) {
@@ -903,6 +912,49 @@ await payload.update({ collection: 'products', id: ab025.id, data: { related: [a
 await payload.update({ collection: 'products', id: fy.id, data: { related: [ag1022.id, hds2.id] } as never })
 await payload.update({ collection: 'products', id: spe.id, data: { related: [bvp.id, hds2.id] } as never })
 await payload.update({ collection: 'products', id: opm.id, data: { related: [nf912.id, ofi.id, v30.id] } as never })
+// Довгі описи з scripts/content/*: застосовуються за promId, FAQ додаються до наявних без повторів.
+const h3 = (text: string) => ({ type: 'heading', tag: 'h3', format: '', indent: 0, direction: 'ltr', version: 1, children: [txt(text)] })
+const parseBody = (body: string) => {
+  const out: unknown[] = []
+  for (const block of body.trim().split(/\n\s*\n/)) {
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
+    let buf: string[] = []
+    let kind: 'p' | 'ul' | 'ol' = 'p'
+    const flush = () => {
+      if (!buf.length) return
+      out.push(kind === 'ul' ? ul(...buf) : kind === 'ol' ? ol(...buf) : para(buf.join(' ')))
+      buf = []
+    }
+    for (const l of lines) {
+      if (l.startsWith('### ')) { flush(); out.push(h3(l.slice(4))); continue }
+      if (l.startsWith('## ')) { flush(); out.push(h2(l.slice(3))); continue }
+      const k = l.startsWith('- ') ? 'ul' : /^\d+\.\s/.test(l) ? 'ol' : 'p'
+      if (k !== kind) { flush(); kind = k }
+      buf.push(k === 'ul' ? l.slice(2) : k === 'ol' ? l.replace(/^\d+\.\s/, '') : l)
+    }
+    flush()
+  }
+  return out
+}
+const applyContent = async (map: Record<number, Content>) => {
+  for (const [pid, c] of Object.entries(map)) {
+    const found = await payload.find({ collection: 'products', where: { 'source.promId': { equals: Number(pid) } }, limit: 1, depth: 0 })
+    const p = found.docs[0] as unknown as { id: number; faq?: { question: string; answer: string }[] } | undefined
+    if (!p) { console.warn('content: no product', pid); continue }
+    const faq = [...(p.faq ?? []).map(({ question, answer }) => ({ question, answer }))]
+    for (const [question, answer] of c.faq ?? []) if (!faq.some((x) => x.question === question)) faq.push({ question, answer })
+    await payload.update({ collection: 'products', id: p.id, data: { description: doc(...parseBody(c.body)), faq } as never })
+  }
+}
+const merge = (a: Record<number, Content>, b: Record<number, Content>) => {
+  const out: Record<number, Content> = { ...a }
+  for (const [k, v] of Object.entries(b)) {
+    const base = out[Number(k)]
+    out[Number(k)] = base ? { body: [base.body, v.body].filter(Boolean).join('\n\n'), faq: [...(base.faq ?? []), ...(v.faq ?? [])] } : v
+  }
+  return out
+}
+await applyContent([FIBER, EL, LAB, RF_MORE, FIBER_MORE, MORE_FAQ, MORE2, MORE3].reduce(merge, RF))
 // Розширені описи для SEO і GEO (4–5 тис. символів на картку). Характеристики не змінюються: факти лише зі сторінок AllTest і документації виробника.
 await payload.update({
   collection: 'products', id: v7.id,
