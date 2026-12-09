@@ -956,3 +956,7 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 /* Самоперевірка 09.12: тінь під малюнком приладу не вилазить на назву категорії */
 .cat-tile .tile-pic { overflow: hidden; }
 .cat-tile .tile-pic svg { overflow: hidden !important; }
+.cat-guide { max-width: 46em; margin-top: 8px; font-size: 16px; }
+.cat-guide h2 { font-size: 24px; margin: 32px 0 10px; }
+.cat-guide ul, .cat-guide ol { padding-left: 1.3em; margin: 0 0 14px; }
+.cat-guide li { margin-bottom: 6px; }

@@ -18,6 +18,7 @@ import { MORE2, MORE3 } from './content/more2'
 import { NEW_RF } from './content/new-rf'
 import { NEW_EL } from './content/new-el'
 import { NEW_MORE, NEW_MORE2 } from './content/new-more'
+import { CATS, CATS_FAQ } from './content/categories'
 
 const payload = await getPayload({ config })
 for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'categories', 'brands', 'authors'] as const) {
@@ -1293,6 +1294,16 @@ const merge = (a: Record<number, Content>, b: Record<number, Content>) => {
   return out
 }
 await applyContent([FIBER, EL, LAB, NEW_RF, NEW_EL, RF_MORE, FIBER_MORE, MORE_FAQ, MORE2, MORE3, NEW_MORE, NEW_MORE2].reduce(merge, RF))
+// Тексти розділів: «як обрати», задача → модель, FAQ (доповнюють наявні питання).
+for (const [title, c] of Object.entries(CATS)) {
+  const found = await payload.find({ collection: 'categories', where: { title: { equals: title } }, limit: 1, depth: 0 })
+  const cat0 = found.docs[0] as unknown as { id: number; faq?: { question: string; answer: string }[] } | undefined
+  if (!cat0) { console.warn('category text: no category', title); continue }
+  const faq = (cat0.faq ?? []).map(({ question, answer }) => ({ question, answer }))
+  for (const [question, answer] of [...(c.faq ?? []), ...(CATS_FAQ[title] ?? [])]) if (!faq.some((x) => x.question === question)) faq.push({ question, answer })
+  if (!faq.some((x) => x.question === invoiceFaq.question)) faq.push(invoiceFaq)
+  await payload.update({ collection: 'categories', id: cat0.id, data: { body: doc(...parseBody(c.body)), faq } as never })
+}
 // Розширені описи для SEO і GEO (4–5 тис. символів на картку). Характеристики не змінюються: факти лише зі сторінок AllTest і документації виробника.
 await payload.update({
   collection: 'products', id: v7.id,

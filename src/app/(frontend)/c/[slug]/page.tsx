@@ -12,6 +12,7 @@ import { ProductVisual } from '@/components/ProductVisual'
 import { AddToCartButton } from '@/components/AddToCart'
 import { AutoSubmitForm } from '@/components/AutoSubmitForm'
 import { JsonLd } from '@/components/JsonLd'
+import { RichText } from '@payloadcms/richtext-lexical/react'
 import { categoryDescription, categoryTitle, faqJsonLd } from '@/lib/seo'
 
 type Params = Promise<{ slug: string }>
@@ -261,6 +262,11 @@ export default async function CategoryPage({ params, searchParams }: { params: P
             <section className="cat-about">
               <h2>Як обрати</h2>
               <p>{cat.intro}</p>
+            </section>
+          )}
+          {cat.body && (
+            <section className="cat-guide prose">
+              <RichText data={cat.body} />
             </section>
           )}
           {(cat.faq?.length ?? 0) > 0 && (
