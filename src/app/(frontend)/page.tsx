@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Category, Product } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
-import { getCatalog, modelsWord } from '@/lib/catalog'
+import { getCatalog, modelsWord, VERTICALS } from '@/lib/catalog'
 import { availabilityLabel, formatPrice } from '@/lib/format'
 import { firstImage, mediaUrl } from '@/lib/media'
 import { ProductCard, specValue } from '@/components/ProductCard'
@@ -16,6 +16,10 @@ const tasks = [
   { href: '/c/vektorni-analizatory-vna', k: 'S11 · КСХ', title: 'Налаштувати антену або фідер', hint: 'КСХ, імпеданс, втрати в кабелі і фільтрі' },
   { href: '/c/reflektometry-otdr', k: 'OTDR · нм', title: 'Знайти обрив в оптиці', hint: 'Відстань до події, загасання, зварки' },
   { href: '/c/analizatory-spektru', k: 'МГц · dBm', title: 'Знайти заваду в ефірі', hint: 'Зайняті канали, гармоніки, джерело сигналу' },
+  { href: '/c/teplovizory', k: '°C · щит', title: 'Знайти перегрів у щиті', hint: 'Контакти, автомати, кабелі під навантаженням' },
+  { href: '/c/mehaommetry-i-testery-izoliatsii', k: 'МОм · кВ', title: 'Перевірити ізоляцію кабелю', hint: 'Приймання лінії, двигуни, проводка після ремонту' },
+  { href: '/c/strumovymiriuvalni-klishchi', k: 'A · DC', title: 'Виміряти струм без розриву', hint: 'Сонячні станції, акумулятори, двигуни' },
+  { href: '/c/ostsylohrafy', k: 'МГц · В', title: 'Подивитися форму сигналу', hint: 'Пульсації, ШІМ, датчики, ремонт електроніки' },
 ]
 
 const steps = [
@@ -54,7 +58,7 @@ export default async function HomePage() {
   const payload = await getPayloadClient()
   const [cat, featured, fresh, guides] = await Promise.all([
     getCatalog(),
-    payload.find({ collection: 'products', where: { featured: { equals: true }, _status: { equals: 'published' } }, sort: 'createdAt', limit: 8, depth: 1 }),
+    payload.find({ collection: 'products', where: { featured: { equals: true }, _status: { equals: 'published' } }, sort: 'createdAt', limit: 12, depth: 1 }),
     payload.find({ collection: 'products', where: { _status: { equals: 'published' }, 'source.availability': { equals: 'in_stock' } }, sort: '-updatedAt', limit: 8, depth: 1 }),
     payload.find({ collection: 'articles', where: { _status: { equals: 'published' } }, sort: '-reviewedAt', limit: 3, depth: 1 }),
   ])
@@ -65,9 +69,12 @@ export default async function HomePage() {
   const hero = featured.docs.find((p) => inStock(p) && catOf(p)?.vertical === 'rf') ?? featured.docs[0]
   const promo = featured.docs.find((p) => p !== hero && catOf(p)?.vertical === 'fiber') ?? featured.docs.find((p) => p !== hero)
   // Банери каруселі: перший — головний ВЧ-товар, далі товари з інших категорій у наявності.
-  const slides = [hero, ...featured.docs.filter((p) => p !== hero && p !== promo && inStock(p))]
+  // Спершу по одному товару з кожного напряму (ВЧ, електрика, лабораторія), потім решта.
+  const pool = [hero, ...featured.docs.filter((p) => p !== hero && p !== promo && inStock(p))]
     .filter((p, n, a): p is Product => !!p && a.findIndex((x) => catOf(x)?.id === catOf(p)?.id) === n)
-    .slice(0, 4)
+  const seenV = new Set<string>()
+  const firstOfV = pool.filter((p) => { const v = catOf(p)?.vertical ?? 'other'; return seenV.has(v) ? false : (seenV.add(v), true) })
+  const slides = [...firstOfV, ...pool.filter((p) => !firstOfV.includes(p))].slice(0, 4)
   const shown = new Set([...slides.map((p) => p.id), promo?.id])
   const popular = [...featured.docs, ...fresh.docs].filter((p) => !shown.has(p.id) && (shown.add(p.id), true)).slice(0, 4)
   const promoT = promo && splitTitle(promo.title)
@@ -157,19 +164,27 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <nav className="cat-row" aria-label="Категорії">
-          {cats.map((c) => (
-            <Link key={c.id} href={`/c/${c.slug}`} className="cat-pic">
-              <span className="pic"><ProductVisual title={c.title} fit="slice" /></span>
-              <b>{c.title}</b>
-              <span className="n">{c.count} {modelsWord(c.count)}</span>
-            </Link>
-          ))}
-          <Link href="/catalog" className="cat-pic cat-all">
-            <span className="pic" aria-hidden="true">→</span>
-            <b>Весь каталог</b>
-            <span className="n">{cat.total} {modelsWord(cat.total)}</span>
-          </Link>
+        <nav className="cat-groups" aria-label="Категорії">
+          {VERTICALS.map((v) => {
+            const list = cats.filter((c) => (c.vertical ?? 'other') === v.id)
+            if (!list.length) return null
+            return (
+              <div key={v.id} className="cat-group">
+                <Link href={`/catalog#${v.id}`} className="cat-group-h">{v.title}<span>{list.reduce((n, c) => n + c.count, 0)}</span></Link>
+                <ul>
+                  {list.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/c/${c.slug}`}>
+                        <span className="pic"><ProductVisual title={c.title} fit="slice" crop /></span>
+                        <b>{c.title}</b>
+                        <span className="n">{c.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </nav>
       </section>
 

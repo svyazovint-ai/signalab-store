@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getSettings } from '@/lib/payload'
-import { getCatalog } from '@/lib/catalog'
+import { getCatalog, VERTICALS } from '@/lib/catalog'
 import { LogoMark } from './Logo'
 
 export async function Footer() {
@@ -17,7 +17,10 @@ export async function Footer() {
         </div>
         <div>
           <h2 className="foot-h">Каталог</h2>
-          <ul>{cat.top.filter((c) => c.count > 0).slice(0, 7).map((c) => <li key={c.id}><Link href={`/c/${c.slug}`}>{c.title}</Link></li>)}</ul>
+          <ul>
+            {VERTICALS.filter((v) => cat.top.some((c) => c.count > 0 && (c.vertical ?? 'other') === v.id)).map((v) => <li key={v.id}><Link href={`/catalog#${v.id}`}>{v.title}</Link></li>)}
+            <li><Link href="/catalog">Усі категорії</Link></li>
+          </ul>
         </div>
         <div>
           <h2 className="foot-h">Покупцям</h2>

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getCatalog, modelsWord, VERTICALS } from '@/lib/catalog'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { ProductVisual } from '@/components/ProductVisual'
 
 export const revalidate = 600
 export const metadata: Metadata = {
@@ -35,7 +36,8 @@ export default async function CatalogPage() {
                 {list.map((c) => {
                   const kids = cat.all.filter((x) => x.parent === c.id)
                   return (
-                    <Link key={c.id} href={`/c/${c.slug}`} className="cat-tile">
+                    <Link key={c.id} href={`/c/${c.slug}`} className="cat-tile has-pic">
+                      <span className="tile-pic"><ProductVisual title={c.title} fit="slice" /></span>
                       <b>{c.title}</b>
                       {c.intro && <span className="intro">{c.intro.split('. ')[0]}.</span>}
                       {kids.length > 0 && <span className="intro">{kids.map((k) => k.title).join(' · ')}</span>}

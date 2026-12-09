@@ -6,7 +6,7 @@ export const VERTICALS = [
   { id: 'rf', title: 'ВЧ і радіо', short: 'ВЧ' },
   { id: 'fiber', title: 'Оптичні мережі', short: 'Оптика' },
   { id: 'electrical', title: 'Електрика', short: 'Електрика' },
-  { id: 'other', title: 'Інше', short: 'Інше' },
+  { id: 'other', title: 'Лабораторія і електроніка', short: 'Лабораторія' },
 ] as const
 
 export type CatNode = Category & { count: number; inStock: number }

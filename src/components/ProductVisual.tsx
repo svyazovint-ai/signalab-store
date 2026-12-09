@@ -3,11 +3,19 @@
  * Єдиний «студійний» стиль для всього каталогу: світлий фон з мʼякою тінню,
  * графітовий корпус з градієнтом, лаймовий показ на екрані. tone="dark" для темних банерів.
  */
-type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter'
+type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter' | 'scope' | 'thermal' | 'clamp' | 'cleaver' | 'psu' | 'gen' | 'tracer' | 'opm'
 
 export const visualKind = (title: string): Kind => {
   const t = title.toLowerCase()
   if (t.includes('otdr') || t.includes('рефлектометр')) return 'otdr'
+  if (t.includes('осцилограф')) return 'scope'
+  if (t.includes('тепловізор')) return 'thermal'
+  if (t.includes('кліщі')) return 'clamp'
+  if (t.includes('сколювач')) return 'cleaver'
+  if (t.includes('блок живлення') || t.includes('блоки живлення')) return 'psu'
+  if (t.includes('генератор')) return 'gen'
+  if (t.includes('шукач') || t.includes('трасошукач')) return 'tracer'
+  if (t.includes('оптичний тестер') || t.includes('оптичні тестери') || t.includes('ідентифікатор') || t.includes('вимірювач оптичної')) return 'opm'
   if (t.includes('vna') || t.includes('аналізатор')) return 'vna'
   if (t.includes('підсилюв')) return 'amp'
   if (t.includes('антен')) return 'antenna'
@@ -15,7 +23,7 @@ export const visualKind = (title: string): Kind => {
   if (t.includes('атенюатор')) return 'atten'
   if (t.includes('кабель')) return 'cable'
   if (t.includes('vfl') || t.includes('локатор') || t.includes('оптичн')) return 'vfl'
-  if (t.includes('мультиметр') || t.includes('кліщі') || t.includes('ізоляц')) return 'multimeter'
+  if (t.includes('мультиметр') || t.includes('мегаомметр') || t.includes('ізоляц')) return 'multimeter'
   return 'meter'
 }
 
@@ -150,6 +158,112 @@ function Drawing({ kind, label, c, title }: { kind: Kind; label?: string; c: Fil
           <circle cx={200} cy={160} r={38} fill={BODY} stroke={EDGE} />
           <rect x={196} y={124} width={8} height={30} rx={3} fill={SIG} />
           {[0, 1, 2].map((i) => <circle key={i} cx={160 + i * 40} cy={240} r={9} fill={SCREEN} stroke={EDGE} />)}
+        </g>
+      )
+    case 'scope':
+      return (
+        <g>
+          <rect x={92} y={56} width={216} height={190} rx={16} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={108} y={72} width={150} height={112} rx={4} fill={SCREEN} />
+          {[0, 1, 2, 3].map((i) => <path key={i} d={`M108 ${94 + i * 22} H258`} stroke="#1d2226" />)}
+          <path d="M112 150 L130 150 L130 104 L162 104 L162 150 L194 150 L194 104 L226 104 L226 150 L254 150" fill="none" stroke={SIG} strokeWidth={2.2} />
+          <path d="M112 128 C130 112 146 112 160 128 S192 144 206 128 S238 112 254 128" fill="none" stroke="#5fc8ff" strokeWidth={1.6} opacity={0.85} />
+          {[0, 1, 2, 3].map((i) => <rect key={i} x={270} y={78 + i * 26} width={26} height={16} rx={3} fill="#2a2e33" />)}
+          {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={112 + i * 30} y={200} width={22} height={14} rx={3} fill="#2a2e33" />)}
+          <circle cx={282} cy={214} r={12} fill={METAL} />
+        </g>
+      )
+    case 'thermal':
+      return (
+        <g>
+          <defs>
+            <radialGradient id="pv-heat" cx="58%" cy="44%" r="60%">
+              <stop offset="0" stopColor="#fff3b0" /><stop offset=".25" stopColor="#ffb000" /><stop offset=".55" stopColor="#e0402f" /><stop offset=".8" stopColor="#5b1d8c" /><stop offset="1" stopColor="#1b1446" />
+            </radialGradient>
+          </defs>
+          <rect x={138} y={24} width={124} height={248} rx={20} fill="#1a1d20" stroke={EDGE} strokeWidth={2} />
+          <rect x={146} y={40} width={108} height={200} rx={8} fill="url(#pv-heat)" />
+          <path d="M184 120 h32 M200 104 v32" stroke="#fff" strokeWidth={1.6} />
+          <text x={248} y={232} fill="#fff" fontSize={14} textAnchor="end" style={mono}>67.4°C</text>
+          <rect x={176} y={270} width={48} height={26} rx={6} fill={BODY} stroke={EDGE} />
+          <circle cx={200} cy={283} r={7} fill={SCREEN} stroke={METAL} strokeWidth={2} />
+        </g>
+      )
+    case 'clamp':
+      return (
+        <g>
+          <path d="M160 132 C120 132 112 48 170 30 C230 12 270 50 262 100 L240 100 C244 66 220 46 190 52 C156 60 160 112 186 118 Z" fill="#2b2f33" stroke={EDGE} strokeWidth={2} />
+          <path d="M240 100 L262 100 L258 132 L236 132 Z" fill={SIG} />
+          <rect x={150} y={128} width={100} height={150} rx={16} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={162} y={142} width={76} height={40} rx={4} fill={SCREEN} />
+          <text x={232} y={170} fill={SIG} fontSize={18} textAnchor="end" style={mono}>412.6A</text>
+          <circle cx={200} cy={222} r={24} fill="#2b2f33" stroke={EDGE} />
+          <rect x={197} y={200} width={6} height={20} rx={2} fill={SIG} />
+        </g>
+      )
+    case 'cleaver':
+      return (
+        <g>
+          <rect x={112} y={150} width={176} height={92} rx={12} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <path d="M118 150 L150 88 L290 88 L282 150 Z" fill="#2b2f33" stroke={EDGE} strokeWidth={2} />
+          <rect x={160} y={100} width={110} height={10} rx={3} fill={METAL} />
+          <circle cx={150} cy={196} r={18} fill={METAL} />
+          <circle cx={150} cy={196} r={6} fill="#2a2e33" />
+          <path d="M60 172 H112" stroke="#d8e0e6" strokeWidth={2} />
+          <path d="M60 172 H86" stroke={SIG} strokeWidth={4} />
+          <rect x={200} y={176} width={70} height={40} rx={6} fill="#2a2e33" />
+        </g>
+      )
+    case 'psu':
+      return (
+        <g>
+          <rect x={80} y={70} width={240} height={160} rx={12} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={96} y={86} width={130} height={80} rx={4} fill={SCREEN} />
+          <text x={216} y={118} fill={SIG} fontSize={22} textAnchor="end" style={mono}>12.00V</text>
+          <text x={216} y={152} fill="#5fc8ff" fontSize={22} textAnchor="end" style={mono}>1.250A</text>
+          <circle cx={266} cy={110} r={20} fill="#2b2f33" stroke={EDGE} />
+          <circle cx={266} cy={172} r={14} fill="#2b2f33" stroke={EDGE} />
+          <circle cx={116} cy={200} r={9} fill="#e03a2f" />
+          <circle cx={150} cy={200} r={9} fill="#1a1d20" stroke={EDGE} />
+          <rect x={186} y={192} width={40} height={16} rx={3} fill="#2a2e33" />
+        </g>
+      )
+    case 'gen':
+      return (
+        <g>
+          <rect x={80} y={76} width={240} height={150} rx={12} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={96} y={92} width={124} height={72} rx={4} fill={SCREEN} />
+          <path d="M102 128 C116 100 130 100 144 128 S172 156 186 128 S206 104 214 116" fill="none" stroke={SIG} strokeWidth={2.2} />
+          <text x={102} y={158} fill="#7d8389" fontSize={9} style={mono}>CH1 10.000 MHz</text>
+          {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={236 + c * 24} y={94 + r * 22} width={18} height={14} rx={3} fill="#2a2e33" />))}
+          <circle cx={130} cy={196} r={11} fill={METAL} /><circle cx={174} cy={196} r={11} fill={METAL} />
+          <circle cx={272} cy={196} r={16} fill="#2b2f33" stroke={EDGE} />
+        </g>
+      )
+    case 'tracer':
+      return (
+        <g>
+          <g transform="rotate(-18 200 150)">
+            <rect x={176} y={34} width={56} height={236} rx={22} fill={BODY} stroke={EDGE} strokeWidth={2} />
+            <rect x={186} y={92} width={36} height={44} rx={4} fill={SCREEN} />
+            <rect x={192} y={104} width={6} height={26} fill={SIG} /><rect x={202} y={112} width={6} height={18} fill={SIG} /><rect x={212} y={120} width={6} height={10} fill={SIG} />
+            <path d="M186 34 L204 8 L222 34 Z" fill={SIG} />
+          </g>
+          <rect x={86} y={186} width={70} height={90} rx={10} fill="#2b2f33" stroke={EDGE} strokeWidth={2} />
+          <rect x={96} y={198} width={50} height={22} rx={3} fill={SCREEN} />
+          <path d="M156 250 C200 250 240 290 300 280" fill="none" stroke="#e03a2f" strokeWidth={3} />
+        </g>
+      )
+    case 'opm':
+      return (
+        <g>
+          <rect x={136} y={40} width={128} height={230} rx={18} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={150} y={60} width={100} height={62} rx={4} fill={SCREEN} />
+          <text x={242} y={96} fill={SIG} fontSize={18} textAnchor="end" style={mono}>-21.35</text>
+          <text x={242} y={114} fill="#7d8389" fontSize={9} textAnchor="end" style={mono}>dBm 1490nm</text>
+          {[0, 1].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={154 + c * 32} y={140 + r * 26} width={26} height={16} rx={4} fill="#2a2e33" />))}
+          <rect x={180} y={22} width={40} height={22} rx={4} fill={METAL} />
+          <path d="M200 22 V4" stroke="#e03a2f" strokeWidth={3} />
         </g>
       )
     default:

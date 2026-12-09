@@ -8,7 +8,7 @@ export const TASKS = [
   { href: '/c/vymiriuvachi-potuzhnosti-vch', label: 'Для FPV і дронів' },
   { href: '/c/vektorni-analizatory-vna', label: 'Налаштування антен' },
   { href: '/c/reflektometry-otdr', label: 'Для ВОЛЗ і провайдерів' },
-  { href: '/c/analizatory-spektru', label: 'Пошук завад' },
+  { href: '/c/multymetry', label: 'Для електриків' },
   { href: '/guides', label: 'Гайди з вибору' },
   { href: '/#dlia-kompanii', label: 'Для ТОВ і ФОП' },
 ]
