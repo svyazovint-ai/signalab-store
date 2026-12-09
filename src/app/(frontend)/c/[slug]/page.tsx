@@ -41,15 +41,17 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const sp = await searchParams
   const cat = await getCategory(slug)
   if (!cat) return {}
-  const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || ['stock', 'sort', 'page', 'view'].includes(k))
+  // Сторінки пагінації індексуються з власним canonical; фільтри, сортування і вигляд ні.
+  const filtered = Object.keys(sp).some((k) => k.startsWith('f_') || ['stock', 'sort', 'view'].includes(k))
+  const pageNo = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1
   const payload = await getPayloadClient()
   const prods = await payload.find({ collection: 'products', where: { category: { equals: cat.id }, _status: { equals: 'published' } }, limit: 200, depth: 1 })
   const prices = prods.docs.map((x) => x.source?.price).filter((n): n is number => typeof n === 'number' && n > 0)
   const brands = [...new Set(prods.docs.map((x) => (typeof x.brand === 'object' && x.brand ? x.brand.name : null)).filter((b): b is string => !!b))]
   return {
-    title: cat.meta?.title || categoryTitle(cat.title),
+    title: ((t) => (t.length + 11 <= 65 ? t : { absolute: t }))(cat.meta?.title || categoryTitle(cat.title)),
     description: cat.meta?.description || categoryDescription({ title: cat.title, count: prods.totalDocs, inStock: prods.docs.filter((x) => x.source?.availability === 'in_stock').length, min: prices.length ? Math.min(...prices) : undefined, max: prices.length ? Math.max(...prices) : undefined, brands }),
-    alternates: { canonical: `/c/${cat.slug}` },
+    alternates: { canonical: pageNo > 1 && !filtered ? `/c/${cat.slug}?page=${pageNo}` : `/c/${cat.slug}` },
     // Комбінації фільтрів не індексуємо: тільки сама категорія і обрані сторінки фільтрів.
     robots: filtered ? { index: false, follow: true } : undefined,
   }

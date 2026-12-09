@@ -10,6 +10,7 @@ import { HeroCarousel } from '@/components/HeroCarousel'
 import { AddToCartButton } from '@/components/AddToCart'
 
 export const revalidate = 300
+export const metadata = { alternates: { canonical: '/' } }
 
 const tasks = [
   { href: '/c/vymiriuvachi-potuzhnosti-vch', k: 'dBm / W', title: 'Виміряти потужність передавача', hint: 'Відеолінки, керування, підсилювачі після ремонту' },

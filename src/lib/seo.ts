@@ -45,21 +45,28 @@ export const shippingDetails = (handlingMaxDays: number) => ({
 const uah = (n: number) => n.toLocaleString('uk-UA').replace(/ | /g, ' ')
 const AVAIL: Record<string, string> = { in_stock: 'є на складі, відправка сьогодні', on_order: 'під замовлення', out_of_stock: 'немає в наявності' }
 
-/** Title товару для пошуку: назва + «ціна, купити», якщо влазить у ~65 символів. */
-export const productTitle = (title: string) => (title.length <= 42 ? `${title}: ціна, купити в Україні` : title)
+/** Title товару для пошуку, до 65 символів без назви магазину: назва + «ціна, купити», «ціна» або лише назва. Задовга назва скорочується по комі. */
+export const productTitle = (title: string) => {
+  if (title.length <= 40) return `${title}: ціна, купити в Україні`
+  let t = title
+  while (t.length > 57 && t.includes(',')) t = t.slice(0, t.lastIndexOf(','))
+  return t.length <= 57 ? `${t}, ціна` : t
+}
 
-/** Description товару: ціна і наявність спершу (це шукають), далі суть з короткої відповіді. */
+/** Description товару до 160 символів: ціна і наявність спершу (це шукають), далі суть з короткої відповіді. Назва вже є в title, тут не повторюється. */
 export const productDescription = (o: { title: string; price?: number | null; availability?: string | null; shortAnswer?: string | null }) => {
-  const head = [o.price ? `${uah(o.price)} грн без ПДВ` : null, o.availability ? AVAIL[o.availability] : null].filter(Boolean).join(', ')
-  const lead = head ? `${o.title}: ${head}.` : `${o.title}.`
+  const head = [o.price ? `Ціна ${uah(o.price)} грн без ПДВ` : null, o.availability ? AVAIL[o.availability] : null].filter(Boolean).join(', ')
+  const lead = head ? `${head}.` : `${o.title}.`
   const rest = (o.shortAnswer ?? '').replace(/\s+/g, ' ').trim()
-  const tail = ' Рахунок для ТОВ і ФОП.'
+  const max = 160
   let body = ''
   for (const s of rest.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []) {
-    if ((lead + ' ' + body + s + tail).length > 230) break
+    if ((lead + ' ' + body + s).trim().length > max) break
     body += s
   }
-  return `${lead} ${body.trim()}${tail}`.replace(/\s+/g, ' ').trim()
+  // Перше речення задовге: беремо його початок до межі слова.
+  if (!body && rest) body = rest.slice(0, max - lead.length - 2).replace(/[\s,;:—–-]+\S*$/, '') + '…'
+  return `${lead} ${body.trim()}`.replace(/\s+/g, ' ').trim()
 }
 
 /** Title і description категорії з цифрами: кількість моделей, ціни від–до, бренди. */
@@ -68,6 +75,13 @@ export const categoryDescription = (o: { title: string; count: number; inStock: 
   const parts = [`${o.title} у Signalab: ${o.count} ${o.count === 1 ? 'модель' : o.count < 5 ? 'моделі' : 'моделей'}`]
   if (o.min && o.max) parts.push(o.min === o.max ? `ціна ${uah(o.min)} грн` : `від ${uah(o.min)} до ${uah(o.max)} грн`)
   if (o.inStock) parts.push(`${o.inStock} на складі`)
-  const brands = o.brands.length ? ` ${o.brands.join(', ')}.` : ''
-  return `${parts.join(', ')}.${brands} Порівняння характеристик, підбір інженером, Нова Пошта, рахунок для ТОВ і ФОП.`
+  const max = 160
+  let out = `${parts.join(', ')}.`
+  const brands = o.brands.slice()
+  while (brands.length && `${out} ${brands.join(', ')}.`.length > max - 30) brands.pop()
+  if (brands.length) out += ` ${brands.join(', ')}.`
+  for (const extra of [' Підбір інженером, рахунок для ТОВ і ФОП.', ' Рахунок для ТОВ і ФОП.']) {
+    if ((out + extra).length <= max) return out + extra
+  }
+  return out
 }

@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${name} — вимірювальні прилади для ВЧ, оптики та електрики`, template: `%s | ${name}` },
-    description: s.tagline || 'Вимірювальні прилади з українського складу: ВЧ-вимірювачі, VNA, OTDR, мультиметри, кліщі, тепловізори, осцилографи. Підбір інженером, рахунок для ТОВ і ФОП, Нова Пошта.',
+    description: s.tagline || 'Вимірювальні прилади зі складу в Україні: ВЧ-вимірювачі, VNA, OTDR, мультиметри, тепловізори. Підбір інженером, рахунок для ТОВ і ФОП, Нова Пошта.',
     openGraph: { siteName: name, locale: 'uk_UA', type: 'website' },
   }
 }

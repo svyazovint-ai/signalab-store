@@ -32,10 +32,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!p) return {}
   const img = (p.images ?? []).find((m) => typeof m === 'object') as Media | undefined
   return {
-    title: p.meta?.title || productTitle(p.title),
+    title: { absolute: p.meta?.title || productTitle(p.title) },
     description: p.meta?.description || productDescription({ title: p.title, price: p.source?.price, availability: p.source?.availability, shortAnswer: p.shortAnswer }),
     alternates: { canonical: `/p/${p.slug}` },
-    openGraph: { type: 'website', locale: 'uk_UA', images: img ? [mediaUrl(img, 'large') ?? img.url ?? ''] : undefined },
+    openGraph: { type: 'website', locale: 'uk_UA', ...(img ? { images: [mediaUrl(img, 'large') ?? img.url ?? ''] } : {}) },
+    other: { ...(p.source?.price ? { 'product:price:amount': String(p.source.price), 'product:price:currency': 'UAH' } : {}) },
   }
 }
 
@@ -248,7 +249,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           '@type': 'Product',
           name: p.title,
           url: `${SITE_URL}/p/${p.slug}`,
-          ...(p.source?.sku ? { sku: p.source.sku } : {}),
+          ...(p.source?.sku ? { sku: p.source.sku } : p.source?.promId ? { sku: `AT-${p.source.promId}` } : {}),
           ...(p.shortAnswer ? { description: p.shortAnswer } : {}),
           ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
           ...(images.length ? { image: images.map((m) => new URL(mediaUrl(m, 'large') ?? m.url ?? '', SITE_URL).href) } : {}),
