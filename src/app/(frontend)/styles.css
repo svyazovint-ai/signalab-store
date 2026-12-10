@@ -960,3 +960,23 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 .cat-guide h2 { font-size: 24px; margin: 32px 0 10px; }
 .cat-guide ul, .cat-guide ol { padding-left: 1.3em; margin: 0 0 14px; }
 .cat-guide li { margin-bottom: 6px; }
+
+/* Галерея товару без JS: радіокнопки + підписи (працює і в статичному прототипі) */
+.gallery { position: relative; }
+.gallery .g-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.gallery .main { position: relative; }
+.gallery .g-img { display: none; }
+.gallery .g-img.g-i0 { display: block; }
+.gallery .g-r1:checked ~ .main .g-i0, .gallery .g-r2:checked ~ .main .g-i0, .gallery .g-r3:checked ~ .main .g-i0, .gallery .g-r4:checked ~ .main .g-i0, .gallery .g-r5:checked ~ .main .g-i0 { display: none; }
+.gallery .g-r1:checked ~ .main .g-i1, .gallery .g-r2:checked ~ .main .g-i2, .gallery .g-r3:checked ~ .main .g-i3, .gallery .g-r4:checked ~ .main .g-i4, .gallery .g-r5:checked ~ .main .g-i5 { display: block; }
+.gallery .g-nav .g-pair { display: none; }
+.gallery .g-r0:checked ~ .main .g-p0, .gallery .g-r1:checked ~ .main .g-p1, .gallery .g-r2:checked ~ .main .g-p2, .gallery .g-r3:checked ~ .main .g-p3, .gallery .g-r4:checked ~ .main .g-p4, .gallery .g-r5:checked ~ .main .g-p5 { display: contents; }
+.gallery .g-prev, .gallery .g-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 50%; font-size: 26px; line-height: 1; color: var(--ink); cursor: pointer; user-select: none; }
+.gallery .g-prev { left: 8px; } .gallery .g-next { right: 8px; }
+.gallery .g-prev:hover, .gallery .g-next:hover { border-color: var(--ink); }
+.gallery .thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.gallery .thumbs .g-th { cursor: pointer; padding: 0; overflow: hidden; }
+.gallery .thumbs .g-th img { width: 100%; height: 100%; object-fit: contain; }
+.gallery .g-r0:checked ~ .thumbs .g-t0, .gallery .g-r1:checked ~ .thumbs .g-t1, .gallery .g-r2:checked ~ .thumbs .g-t2, .gallery .g-r3:checked ~ .thumbs .g-t3, .gallery .g-r4:checked ~ .thumbs .g-t4, .gallery .g-r5:checked ~ .thumbs .g-t5 { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.gallery .g-r0:focus-visible ~ .thumbs .g-t0, .gallery .g-r1:focus-visible ~ .thumbs .g-t1, .gallery .g-r2:focus-visible ~ .thumbs .g-t2, .gallery .g-r3:focus-visible ~ .thumbs .g-t3, .gallery .g-r4:focus-visible ~ .thumbs .g-t4, .gallery .g-r5:focus-visible ~ .thumbs .g-t5 { outline: 2px solid var(--accent, #0f766e); outline-offset: 2px; }
+@media (max-width: 860px) { .gallery .thumbs { grid-template-columns: repeat(6, 56px); } }

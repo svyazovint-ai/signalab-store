@@ -93,15 +93,25 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="product-top">
           <div className="gallery">
+            {images.length > 1 && images.slice(0, 6).map((m, i) => (
+              <input key={`r${m.id}`} type="radio" name="pgal" id={`pg${i}`} className={`g-radio g-r${i}`} defaultChecked={i === 0} aria-label={`Фото ${i + 1} з ${Math.min(images.length, 6)}`} />
+            ))}
             <div className="main">
-              {images[0] ? <img src={mediaUrl(images[0], 'large') ?? ''} srcSet={mediaSrcSet(images[0])} sizes="(max-width: 900px) 100vw, 560px" width={images[0].width ?? undefined} height={images[0].height ?? undefined} alt={images[0].alt || p.title} fetchPriority="high" /> : <ProductVisual title={p.title} decorative={false} />}
+              {images.length === 0 && <ProductVisual title={p.title} decorative={false} />}
+              {images.slice(0, 6).map((m, i) => (
+                <img key={m.id} className={`g-img g-i${i}`} src={mediaUrl(m, 'large') ?? ''} srcSet={mediaSrcSet(m)} sizes="(max-width: 900px) 100vw, 560px" width={m.width ?? undefined} height={m.height ?? undefined} alt={m.alt || (i === 0 ? p.title : `${p.title}, фото ${i + 1}`)} fetchPriority={i === 0 ? 'high' : undefined} loading={i === 0 ? undefined : 'lazy'} />
+              ))}
+              {images.length > 1 && <span className="g-nav" aria-hidden="true">
+                {images.slice(0, 6).map((m, i) => {
+                  const n = Math.min(images.length, 6)
+                  return <span key={`n${m.id}`} className={`g-pair g-p${i}`}><label htmlFor={`pg${(i + n - 1) % n}`} className="g-prev">‹</label><label htmlFor={`pg${(i + 1) % n}`} className="g-next">›</label></span>
+                })}
+              </span>}
             </div>
             {images.length > 1 && <div className="thumbs">
-              {images.length > 1
-                ? images.slice(0, 5).map((m, i) => <img key={m.id} src={mediaUrl(m, 'thumb') ?? ''} alt={m.alt || `${p.title}, фото ${i + 1}`} width={160} height={160} loading="lazy" />)
-                : ['Фото зі складу', 'Роз’єми', 'Комплект', 'Екран', 'Відео'].map((t, i) => (
-                    <span key={t} aria-current={i === 0 ? 'true' : undefined}>{i === 0 ? <ProductVisual title={p.title} /> : t}</span>
-                  ))}
+              {images.slice(0, 6).map((m, i) => (
+                <label key={m.id} htmlFor={`pg${i}`} className={`g-th g-t${i}`}><img src={mediaUrl(m, 'thumb') ?? ''} alt="" width={160} height={160} loading="lazy" /></label>
+              ))}
             </div>}
           </div>
 
