@@ -260,7 +260,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           <div className="cat-text">
           {cat.intro && cat.intro !== firstSentence(cat.intro) && (
             <section className="cat-about">
-              <h2>Як обрати</h2>
+              <h2>Коротко про розділ</h2>
               <p>{cat.intro}</p>
             </section>
           )}

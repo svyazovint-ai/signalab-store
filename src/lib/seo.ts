@@ -49,8 +49,8 @@ const AVAIL: Record<string, string> = { in_stock: 'є на складі, від�
 export const productTitle = (title: string) => {
   if (title.length <= 40) return `${title}: ціна, купити в Україні`
   let t = title
-  while (t.length > 57 && t.includes(',')) t = t.slice(0, t.lastIndexOf(','))
-  return t.length <= 57 ? `${t}, ціна` : t
+  while (t.length > 59 && t.includes(',')) t = t.slice(0, t.lastIndexOf(','))
+  return t.length <= 59 ? `${t}, ціна` : t
 }
 
 /** Description товару до 160 символів: ціна і наявність спершу (це шукають), далі суть з короткої відповіді. Назва вже є в title, тут не повторюється. */

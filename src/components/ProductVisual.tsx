@@ -12,7 +12,7 @@ export const visualKind = (title: string): Kind => {
   if (t.includes('тепловізор')) return 'thermal'
   if (t.includes('кліщі')) return 'clamp'
   if (t.includes('сколювач')) return 'cleaver'
-  if (t.includes('блок живлення') || t.includes('блоки живлення')) return 'psu'
+  if (t.includes('блок живлення') || t.includes('блоки живлення') || t.includes('джерело живлення')) return 'psu'
   if (t.includes('генератор')) return 'gen'
   if (t.includes('шукач') || t.includes('трасошукач')) return 'tracer'
   if (t.includes('оптичний тестер') || t.includes('оптичні тестери') || t.includes('ідентифікатор') || t.includes('вимірювач оптичної')) return 'opm'
@@ -41,6 +41,31 @@ const Sma = ({ x, y, r = 0, m }: { x: number; y: number; r?: number; m: string }
 )
 
 type Fills = { BODY: string; EDGE: string; METAL: string }
+
+/** Показ на екрані універсального приладу: за типом приладу з назви, щоб не малювати dBm на ватметрі чи амперметрі. [великий показ, підпис, чи є ВЧ-роз’єм] */
+const meterReadout = (title: string): [string, string, boolean] => {
+  const t = title.toLowerCase()
+  if (/вч|dbm|ггц|потужності вч/.test(t)) return ['+17.4', 'dBm · 5.800 GHz', true]
+  if (/реверс|гальван/.test(t)) return ['FWD', '120 A · REV 0.01 s', false]
+  if (/кіловольтметр|високої напруги|високовольт|пробійн|hvp|рд-140/.test(t)) return ['10.00', 'kV DC', false]
+  if (/струму високопотенц|ітв/.test(t)) return ['1.250', 'mA', false]
+  if (/ватметр|лічильник енерг|лічильники енерг|потужності.*реєстр|реєстратор потужності|аналізатор мережі/.test(t)) return ['2.346', 'kW · 230.1 V', false]
+  if (/амперметр/.test(t)) return ['4.998', 'A · AC/DC', false]
+  if (/вольтметр/.test(t)) return ['230.0', 'V', false]
+  if (/мікроомметр|омметр|опору обмоток/.test(t)) return ['125.4', 'µΩ', false]
+  if (/трансформатор/.test(t)) return ['25.03', 'K · Rdc', false]
+  if (/калібратор/.test(t)) return ['12.000', 'mA · 4–20', false]
+  if (/віброметр|вібр/.test(t)) return ['4.52', 'mm/s RMS', false]
+  if (/профілометр|шорстк/.test(t)) return ['0.812', 'Ra µm', false]
+  if (/тахометр/.test(t)) return ['1480', 'RPM', false]
+  if (/заземлен/.test(t)) return ['3.82', 'Ω', false]
+  if (/поля|електромагн|emf/.test(t)) return ['0.35', 'V/m', false]
+  if (/акумулятор/.test(t)) return ['12.68', 'V · CCA', false]
+  if (/чергування фаз/.test(t)) return ['L1→L3', 'PHASE', false]
+  if (/rlc|lcr|індуктивн|ємн/.test(t)) return ['10.02', 'µF · 1 kHz', false]
+  if (/висоти кабелю/.test(t)) return ['6.25', 'm', false]
+  return ['8.888', '', false]
+}
 
 /** Підписи на «екранах» беремо з назви товару, щоб малюнок не суперечив характеристикам. */
 const screenText = (title: string) => {
@@ -266,18 +291,20 @@ function Drawing({ kind, label, c, title }: { kind: Kind; label?: string; c: Fil
           <path d="M200 22 V4" stroke="#e03a2f" strokeWidth={3} />
         </g>
       )
-    default:
+    default: {
+      const mr = meterReadout(title)
       return (
         <g>
           <rect x={110} y={70} width={180} height={160} rx={16} fill={BODY} stroke={EDGE} strokeWidth={2} />
           <rect x={126} y={88} width={148} height={70} rx={4} fill={SCREEN} />
-          <text x={264} y={132} fill={SIG} fontSize={26} textAnchor="end" style={mono}>{label || '+17.4'}</text>
-          <text x={136} y={150} fill="#7d8389" fontSize={10} style={mono}>dBm · 5.800 GHz</text>
+          <text x={264} y={132} fill={SIG} fontSize={26} textAnchor="end" style={mono}>{label || mr[0]}</text>
+          <text x={136} y={150} fill="#7d8389" fontSize={10} style={mono}>{mr[1]}</text>
           {[0, 1, 2].map((i) => <rect key={i} x={130 + i * 50} y={180} width={38} height={18} rx={4} fill="#2a2e33" />)}
           <rect x={186} y={214} width={28} height={8} rx={2} fill="#2a2e33" />
-          <Sma m={METAL} x={200} y={70} />
+          {mr[2] ? <Sma m={METAL} x={200} y={70} /> : <><circle cx={142} cy={218} r={6} fill="#c0392b" /><circle cx={258} cy={218} r={6} fill="#4a4f55" /></>}
         </g>
       )
+    }
   }
 }
 

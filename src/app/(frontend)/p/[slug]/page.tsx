@@ -64,7 +64,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   const images = (p.images ?? []).filter((m): m is Media => typeof m === 'object')
   const specs = p.specs ?? []
   const keyDefs = (cat?.specFields ?? []).filter((d) => d.showInCard).map((d) => d.key)
-  const keySpecs = [...specs.filter((s) => keyDefs.includes(s.key)), ...specs.filter((s) => !keyDefs.includes(s.key))].slice(0, 3)
+  const known = specs.filter((s) => !/^не вказано/i.test(s.valueText ?? ''))
+  const keySpecs = [...known.filter((s) => keyDefs.includes(s.key)), ...known.filter((s) => !keyDefs.includes(s.key))].slice(0, 3)
   const accessories = (p.accessories ?? []).filter((x): x is Product => typeof x === 'object' && x._status === 'published')
   let alternatives = (p.related ?? []).filter((x): x is Product => typeof x === 'object' && x._status === 'published')
   if (!alternatives.length && cat) {
