@@ -23,6 +23,14 @@ export const SiteSettings: GlobalConfig = {
         { name: 'telegram', label: 'Telegram (посилання https://t.me/...)', type: 'text' },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        { name: 'facebook', label: 'Facebook (https://facebook.com/...)', type: 'text' },
+        { name: 'instagram', label: 'Instagram (https://instagram.com/...)', type: 'text' },
+        { name: 'youtube', label: 'YouTube (https://youtube.com/@...)', type: 'text' },
+      ],
+    },
     { name: 'orderNotifyEmails', label: 'Куди надсилати заявки', type: 'array', fields: [{ name: 'email', type: 'email', required: true }] },
     { name: 'address', label: 'Адреса складу', type: 'text', localized: true },
     { name: 'workHours', label: 'Графік', type: 'text', localized: true, defaultValue: 'Пн–Пт 9:00–18:00' },

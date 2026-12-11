@@ -13,7 +13,7 @@ const plex = IBM_Plex_Sans({ subsets: ['cyrillic', 'latin'], weight: ['400', '50
 const plexMono = IBM_Plex_Mono({ subsets: ['cyrillic', 'latin'], weight: ['400', '500'], variable: '--font-plex-mono', display: 'swap' })
 const THEME = 'b'
 
-export const viewport: Viewport = { themeColor: '#ffffff' }
+export const viewport: Viewport = { themeColor: '#0b1233' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings()
@@ -44,6 +44,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             url: SITE_URL,
             ...(s.phone ? { telephone: s.phone } : {}),
             ...(s.email ? { email: s.email } : {}),
+            logo: `${SITE_URL}/icon.svg`,
+            ...([s.facebook, s.instagram, s.youtube].filter(Boolean).length ? { sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean) } : {}),
             areaServed: 'UA',
             currenciesAccepted: 'UAH',
             paymentAccepted: 'Cash on delivery, Bank transfer',

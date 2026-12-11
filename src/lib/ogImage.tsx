@@ -17,8 +17,8 @@ export async function ogImage(o: { kicker: string; title: string; price?: string
     font('ibm-plex-sans-latin-600-normal.woff'), font('ibm-plex-sans-cyrillic-600-normal.woff'),
     font('ibm-plex-mono-latin-500-normal.woff'), font('ibm-plex-mono-cyrillic-500-normal.woff'),
   ])
-  const teal = '#0e7490'
-  const ink = '#0f1720'
+  const teal = '#1d3fe0' // кобальт бренду Signalab
+  const ink = '#0b1233'
   const muted = '#5b6470'
   const titleSize = o.title.length > 70 ? 46 : o.title.length > 48 ? 54 : 62
   return new ImageResponse(

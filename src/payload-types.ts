@@ -1446,6 +1446,9 @@ export interface SiteSetting {
   email?: string | null;
   viber?: string | null;
   telegram?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  youtube?: string | null;
   orderNotifyEmails?:
     | {
         email: string;
@@ -1481,6 +1484,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   email?: T;
   viber?: T;
   telegram?: T;
+  facebook?: T;
+  instagram?: T;
+  youtube?: T;
   orderNotifyEmails?:
     | T
     | {

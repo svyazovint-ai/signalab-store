@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { getSettings } from '@/lib/payload'
 import { getCatalog, VERTICALS } from '@/lib/catalog'
-import { LogoMark } from './Logo'
+import { Logo } from './Logo'
+import { Social } from './Social'
 
 export async function Footer() {
   const [s, cat] = await Promise.all([getSettings(), getCatalog()])
@@ -10,10 +11,11 @@ export async function Footer() {
     <footer className="site-footer">
       <div className="wrap grid">
         <div className="f-about">
-          <Link href="/" className="logo"><LogoMark size={26} />{s.siteName || 'Signalab'}</Link>
+          <Link href="/" className="logo" aria-label={`${s.siteName || 'Signalab'}, на головну`}><Logo height={28} name={s.siteName || 'Signalab'} /></Link>
           <p>{s.tagline || 'Вимірювальні прилади для ВЧ, оптичних мереж та електрики. Підбір під задачу, рахунок для ТОВ і ФОП, відправка Новою Поштою.'}</p>
           {s.phone && <a href={`tel:${tel}`} className="f-phone">{s.phone}</a>}
           {s.workHours && <span>{s.workHours}</span>}
+          <Social s={s} />
         </div>
         <div>
           <h2 className="foot-h">Каталог</h2>

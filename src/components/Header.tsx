@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { LogoMark } from './Logo'
+import { Logo } from './Logo'
 import { CartCount } from './CartCount'
 import { getSettings } from '@/lib/payload'
 import { getCatalog, VERTICALS } from '@/lib/catalog'
@@ -20,7 +20,7 @@ export async function Header() {
     <>
       <header className="site-header">
         <div className="wrap">
-          <Link href="/" className="logo"><LogoMark />{s.siteName || 'Signalab'}</Link>
+          <Link href="/" className="logo" aria-label={`${s.siteName || 'Signalab'}, на головну`}><Logo height={30} name={s.siteName || 'Signalab'} /></Link>
           <details className="catalog-menu">
             <summary className="btn btn-sm catalog-btn">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.8" /></svg>
