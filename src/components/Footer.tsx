@@ -39,12 +39,13 @@ export async function Footer() {
             {s.email && <li><a href={`mailto:${s.email}`}>{s.email}</a></li>}
             {s.viber && <li><a href={s.viber}>Viber</a></li>}
             {s.telegram && <li><a href={s.telegram}>Telegram</a></li>}
-            <li><Link href="/kontakty">Контакти і реквізити</Link></li>
+            <li><Link href="/kontakty">Контакти</Link></li>
+            <li><Link href="/prodavets">Продавець і реквізити</Link></li>
           </ul>
         </div>
       </div>
       <div className="wrap legal">
-        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}{s.legal?.name ? `, ${s.legal.name}` : ''}{s.legal?.code ? `, ІПН ${s.legal.code}` : ''}. Ціни без ПДВ.</span>
+        <span>© {new Date().getFullYear()} {s.siteName || 'Signalab'}. Ціни без ПДВ. <Link href="/prodavets">Продавець і реквізити</Link></span>
         <span>Оплата: післяплата Новою Поштою або рахунок (IBAN)</span>
       </div>
     </footer>
