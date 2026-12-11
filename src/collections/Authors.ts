@@ -9,7 +9,7 @@ export const Authors: CollectionConfig = {
   admin: { useAsTitle: 'name', group: 'Контент' },
   access: { read: anyone, create: canEditContent, update: canEditContent, delete: canEditContent },
   fields: [
-    { name: 'name', label: 'Імʼя та прізвище', type: 'text', required: true, localized: true },
+    { name: 'name', label: 'Ім’я та прізвище', type: 'text', required: true, localized: true },
     slugField('name'),
     { name: 'jobTitle', label: 'Посада', type: 'text', localized: true, defaultValue: 'Інженер' },
     { name: 'photo', label: 'Фото', type: 'upload', relationTo: 'media' },

@@ -1,14 +1,19 @@
 import React from 'react'
-import type { Metadata } from 'next'
-import { Onest, IBM_Plex_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import './styles.css'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { JsonLd } from '@/components/JsonLd'
+import { DetailsCloser } from '@/components/DetailsCloser'
 import { SITE_URL, getSettings } from '@/lib/payload'
 
-const onest = Onest({ subsets: ['cyrillic', 'latin'], variable: '--font-onest', display: 'swap' })
+// Обраний дизайн: B «Даташит» (рішення власника 09.12.2026). Решта тем лишаються в CSS лише як історія.
+const plex = IBM_Plex_Sans({ subsets: ['cyrillic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' })
 const plexMono = IBM_Plex_Mono({ subsets: ['cyrillic', 'latin'], weight: ['400', '500'], variable: '--font-plex-mono', display: 'swap' })
+const THEME = 'b'
+
+export const viewport: Viewport = { themeColor: '#0b1233' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings()
@@ -16,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: `${name} — вимірювальні прилади для ВЧ, оптики та електрики`, template: `%s | ${name}` },
-    description: s.tagline || 'Вимірювачі потужності ВЧ, VNA, рефлектометри OTDR, підсилювачі й антени. Підбір під задачу, рахунок з ПДВ, Нова Пошта.',
+    description: s.tagline || 'Вимірювальні прилади зі складу в Україні: ВЧ-вимірювачі, VNA, OTDR, мультиметри, тепловізори. Підбір інженером, рахунок для ТОВ і ФОП, Нова Пошта.',
     openGraph: { siteName: name, locale: 'uk_UA', type: 'website' },
   }
 }
@@ -24,10 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings()
   return (
-    <html lang="uk" className={`${onest.variable} ${plexMono.variable}`}>
+    <html lang="uk" data-theme={THEME} className={`${plex.variable} ${plexMono.variable}`}>
       <body>
+        <a href="#main" className="skip-link">Перейти до вмісту</a>
         <Header />
-        <main>{children}</main>
+        <main id="main">{children}</main>
+        <DetailsCloser />
         <Footer />
         <JsonLd
           data={{
@@ -37,9 +44,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             url: SITE_URL,
             ...(s.phone ? { telephone: s.phone } : {}),
             ...(s.email ? { email: s.email } : {}),
+            logo: `${SITE_URL}/icon.svg`,
+            ...([s.facebook, s.instagram, s.youtube].filter(Boolean).length ? { sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean) } : {}),
             areaServed: 'UA',
             currenciesAccepted: 'UAH',
             paymentAccepted: 'Cash on delivery, Bank transfer',
+          }}
+        />
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: s.siteName || 'Signalab',
+            url: SITE_URL,
+            inLanguage: 'uk-UA',
+            potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
           }}
         />
       </body>

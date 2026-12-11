@@ -30,7 +30,7 @@ export const Categories: CollectionConfig = {
             },
             { name: 'body', label: 'Текст під товарами', type: 'richText', localized: true },
             faqField,
-            { name: 'guides', label: 'Повʼязані гайди', type: 'relationship', relationTo: 'articles', hasMany: true },
+            { name: 'guides', label: 'Пов’язані гайди', type: 'relationship', relationTo: 'articles', hasMany: true },
           ],
         },
         {
@@ -94,7 +94,7 @@ export const Categories: CollectionConfig = {
         { label: 'ВЧ', value: 'rf' },
         { label: 'Оптика', value: 'fiber' },
         { label: 'Електрика', value: 'electrical' },
-        { label: 'Інше', value: 'other' },
+        { label: 'Лабораторія і електроніка', value: 'other' },
       ],
     },
     { name: 'image', label: 'Зображення', type: 'upload', relationTo: 'media', admin: { position: 'sidebar' } },

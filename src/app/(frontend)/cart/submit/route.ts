@@ -19,15 +19,16 @@ type Body = {
   referrer?: string
 }
 
-// Простий захист від флуду: не більше 5 заявок з однієї IP за 10 хвилин (у межах одного процесу).
+// Простий захист від флуду: не більше 5 прийнятих заявок з однієї IP за 10 хвилин (у межах одного процесу).
+// Спроби з помилками у формі не рахуються, щоб покупець, який виправляє телефон, не отримав блокування.
 const hits = new Map<string, number[]>()
-const limited = (ip: string) => {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60_000)
-  recent.push(now)
+const recentHits = (ip: string) => {
+  const recent = (hits.get(ip) ?? []).filter((t) => Date.now() - t < 10 * 60_000)
   hits.set(ip, recent)
-  return recent.length > 5
+  return recent
 }
+const limited = (ip: string) => recentHits(ip).length >= 5
+const countHit = (ip: string) => hits.set(ip, [...recentHits(ip), Date.now()])
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
   const email = str(body.email, 200)
   const payment = body.payment === 'invoice' ? 'invoice' : 'cod'
   const edrpou = str(body.edrpou, 20).replace(/\D/g, '')
-  if (contactName.length < 2) errors.contactName = 'Вкажіть імʼя.'
+  if (contactName.length < 2) errors.contactName = 'Вкажіть ім’я.'
   if (phoneDigits.length < 10 || phoneDigits.length > 13) errors.phone = 'Вкажіть телефон, наприклад +380 67 123 45 67.'
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Перевірте email.'
   if (payment === 'invoice' && !email) errors.email = 'Для рахунку потрібен email.'
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
     .slice(0, 30)
   if (!lines.length) errors.items = 'Кошик порожній.'
   if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 })
+  countHit(ip)
 
   const payload = await getPayloadClient()
   // Ціни беремо з бази, а не з браузера.

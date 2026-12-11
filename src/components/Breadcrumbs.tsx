@@ -10,7 +10,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
     <>
       <nav aria-label="Навігація" className="crumbs">
         {all.map((c, i) => (
-          <span key={i} style={{ display: 'contents' }}>
+          <span key={i} className="crumb">
             {i > 0 && <span aria-hidden="true">/</span>}
             {c.href && i < all.length - 1 ? <Link href={c.href}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}
           </span>

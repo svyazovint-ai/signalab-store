@@ -1,15 +1,52 @@
-/** Демо-вітрина для оцінки дизайну. Ціни й характеристики умовні. Лише для розробки. */
+/**
+ * Вітрина з реальних товарів AllTest (alltestua.com.ua), ціни й наявність станом на 10.12.2026 (166 товарів).
+ * Характеристики взято зі сторінок AllTest; де дані суперечать одне одному, взято консервативне значення.
+ * Контакти, реквізити й експерт поки демо. Лише для розробки: скрипт видаляє всі товари, категорії й статті.
+ */
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
+import type { Content } from './content/types'
+import { RF } from './content/rf'
+import { FIBER } from './content/fiber'
+import { RF_MORE } from './content/rf-more'
+import { FIBER_MORE } from './content/fiber-more'
+import { MORE_FAQ } from './content/rf-faq'
+import { EL } from './content/el'
+import { LAB } from './content/lab'
+import { MORE2, MORE3 } from './content/more2'
+import { NEW_RF } from './content/new-rf'
+import { NEW_EL } from './content/new-el'
+import { NEW_MORE, NEW_MORE2 } from './content/new-more'
+import { CATS, CATS_FAQ } from './content/categories'
+import { B3_RF } from './content/b3-rf'
+import { B3_FIBER } from './content/b3-fiber'
+import { B3_EL } from './content/b3-el'
+import { CATS3 } from './content/categories3'
+import { B3_MORE_FIBER } from './content/b3-more-fiber'
+import { B3_MORE_OTHER } from './content/b3-more-other'
+import { B4_ATT } from './content/b4-rf-att'
+import { B4_RF } from './content/b4-rf-inst'
+import { B4_OTHER } from './content/b4-other'
+import { CATS4 } from './content/categories4'
+import { B4_MORE, B4_MORE2 } from './content/b4-more'
+import { B5_RF } from './content/b5-rf'
+import { B5_EL } from './content/b5-el'
+import { B5_MORE } from './content/b5-more'
+import { CATS5 } from './content/categories5'
+import { CATS6 } from './content/categories6'
+import { B6_A } from './content/b6-a'
+import { B6_B } from './content/b6-b'
+import { B6_MORE } from './content/b6-more'
+import { B6_MORE2, B6_MORE3 } from './content/b6-more2'
 
 const payload = await getPayload({ config })
-for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'categories', 'authors'] as const) {
+for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'categories', 'brands', 'authors'] as const) {
   await payload.delete({ collection: c, where: { id: { exists: true } } })
 }
 await payload.updateGlobal({
   slug: 'site-settings',
-  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'hello@signalab.example', workHours: 'Пн–Пт 9:00–18:00', address: 'Склад в Україні' },
+  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'hello@signalab.example', workHours: 'Пн–Пт 9:00–18:00', address: 'м. Харків (демо-адреса)', viber: 'viber://chat?number=%2B380670000000', telegram: 'https://t.me/signalab_demo', legal: { name: 'ФОП Прізвище Ім’я По батькові (демо)', code: '0000000000', vatPayer: false } } as never,
 })
 const expert = await payload.create({ collection: 'authors', data: { name: 'Олександр Коваленко', jobTitle: 'Інженер з ВЧ-вимірювань', bio: 'Демо-профіль експерта.' } })
 
@@ -17,72 +54,2871 @@ const txt = (text: string, bold = false) => ({ type: 'text', text, format: bold 
 const para = (text: string) => ({ type: 'paragraph', format: '', indent: 0, direction: 'ltr', textFormat: 0, version: 1, children: [txt(text)] })
 const h2 = (text: string) => ({ type: 'heading', tag: 'h2', format: '', indent: 0, direction: 'ltr', version: 1, children: [txt(text)] })
 const doc = (...children: unknown[]) => ({ root: { type: 'root', format: '', indent: 0, direction: 'ltr', version: 1, children } }) as never
+const li = (text: string, i: number) => ({ type: 'listitem', value: i + 1, format: '', indent: 0, direction: 'ltr', version: 1, children: [txt(text)] })
+const ul = (...items: string[]) => ({ type: 'list', listType: 'bullet', tag: 'ul', start: 1, format: '', indent: 0, direction: 'ltr', version: 1, children: items.map(li) })
+const ol = (...items: string[]) => ({ type: 'list', listType: 'number', tag: 'ol', start: 1, format: '', indent: 0, direction: 'ltr', version: 1, children: items.map(li) })
 
-const cat = async (title: string, vertical: 'rf' | 'fiber' | 'electrical', sortOrder: number, intro: string, specFields: unknown[] = [], faq: unknown[] = []) =>
+type Def = { key: string; label: string; unit?: string; type?: 'text' | 'number'; filterable?: boolean; showInCard?: boolean; showInCompare?: boolean }
+const f = (key: string, label: string, o: Partial<Def> = {}): Def => ({ key, label, type: 'text', showInCompare: false, ...o })
+const C = { showInCompare: true }
+const CC = { showInCompare: true, showInCard: true }
+const CCF = { showInCompare: true, showInCard: true, filterable: true }
+
+const cat = async (title: string, vertical: 'rf' | 'fiber' | 'electrical' | 'other', sortOrder: number, intro: string, specFields: Def[], faq: { question: string; answer: string }[] = []) =>
   payload.create({ collection: 'categories', data: { title, vertical, sortOrder, intro, specFields: specFields as never, faq: faq as never } })
 
-const rfSpecs = [
-  { key: 'freq', label: 'Діапазон частот', type: 'text', filterable: true, showInCard: true, showInCompare: true },
-  { key: 'power', label: 'Макс. вхід', unit: 'dBm', type: 'number', filterable: true, showInCard: true, showInCompare: true },
-  { key: 'connector', label: 'Розʼєм', type: 'text', filterable: true, showInCompare: true },
-  { key: 'supply', label: 'Живлення', type: 'text', showInCompare: true },
-]
-const pm = await cat('Вимірювачі потужності ВЧ', 'rf', 10,
-  'Вимірювач потужності показує, скільки енергії реально видає передавач або підсилювач на заданій частоті. Для відеолінків і систем керування зазвичай вистачає діапазону до 6 ГГц; для потужних підсилювачів потрібен зовнішній атенюатор.',
-  rfSpecs,
-  [
-    { question: 'Чи можна міряти потужний підсилювач напряму?', answer: 'Ні. На вхід вимірювача подається обмежена потужність, тому ставлять атенюатор і додають його загасання до показу.' },
-    { question: 'Чим вимірювач потужності відрізняється від VNA?', answer: 'Вимірювач показує потужність сигналу. VNA вимірює, як антена чи фільтр пропускає і відбиває сигнал: КСХ, S11, S21.' },
-    { question: 'Чи дасте рахунок з ПДВ?', answer: 'Так. Оберіть «Організація» при оформленні заявки, і PDF-рахунок прийде на email одразу.' },
-  ])
-const vna = await cat('Векторні аналізатори (VNA)', 'rf', 20, 'VNA вимірює КСХ, імпеданс і втрати. Потрібен для налаштування антен, фідерів і фільтрів.', rfSpecs)
-const amp = await cat('Підсилювачі потужності', 'rf', 30, 'Підсилювачі для відеолінків, систем керування і звʼязку на 2.4 і 5.8 ГГц та інших діапазонах.', rfSpecs)
-const ant = await cat('Антени і фільтри', 'rf', 40, 'Направлені антени Vivaldi, панельні антени і смугові фільтри для чистого сигналу.', rfSpecs)
-const otdr = await cat('Рефлектометри OTDR', 'fiber', 50, 'Пошук пошкоджень і вимір загасання в оптичних лініях. Для FTTx і міських мереж зазвичай достатньо 1310/1550 нм.', [
-  { key: 'wl', label: 'Довжини хвиль', unit: 'нм', type: 'text', filterable: true, showInCard: true, showInCompare: true },
-  { key: 'dr', label: 'Динамічний діапазон', unit: 'dB', type: 'number', filterable: true, showInCard: true, showInCompare: true },
-])
-const opt = await cat('Оптичні тестери і VFL', 'fiber', 60, 'Джерела, вимірювачі оптичної потужності, візуальні локатори пошкоджень.')
-const mm = await cat('Мультиметри і кліщі', 'electrical', 70, 'Цифрові мультиметри і струмові кліщі для електриків і сервісу.')
-await cat('Тестери ізоляції', 'electrical', 80, 'Мегаомметри і тестери заземлення.')
+const invoiceFaq = { question: 'Чи дасте рахунок для ТОВ або ФОП?', answer: 'Так. Оберіть «ТОВ або ФОП» при оформленні заявки, і PDF-рахунок прийде на email одразу. Ціни без ПДВ.' }
 
-type Spec = { key: string; valueText: string }
-const prod = (title: string, category: number, price: number, availability: 'in_stock' | 'on_order', specs: Spec[], extra: Record<string, unknown> = {}) =>
+const pmCat = await cat('Вимірювачі потужності ВЧ', 'rf', 10,
+  'Вимірювач потужності ВЧ показує, скільки енергії реально видає передавач або підсилювач на заданій частоті. Головне при виборі: діапазон частот, межа вхідної потужності і роз’єм. Усе, що потужніше за межу входу, міряють через атенюатор.',
+  [f('freq', 'Діапазон частот', CCF), f('prange', 'Діапазон вимірювання', CC), f('connector', 'Роз’єм', { ...C, filterable: true }), f('supply', 'Живлення', C), f('resolution', 'Роздільна здатність', { unit: 'dB' }), f('display', 'Екран'), f('weight', 'Вага')],
+  [
+    { question: 'Чи можна міряти потужний підсилювач напряму?', answer: 'Ні. Вимірювач витримує обмежену потужність: наприклад, ALT V7 до +30 dBm (1 Вт). Для потужніших сигналів ставлять атенюатор і додають його загасання до показу.' },
+    { question: 'Чим вимірювач потужності відрізняється від аналізатора спектру?', answer: 'Вимірювач показує загальну потужність сигналу одним числом. Аналізатор спектру показує, на яких частотах ця потужність: основний канал, гармоніки, завади.' },
+    invoiceFaq,
+  ])
+const attCat = await cat('Атенюатори', 'rf', 15,
+  'Атенюатор зменшує рівень сигналу на відому кількість децибел, щоб безпечно подати потужний сигнал на вимірювач або аналізатор. Обирають за трьома параметрами: загасання в dB, допустима потужність у ватах і верхня частота.',
+  [f('att', 'Загасання', { unit: 'dB', type: 'number', ...CCF }), f('pmax', 'Потужність', { unit: 'Вт', type: 'number', ...CCF }), f('freq', 'Діапазон частот', C), f('connector', 'Роз’єми', { ...C, filterable: true }), f('size', 'Розміри')],
+  [
+    { question: 'Як порахувати, скільки dBm прийде на прилад?', answer: 'Від вихідної потужності в dBm відніміть загасання атенюатора. Наприклад, 8 Вт це 39 dBm; після атенюатора 30 dB на вимірювач прийде 9 dBm.' },
+    { question: 'Що важливіше: dB чи вати?', answer: 'Обидва. Ватність каже, скільки атенюатор витримає без перегріву. Децибели кажуть, наскільки він зменшить сигнал для вашого приладу.' },
+  ])
+const saCat = await cat('Аналізатори спектру', 'rf', 18,
+  'Аналізатор спектру показує, на яких частотах є сигнал і якої він сили. Ним шукають завади, перевіряють чистоту передавача і зайнятість каналів. Перед підключенням передавача перевірте максимальний вхідний рівень приладу.',
+  [f('freq', 'Діапазон частот', CCF), f('maxin', 'Макс. вхідний рівень', { unit: 'dBm', ...CC }), f('display', 'Екран', C), f('gen', 'Генератор сигналу', C), f('rbw', 'Смуга RBW'), f('battery', 'Акумулятор')])
+const vnaCat = await cat('Векторні аналізатори (VNA)', 'rf', 20,
+  'Векторний аналізатор (VNA) вимірює, як антена, кабель чи фільтр пропускає і відбиває сигнал: КСХ, S11, S21, імпеданс. Для антен до 6 ГГц вистачає портативного двопортового VNA з калібрувальним набором SMA.',
+  [f('freq', 'Діапазон частот', CCF), f('dr', 'Динамічний діапазон', CC), f('display', 'Екран', C), f('battery', 'Живлення', C), f('points', 'Точок сканування'), f('ports', 'Порти')],
+  [
+    { question: 'Навіщо калібрувати VNA?', answer: 'Калібрування OPEN, SHORT, LOAD прибирає з вимірювання вплив кабелів і перехідників. Без нього КСХ антени буде неточним.' },
+    { question: 'Чим VNA відрізняється від вимірювача потужності?', answer: 'Вимірювач показує потужність сигналу. VNA сам генерує тестовий сигнал і вимірює, як його пропускає і відбиває антена чи фільтр.' },
+    invoiceFaq,
+  ])
+const ampCat = await cat('Підсилювачі потужності', 'rf', 30,
+  'Двонаправлені підсилювачі для Wi-Fi, відеолінків і каналів керування на 2,4 і 5,8 ГГц. Порівнюйте вихідну потужність за P1dB, підсилення на передачу й прийом, мінімальний вхідний сигнал і живлення.',
+  [f('freq', 'Діапазон частот', CCF), f('pout', 'Вихід P1dB', { unit: 'dBm', ...CC }), f('gain', 'Підсилення', C), f('supply', 'Живлення', C), f('input', 'Вхідний сигнал', { unit: 'dBm' }), f('nf', 'Коефіцієнт шуму'), f('channels', 'Канали')],
+  [{ question: 'Чи можна вмикати підсилювач без антени?', answer: 'Ні. Без антени або навантаження на виході потужність відбивається назад і може пошкодити вихідний каскад.' }])
+const antCat = await cat('Антени', 'rf', 40,
+  'Направлені широкосмугові антени для пошуку сигналу, прийому і тестових вимірювань. Дивіться на діапазон частот, підсилення, допустиму потужність і поляризацію.',
+  [f('freq', 'Діапазон частот', CCF), f('gain', 'Підсилення', CC), f('pmax', 'Макс. потужність', { unit: 'Вт', ...C }), f('pol', 'Поляризація', C), f('rl', 'Зворотні втрати', { unit: 'dB' }), f('size', 'Розміри')])
+const otdrCat = await cat('Рефлектометри OTDR', 'fiber', 50,
+  'Оптичний рефлектометр (OTDR) показує, де саме в лінії обрив, зварка, конектор чи вигин і яке там загасання. Для FTTx і міських мереж головне: динамічний діапазон, мертві зони і вбудовані функції (VFL, вимірювач потужності, джерело).',
+  [f('dr', 'Динамічний діапазон', { unit: 'dB', ...CC }), f('edz', 'Мертва зона подій', { unit: 'м', ...CC }), f('adz', 'Мертва зона загасання', { unit: 'м', ...C }), f('range', 'Дальність', C), f('wl', 'Довжини хвиль', C), f('funcs', 'Функції'), f('display', 'Екран'), f('battery', 'Акумулятор')],
+  [
+    { question: 'Чи потрібен OTDR, якщо є оптичний тестер?', answer: 'Тестер показує загальне загасання лінії. OTDR показує, де саме проблема і на якій відстані.' },
+    invoiceFaq,
+  ])
+
+// --- Електрика, оптичний інструмент і лабораторія (додано 09.12.2026) ---
+const fiberToolsCat = await cat('Оптичні сколювачі', 'fiber', 52,
+  'Сколювач робить рівний торець волокна під кутом 90° перед зварюванням або монтажем конектора. Від якості сколу залежать втрати на зварці. Порівнюйте кут сколу, ресурс ножа, діаметри оболонки, які приймає тримач, і чи є контейнер для обрізків волокна.',
+  [f('angle', 'Кут сколу', CC), f('len', 'Довжина сколу', CC), f('blade', 'Ресурс ножа', C), f('container', 'Контейнер для сколів', { ...C, filterable: true }), f('coating', 'Діаметр оболонки'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Навіщо контейнер для сколів?', answer: 'Обрізки волокна гострі й майже невидимі. Контейнер збирає їх одразу, і вони не потрапляють на одяг, стіл чи в очі.' },
+    invoiceFaq,
+  ])
+const fiberTestCat = await cat('Оптичні тестери і локатори', 'fiber', 54,
+  'Прості прилади для щоденної роботи з оптикою: візуальний локатор VFL підсвічує червоним обрив або вигин, вимірювач потужності (OPM) показує рівень сигналу в dBm, ідентифікатор знаходить активне волокно без роз’єднання лінії.',
+  [f('type', 'Тип приладу', CCF), f('wl', 'Довжини хвиль', CC), f('prange', 'Діапазон вимірювання', C), f('vfl', 'Червоний лазер (VFL)', C), f('connector', 'Роз’єм'), f('power', 'Живлення'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Що обрати: VFL чи OTDR?', answer: 'VFL бачить обрив або різкий вигин на перших кілометрах і в кросі, коли видно саме волокно. OTDR показує відстань до проблеми на всій лінії. Для монтажника VFL це щоденний інструмент, OTDR потрібен для діагностики ліній.' },
+    invoiceFaq,
+  ])
+const mmCat = await cat('Мультиметри', 'electrical', 60,
+  'Цифровий мультиметр вимірює напругу, струм, опір, ємність і прозвонює ланцюги. Для роботи в електрощитах дивіться на категорію безпеки (CAT III або CAT IV) і межу напруги. Для частотних перетворювачів і імпульсних блоків потрібен True RMS.',
+  [f('cat', 'Категорія безпеки', CCF), f('volt', 'Напруга, макс.', CC), f('current', 'Струм, макс.', C), f('trms', 'True RMS', { ...C, filterable: true }), f('accuracy', 'Базова точність', C), f('funcs', 'Вимірювання'), f('display', 'Екран'), f('power', 'Живлення'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Що означає CAT III 600 В?', answer: 'Прилад розрахований на роботу в розподільчих щитах і стаціонарній проводці будівлі з напругою до 600 В і витримує імпульсні перенапруги цього рівня. Для вводу в будинок і повітряних ліній потрібна категорія CAT IV.' },
+    { question: 'Навіщо True RMS?', answer: 'Звичайний мультиметр правильно міряє лише чисту синусоїду. True RMS показує точне значення і для спотвореного сигналу: від частотних перетворювачів, імпульсних блоків живлення, LED-драйверів.' },
+    invoiceFaq,
+  ])
+const clampCat = await cat('Струмовимірювальні кліщі', 'electrical', 62,
+  'Кліщі вимірюють струм без розриву ланцюга: достатньо обхопити один провідник. Для постійного струму (сонячні станції, акумулятори, автомобілі) потрібні кліщі з DC-вимірюванням на датчику Холла. Дивіться на максимальний струм, розкриття губок і категорію безпеки.',
+  [f('iac', 'Струм AC', CC), f('idc', 'Струм DC', { ...CC, filterable: true }), f('jaw', 'Розкриття губок', C), f('trms', 'True RMS', C), f('cat', 'Категорія безпеки', C), f('volt', 'Напруга'), f('extra', 'Додатково'), f('display', 'Екран'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Чому кліщі показують нуль на кабелі?', answer: 'Обхоплено обидва провідники, фазу і нуль: їхні струми рівні й протилежні, тому сумарне поле нульове. Обхоплюйте лише один провідник.' },
+    invoiceFaq,
+  ])
+const insCat = await cat('Мегаомметри і тестери ізоляції', 'electrical', 64,
+  'Мегаомметр подає на кабель або обмотку підвищену напругу (250–2500 В) і вимірює опір ізоляції. Так перевіряють кабелі після прокладання, двигуни і трансформатори. Обирайте випробувальну напругу під номінал обладнання і верхню межу опору.',
+  [f('utest', 'Випробувальна напруга', CCF), f('rrange', 'Діапазон опору', CC), f('accuracy', 'Точність', C), f('itest', 'Тестовий струм'), f('mem', 'Пам’ять')],
+  [
+    { question: 'Яку напругу обрати для кабелю 0,4 кВ?', answer: 'Для кабелів і проводки до 1000 В зазвичай використовують 500 або 1000 В. Точну напругу беріть з норм або паспорта обладнання.' },
+    { question: 'Чи можна міряти ізоляцію під напругою?', answer: 'Ні. Лінію знеструмлюють, перевіряють відсутність напруги, а після вимірювання розряджають кабель.' },
+  ])
+const thermalCat = await cat('Тепловізори', 'electrical', 66,
+  'Тепловізор показує розподіл температури на поверхні: перегріті контакти в щиті, деталі на платі, витоки тепла в будівлі. Для пошуку несправностей важливі роздільна здатність матриці, діапазон температур і поле зору. Модулі для смартфона — найдешевший спосіб почати.',
+  [f('res', 'Роздільна здатність матриці', CCF), f('trange', 'Діапазон температур', CC), f('fov', 'Поле зору', C), f('conn', 'Підключення', { ...C, filterable: true }), f('accuracy', 'Точність'), f('modes', 'Режими'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Чи підійде тепловізор для смартфона для електрика?', answer: 'Для пошуку перегрітих контактів, автоматів і кабелів у щиті так. Він не замінить професійну камеру для звітів енергоаудиту, але швидко показує, де гаряче.' },
+    invoiceFaq,
+  ])
+const tracerCat = await cat('Шукачі проводки і кабелів', 'electrical', 68,
+  'Шукач (трасошукач) складається з передавача, який подає сигнал у лінію, і приймача, яким ведуть уздовж стіни чи ґрунту. Так знаходять приховану проводку, обриви, автомати в щиті і труби. Дивіться на глибину пошуку і напругу, з якою можна працювати.',
+  [f('freq', 'Частота сигналу', CC), f('depth', 'Глибина пошуку', CC), f('vrange', 'Напруга в лінії', C), f('power', 'Живлення'), f('size', 'Розміри')])
+const scopeCat = await cat('Осцилографи', 'other', 70,
+  'Осцилограф показує форму сигналу в часі: пульсації блоку живлення, ШІМ, цифрові шини, сигнали датчиків. Портативні осцилографи-мультиметри працюють від акумулятора і заміняють два прилади. Головне: смуга пропускання, кількість каналів і частота дискретизації.',
+  [f('bw', 'Смуга пропускання', CCF), f('ch', 'Канали', { ...CC, filterable: true }), f('sr', 'Дискретизація', C), f('mem', 'Пам’ять', C), f('dmm', 'Мультиметр'), f('display', 'Екран'), f('battery', 'Живлення'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Яка смуга потрібна?', answer: 'Правило: смуга осцилографа щонайменше в 3–5 разів вища за частоту сигналу. Для блоків живлення й автоелектроніки вистачає 20–60 МГц.' },
+    invoiceFaq,
+  ])
+const genCat = await cat('Генератори сигналів', 'other', 72,
+  'Функціональний генератор видає синус, меандр, трикутник і довільні форми сигналу заданої частоти й амплітуди. Ним перевіряють підсилювачі, фільтри, датчики і цифрові входи. Порівнюйте максимальну частоту, кількість каналів і розрядність ЦАП.',
+  [f('freq', 'Макс. частота', CCF), f('ch', 'Канали', CC), f('sr', 'Дискретизація', C), f('ampl', 'Амплітуда', C), f('dac', 'ЦАП'), f('waves', 'Форми сигналу'), f('display', 'Екран'), f('size', 'Розміри')])
+const psuCat = await cat('Лабораторні блоки живлення', 'other', 74,
+  'Лабораторний блок живлення дає регульовану стабільну напругу з обмеженням струму. Його ставлять на стіл для ремонту електроніки, зарядки акумуляторів і живлення прототипів. Дивіться на максимальні напругу й струм, пульсації і керування з комп’ютера.',
+  [f('v', 'Напруга', CCF), f('i', 'Струм', CC), f('p', 'Потужність', C), f('ripple', 'Пульсації', C), f('res', 'Роздільна здатність'), f('iface', 'Інтерфейс'), f('display', 'Екран'), f('size', 'Розміри')])
+
+const droneCat = await cat('Детектори дронів', 'rf', 19,
+  'Детектор дронів на базі аналізатора спектру показує сплески сигналу на частотах керування й відео. Так помічають наближення дрона до позиції, техніки або укриття. Порівнюйте діапазон частот, антену і час автономної роботи.',
+  [f('freq', 'Діапазон частот', CCF), f('base', 'Аналізатор', CC), f('ant', 'Антена', C), f('battery', 'Живлення', C)],
+  [
+    { question: 'Як детектор показує дрон?', answer: 'На екрані аналізатора з’являються сплески на частотах керування або відеоканалу. Чим ближче дрон, тим вищий сплеск. Напрямок підказує направлена антена.' },
+    invoiceFaq,
+  ])
+const calCat = await cat('Калібратори сигналів', 'other', 76,
+  'Калібратор петлі генерує і вимірює струм 4–20 мА та напругу 0–10 В. Ним перевіряють датчики, перетворювачі, контролери і вторинні прилади КВПіА без справжнього технологічного процесу. Порівнюйте діапазони, точність і живлення петлі.',
+  [f('igen', 'Генерація струму', CCF), f('ugen', 'Генерація напруги', CC), f('acc', 'Точність', C), f('meas', 'Вимірювання', C), f('loop', 'Живлення петлі'), f('power', 'Живлення'), f('size', 'Розміри і вага')],
+  [
+    { question: 'Чим активний режим відрізняється від пасивного?', answer: 'В активному режимі калібратор сам живить петлю 4–20 мА. У пасивному петлю живить зовнішнє джерело, а калібратор лише задає або вимірює струм.' },
+    invoiceFaq,
+  ])
+const rlcCat = await cat('Вимірювачі RLC', 'other', 78,
+  'RLC-метр вимірює опір, ємність та індуктивність на змінному струмі заданої частоти, а також ESR, добротність і тангенс втрат. Він потрібен для перевірки конденсаторів, дроселів і трансформаторів, де звичайний мультиметр не дає точного результату.',
+  [f('freq', 'Тестові частоти', CCF), f('c', 'Ємність', CC), f('l', 'Індуктивність', C), f('r', 'Опір', C), f('extra', 'Додаткові параметри'), f('display', 'Екран'), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+
+const brand = async (name: string, country?: string) => payload.create({ collection: 'brands', data: { name, country } as never })
+const alt = await brand('ALT')
+const edup = await brand('EDUP', 'Китай')
+const tinysa = await brand('tinySA')
+const fluke = await brand('Fluke', 'США')
+const owon = await brand('OWON', 'Китай')
+const flir = await brand('FLIR', 'США')
+const aneng = await brand('ANENG', 'Китай')
+const guide = await brand('Guide', 'Китай')
+const skl = await brand('SKL', 'Китай')
+const surecom = await brand('Surecom', 'Китай')
+const deree = await brand('DER EE', 'Тайвань')
+
+type Spec = { key: string; valueText: string; label?: string; unit?: string }
+const s = (key: string, valueText: string, label?: string): Spec => ({ key, valueText, ...(label ? { label } : {}) })
+type Avail = 'in_stock' | 'on_order' | 'out_of_stock'
+const reviewedAt = new Date().toISOString()
+const prod = (o: { title: string; category: number; brand?: number; promId: number; price: number; availability: Avail; leadTimeDays?: number; image?: string; specs: Spec[]; extra?: Record<string, unknown> }) =>
   payload.create({
     collection: 'products',
     draft: false,
     data: {
-      _status: 'published', contentStatus: 'approved', title, category, specs, warrantyMonths: 12,
-      leadTimeDays: availability === 'on_order' ? 10 : undefined,
-      source: { sku: `DEMO-${Math.floor(Math.random() * 9000 + 1000)}`, price, availability, promId: Math.floor(Math.random() * 1e9) },
-      ...extra,
+      _status: 'published', contentStatus: 'approved', reviewedAt, warrantyMonths: 12,
+      title: o.title, category: o.category, brand: o.brand, specs: o.specs, leadTimeDays: o.leadTimeDays,
+      source: { promId: o.promId, price: o.price, availability: o.availability, currency: 'UAH', images: o.image ? [{ url: o.image }] : [], syncedAt: reviewedAt },
+      ...o.extra,
     } as never,
   })
+const note = (text: string) => ({ author: expert.id, text })
+const uses = (...t: string[]) => t.map((text) => ({ text }))
 
-const att = await prod('Атенюатор 30 dB, 50 Вт, N-type', pm.id, 2400, 'in_stock', [{ key: 'freq', valueText: 'DC–6 ГГц' }, { key: 'power', valueText: '47' }, { key: 'connector', valueText: 'N' }])
-const cable = await prod('Кабель SMA–SMA, 50 см', pm.id, 350, 'in_stock', [{ key: 'freq', valueText: 'DC–6 ГГц' }, { key: 'connector', valueText: 'SMA' }])
-const v7 = await prod('Вимірювач потужності ВЧ ALT RF Power Meter V7', pm.id, 3900, 'in_stock',
-  [{ key: 'freq', valueText: '1 МГц–8 ГГц' }, { key: 'power', valueText: '20' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'акумулятор, USB-C' }],
-  {
+// 1. Атенюатор 30 dB / 50 Вт
+const att50 = await prod({
+  title: 'Атенюатор ALT 30 dB, 50 Вт, до 4 ГГц, N-type', category: attCat.id, brand: alt.id, promId: 2123602230, price: 1600, availability: 'in_stock',
+  image: 'https://images.prom.ua/5250519440_attenyuator-alt-50w-30db-4ghz-n.jpg',
+  specs: [s('att', '30'), s('pmax', '50'), s('freq', 'до 4 ГГц'), s('connector', 'N-тато / N-мама'), s('size', '103 × Ø50 мм'), s('imp', '50 Ом', 'Імпеданс')],
+  extra: {
+    shortAnswer: 'Фіксований атенюатор на 30 dB для вимірювання потужних передавачів і підсилювачів: розсіює до 50 Вт і працює до 4 ГГц. Роз’єми N-тато / N-мама, 50 Ом, тому стає прямо на вхід вимірювача потужності з N-роз’ємом.',
+    useCases: uses('Вимірювання підсилювачів 2,4 ГГц на 4–8 Вт вимірювачем з межею входу 1 Вт', 'Захист входу вимірювача або аналізатора від перевантаження', 'Зниження рівня сигналу в тестовому стенді на відомі 30 dB'),
+    kit: 'Атенюатор ALT 50W-30dB-4GHz-N — 1 шт.',
+    expertNote: note('Цей атенюатор працює лише до 4 ГГц. Для 433 МГц, 900 МГц, 1,2 і 2,4 ГГц він підходить, для 5,8 ГГц ні: там потрібен атенюатор з робочим діапазоном до 6 ГГц.'),
+    faq: [
+      { question: 'Скільки dBm прийде на вимірювач після атенюатора?', answer: 'Вихідна потужність мінус 30 dB. Підсилювач на 8 Вт (39 dBm) дасть на вимірювачі 9 dBm, передавач на 50 Вт (47 dBm) дасть 17 dBm.' },
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Ні. Робочий діапазон до 4 ГГц. Для 5,8 ГГц потрібен атенюатор з діапазоном до 6 ГГц і запасом за потужністю.' },
+    ],
+  },
+})
+// 2. Атенюатор 15 dB / 2 Вт SMA
+const att2 = await prod({
+  title: 'Атенюатор ALT 15 dB, 2 Вт, SMA', category: attCat.id, brand: alt.id, promId: 2101408397, price: 400, availability: 'in_stock',
+  image: 'https://images.prom.ua/7737924009_attenyuator-alt-2w-15db-8ghz-sma.jpg',
+  specs: [s('att', '15'), s('pmax', '2'), s('freq', 'до 6 ГГц'), s('connector', 'SMA-тато / SMA-мама'), s('size', '28 × Ø8 мм')],
+  extra: {
+    shortAnswer: 'Мініатюрний SMA-атенюатор на 15 dB для слабких сигналів: витримує до 2 Вт (33 dBm) і працює до 6 ГГц. Накручується прямо на SMA-вихід відеопередавача чи модуля, щоб безпечно подати сигнал на аналізатор спектру або VNA.',
+    useCases: uses('Захист входу tinySA або NanoVNA при перевірці передавача', 'Перевірка відеопередавачів малої потужності аналізатором спектру', 'Узгодження рівнів у тестовому тракті з SMA-роз’ємами'),
+    kit: 'Атенюатор ALT 2W-15dB-SMA — 1 шт.',
+    expertNote: note('Максимальний вхід tinySA Ultra +10 dBm. З цим атенюатором на нього можна подавати сигнал до +25 dBm, тобто приблизно до 300 мВт. Потужніший передавач гасіть сильніше.'),
+    faq: [{ question: 'Який передавач можна підключити до tinySA через цей атенюатор?', answer: 'До +25 dBm (близько 300 мВт): після 15 dB на вході аналізатора буде не більше +10 dBm, його максимуму.' }],
+  },
+})
+// 3. ALT RF Power Meter V7
+const v7 = await prod({
+  title: 'Вимірювач потужності ВЧ ALT RF Power Meter V7, до 10 ГГц', category: pmCat.id, brand: alt.id, promId: 2612445718, price: 5350, availability: 'in_stock',
+  image: 'https://images.prom.ua/7762839004_vimiryuvach-potuzhnosti-alt.jpg',
+  specs: [s('freq', 'до 10 ГГц'), s('prange', '−60…+30 dBm'), s('connector', 'N (штекер), 50 Ом'), s('supply', 'акумулятор, USB Type-C 5 В'), s('resolution', '0,1'), s('display', '1,3″ TFT'), s('weight', 'менше 100 г')],
+  extra: {
     featured: true,
-    shortAnswer: 'Портативний вимірювач для контролю вихідної потужності передавачів і підсилювачів. Підходить для перевірки відеолінків і систем керування в полі. Для сигналів понад 20 dBm потрібен атенюатор.',
-    useCases: [{ text: 'Перевірка вихідної потужності відеопередавача перед вильотом' }, { text: 'Контроль підсилювача після ремонту або заміни' }, { text: 'Порівняння антен і кабелів за втратами' }],
-    kit: 'Вимірювач, кабель USB-C, перехідник SMA, інструкція українською.',
-    expertNote: { author: expert.id, text: 'Для підсилювачів на 2–5 Вт беріть разом атенюатор 30 dB: так прилад працюватиме в безпечному діапазоні.' },
-    accessories: [att.id, cable.id],
-    faq: [{ question: 'Чи працює без компʼютера?', answer: 'Так, показ на власному екрані, живлення від вбудованого акумулятора.' }],
-  })
-await prod('Вимірювач потужності ВЧ ALT RF Power Meter V5', pm.id, 2900, 'in_stock', [{ key: 'freq', valueText: '1 МГц–6 ГГц' }, { key: 'power', valueText: '15' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'USB' }])
-await prod('Вимірювач потужності ВЧ 10 ГГц з дисплеєм', pm.id, 5600, 'on_order', [{ key: 'freq', valueText: '10 МГц–10 ГГц' }, { key: 'power', valueText: '20' }, { key: 'connector', valueText: 'N' }, { key: 'supply', valueText: 'акумулятор' }])
-const nano = await prod('Векторний аналізатор NanoVNA-F V3', vna.id, 7800, 'in_stock', [{ key: 'freq', valueText: '1 МГц–6 ГГц' }, { key: 'connector', valueText: 'SMA' }, { key: 'supply', valueText: 'акумулятор' }], { featured: true, shortAnswer: 'Компактний двопортовий VNA для налаштування антен, фідерів і фільтрів.' })
-await prod('Підсилювач EDUP 5.8 ГГц, 4 Вт', amp.id, 3200, 'in_stock', [{ key: 'freq', valueText: '5.725–5.850 ГГц' }, { key: 'connector', valueText: 'SMA' }])
-await prod('Антена Vivaldi R101C', ant.id, 2700, 'on_order', [{ key: 'freq', valueText: '0.8–6 ГГц' }, { key: 'connector', valueText: 'SMA' }], { featured: true })
-await prod('Фільтр смуговий 5.8 ГГц', ant.id, 1500, 'in_stock', [{ key: 'freq', valueText: '5.7–5.9 ГГц' }, { key: 'connector', valueText: 'SMA' }])
-const otdrP = await prod('Рефлектометр OTDR 980 Pro', otdr.id, 14500, 'in_stock', [{ key: 'wl', valueText: '1310/1550' }, { key: 'dr', valueText: '26' }], { featured: true, shortAnswer: 'Рефлектометр для обслуговування FTTx і невеликих міських ліній.' })
-await prod('Візуальний локатор пошкоджень VFL 30 мВт', opt.id, 650, 'in_stock', [])
-await prod('Мультиметр UNI-T UT61E+', mm.id, 2600, 'in_stock', [])
+    shortAnswer: 'ALT RF Power Meter V7 — портативний вимірювач ВЧ-потужності до 10 ГГц з діапазоном від −60 до +30 dBm (до 1 Вт) без зовнішнього атенюатора. Має вхід N-type 50 Ом, екран 1,3″ і вбудований акумулятор із зарядкою від USB Type-C. Для передавачів потужніших за 1 Вт потрібен атенюатор.',
+    useCases: uses('Перевірка вихідної потужності відеопередавача перед вильотом', 'Контроль підсилювача після ремонту або заміни (через атенюатор)', 'Порівняння втрат у кабелях, перехідниках і фільтрах', 'Налаштування рівнів у тракті радіозв’язку'),
+    kit: 'Вимірювач ALT RF Power Meter V7, 1 шт.; кабель USB Type-C, 1 шт.',
+    expertNote: note('Межа входу +30 dBm — це 1 Вт. Підсилювач на 4 Вт видає 36 dBm, тому між ним і вимірювачем ставте атенюатор 30 dB: на вхід прийде близько 6 dBm. До показу додайте 30 dB, і отримаєте реальну потужність.'),
+    faq: [
+      { question: 'Чи можна виміряти підсилювач на 4–8 Вт?', answer: 'Так, але тільки через атенюатор. Напряму вимірювач приймає до +30 dBm (1 Вт). З атенюатором 30 dB / 50 Вт до показу додають 30 dB.' },
+      { question: 'Який роз’єм на вході?', answer: 'N-type (штекер), 50 Ом. Для кабелів з SMA потрібен перехідник N–SMA.' },
+      { question: 'Як заряджати?', answer: 'Від USB Type-C 5 В. Кабель є в комплекті.' },
+    ],
+  },
+})
+// 4. tinySA Ultra
+const tiny = await prod({
+  title: 'Аналізатор спектру tinySA Ultra 4″, до 6 ГГц', category: saCat.id, brand: tinysa.id, promId: 1804979472, price: 6100, availability: 'in_stock',
+  image: 'https://images.prom.ua/7763869449_analizator-spektru-tinysa.jpg',
+  specs: [s('freq', '100 кГц–6 ГГц (Ultra)'), s('maxin', '+10'), s('display', '4″, кольоровий'), s('gen', 'до 800 МГц; меандр до 4,4 ГГц'), s('rbw', '200 Гц–850 кГц'), s('battery', 'від 2 год роботи')],
+  extra: {
+    featured: true,
+    shortAnswer: 'tinySA Ultra — кишеньковий аналізатор спектру з екраном 4″: до 800 МГц у базовому режимі і до 6 ГГц у режимі Ultra. Має вбудований генератор сигналу до 800 МГц і акумулятор щонайменше на 2 години. Максимальний вхідний рівень +10 dBm, тому сильні сигнали подають через атенюатор.',
+    useCases: uses('Пошук завад і вільних каналів на 433, 868, 915 МГц, 1,2, 2,4 і 5,8 ГГц', 'Перевірка, чи немає в передавача гармонік і побічних сигналів', 'Генерація тестового сигналу для перевірки приймача', 'Пошук джерела сигналу разом з направленою антеною'),
+    kit: 'Аналізатор спектру tinySA Ultra.',
+    expertNote: note('Діапазон вище 800 МГц вмикається режимом Ultra: у меню вводиться код 4321. Перед підключенням передавача порахуйте рівень: на вході не більше +10 dBm, решту гасіть атенюатором.'),
+    accessories: [att2.id],
+    faq: [
+      { question: 'Чим аналізатор спектру відрізняється від вимірювача потужності?', answer: 'Вимірювач показує загальну потужність одним числом. Аналізатор показує спектр: на яких частотах сигнал, завади і гармоніки.' },
+      { question: 'Чи можна підключити відеопередавач напряму?', answer: 'Лише якщо його рівень не більший за +10 dBm (10 мВт). Інакше ставте атенюатор: з 15 dB можна подавати до +25 dBm.' },
+    ],
+  },
+})
+// 5. EDUP EP-AB025
+const ab025 = await prod({
+  title: 'Підсилювач EDUP EP-AB025, 5,8 ГГц, 4 Вт, 2 канали', category: ampCat.id, brand: edup.id, promId: 2298203569, price: 3500, availability: 'on_order', leadTimeDays: 30,
+  image: 'https://images.prom.ua/7727668682_pidsilyuvach-edup-ep-ab025.jpg',
+  specs: [s('freq', '5,725–5,85 ГГц'), s('pout', '36'), s('gain', 'TX 18 dB, RX 16 dB'), s('supply', '5–16 В'), s('input', '3…20'), s('nf', 'менше 3 dB'), s('channels', '2')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB025 — двоканальний двонаправлений підсилювач для 5,8 ГГц (5725–5850 МГц) з вихідною потужністю до 36 dBm (4 Вт) і підсиленням 18 dB на передачу та 16 dB на прийом. Живиться від 5–16 В: адаптера 12 В, павербанка 5 В або акумулятора. Для запуску потрібен вхідний сигнал від 3 dBm.',
+    useCases: uses('Збільшення дальності Wi-Fi-мосту або відеолінку 5,8 ГГц', 'Системи з двома антенами: два незалежні канали', 'Живлення в полі від павербанка 5 В або акумулятора'),
+    kit: 'Підсилювач, 1 шт.; блок живлення 12 В, 1 шт.; антена, 2 шт.; дроти і пігтейли, 1 комплект.',
+    expertNote: note('Не вмикайте підсилювач без антени на виході. Щоб перевірити 4 Вт на 5,8 ГГц, потрібен атенюатор до 6 ГГц потужністю від 5 Вт: атенюатор 30 dB / 50 Вт з нашого каталогу працює лише до 4 ГГц.'),
+    faq: [
+      { question: 'Який вхідний сигнал потрібен?', answer: 'Від 3 dBm (2 мВт) до 20 dBm (100 мВт). Слабший сигнал підсилювач не «побачить», сильніший його перевантажить.' },
+      { question: 'Від чого живити в полі?', answer: 'Від 5 до 16 В: адаптер 12 В з комплекту, павербанк 5 В або акумулятор.' },
+    ],
+  },
+})
+// 6. EDUP EP-AB003
+const ab003 = await prod({
+  title: 'Підсилювач EDUP EP-AB003, 2,4 ГГц', category: ampCat.id, brand: edup.id, promId: 3026645197, price: 2450, availability: 'in_stock',
+  image: 'https://images.prom.ua/7724677347_pidsilyuvach-edup-ep-ab003.jpg',
+  specs: [s('freq', '2,4–2,5 ГГц'), s('pout', '37'), s('gain', 'TX 15 dB, RX 25 dB'), s('supply', '12 В'), s('input', '3…20'), s('temp', '−40…+70 °C', 'Робоча температура')],
+  extra: {
+    featured: true,
+    shortAnswer: 'EDUP EP-AB003 — двонаправлений підсилювач для 2,4–2,5 ГГц з вихідною потужністю 37 dBm за P1dB (близько 5 Вт), підсиленням 15 dB на передачу і 25 dB на прийом. Працює від 12 В, блок живлення є в комплекті, запускається від вхідного сигналу 3–20 dBm. Робоча температура від −40 до +70 °C.',
+    useCases: uses('Підсилення Wi-Fi 2,4 ГГц на дальніх лінках', 'Канали керування і телеметрії 2,4 ГГц', 'Робота взимку: від −40 °C'),
+    kit: 'Підсилювач, 1 шт.; блок живлення 12 В 1,5 А, 1 шт.; антена, 1 шт.; дроти і пігтейли, 1 комплект.',
+    expertNote: note('37 dBm на виході — більше, ніж приймає портативний вимірювач V7 (+30 dBm). Для перевірки ставте атенюатор 30 dB / 50 Вт: на вимірювач прийде близько 7 dBm.'),
+    accessories: [att50.id, v7.id],
+    faq: [
+      { question: 'Скільки це у ватах?', answer: 'За паспортом P1dB 37 dBm, це близько 5 Вт. Саме цю цифру беріть для розрахунку атенюатора і тепла.' },
+      { question: 'Чи працює на морозі?', answer: 'Так, робоча температура від −40 до +70 °C.' },
+    ],
+  },
+})
+// 7. Vivaldi R101C
+const r101 = await prod({
+  title: 'Направлена антена Vivaldi R101C, 730 МГц–6,5 ГГц', category: antCat.id, promId: 1910196112, price: 1100, availability: 'out_of_stock',
+  image: 'https://images.prom.ua/4744527541_napravlena-ntenna-r101c.jpg',
+  specs: [s('freq', '730 МГц–6,5 ГГц'), s('gain', '7 dB'), s('pmax', '5'), s('pol', 'лінійна'), s('rl', '10'), s('size', '≈ 230 × 225 мм')],
+  extra: {
+    shortAnswer: 'R101C — широкосмугова направлена антена Vivaldi на 730 МГц–6,5 ГГц з підсиленням близько 7 dB і лінійною поляризацією. Розмір приблизно 23 × 22,5 см, допустима потужність до 5 Вт. Одна антена перекриває 900 МГц, 1,2, 2,4 і 5,8 ГГц, тому її беруть для пошуку сигналу і тестових вимірювань.',
+    useCases: uses('Пошук і пеленгація джерела сигналу разом з аналізатором спектру', 'Прийомна антена для сканерів і детекторів', 'Тестова антена для вимірювань на кількох діапазонах'),
+    kit: 'Антена R101C — 1 шт.',
+    expertNote: note('Vivaldi має лінійну поляризацію. Шукаючи джерело, повертайте антену не лише вліво-вправо, а й на 90° навколо осі: максимум сигналу буде при збігу поляризацій.'),
+    faq: [{ question: 'Коли буде в наявності?', answer: 'Зараз немає на складі. Напишіть або зателефонуйте, і менеджер скаже термін надходження.' }],
+  },
+})
+// 8. NanoVNA-F V3
+const nano = await prod({
+  title: 'Векторний аналізатор NanoVNA-F V3, до 6 ГГц', category: vnaCat.id, promId: 2452651781, price: 13500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7763058021_analizator-antenn-nanovna-f.jpg',
+  specs: [s('freq', '1 МГц–6 ГГц'), s('dr', 'S21 65 dB, S11 50 dB'), s('display', '4,3″ IPS, сенсорний'), s('battery', 'акумулятор 4500 мА·год, до 5 год'), s('points', 'до 801'), s('ports', '2 × SMA'), s('size', '125 × 75 × 20 мм', 'Розміри'), s('extra', 'TDR (довжина кабелю), 4 маркери, 12 комірок пам’яті', 'Додатково')],
+  extra: {
+    featured: true,
+    shortAnswer: 'NanoVNA-F V3 — портативний двопортовий векторний аналізатор від 1 МГц до 6 ГГц з динамічним діапазоном 65 dB (S21) і сенсорним екраном 4,3″. Вимірює КСХ, S11, S21, імпеданс і довжину кабелю (TDR). Металевий корпус, акумулятор 4500 мА·год до 5 годин роботи, калібрувальний набір SMA у комплекті.',
+    useCases: uses('Налаштування антен 433 МГц–5,8 ГГц за КСХ', 'Перевірка смуги пропускання фільтрів (S21)', 'Пошук пошкодження і довжини кабелю функцією TDR', 'Перевірка фідерів і перехідників'),
+    kit: 'NanoVNA-F V3, 1 шт.; калібрувальний набір SMA (LOAD, OPEN, SHORT); перехідники SMA мама–мама і мама–тато; SMA JKW, 1 шт.; кабелі RG405 20 см, 2 шт.; кабель USB Type-C, 1 шт.',
+    expertNote: note('Калібруйте прилад у тому ж діапазоні частот і на кінці того ж кабелю, яким підключаєте антену. Інакше кабель потрапить у вимірювання, і КСХ буде кращим, ніж насправді.'),
+    faq: [
+      { question: 'Чим NanoVNA-F V3 відрізняється від LiteVNA 64?', answer: 'NanoVNA-F V3 має металевий корпус, сенсорний екран 4,3″ і акумулятор 4500 мА·год, і він є на складі. LiteVNA 64 дешевша і починається з 50 кГц, але зараз під замовлення.' },
+      { question: 'Чи є калібрувальний набір?', answer: 'Так, OPEN, SHORT і LOAD з роз’ємами SMA, а також два кабелі RG405 по 20 см.' },
+    ],
+  },
+})
+// 9. LiteVNA 64
+const lite = await prod({
+  title: 'Векторний аналізатор LiteVNA 64, до 6,3 ГГц', category: vnaCat.id, promId: 1848020326, price: 8100, availability: 'on_order', leadTimeDays: 21,
+  image: 'https://images.prom.ua/7727673629_analizator-antenn-litevna.jpg',
+  specs: [s('freq', '50 кГц–6,3 ГГц'), s('battery', 'акумулятор'), s('ports', '2 × SMA'), s('temp', '−10…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'LiteVNA 64 — компактний двопортовий векторний аналізатор від 50 кГц до 6,3 ГГц з живленням від акумулятора. Вимірює КСХ і S-параметри антен, кабелів і фільтрів. У комплекті два кабелі SMA по 30 см і калібрувальний набір OPEN, SHORT, LOAD.',
+    useCases: uses('Налаштування антен і фідерів до 6,3 ГГц', 'Перевірка фільтрів і кабельних збірок', 'Вимірювання нижче 1 МГц, де NanoVNA-F V3 не працює'),
+    kit: 'LiteVNA 64, 1 шт.; кабель USB Type-C, 1 шт.; кабелі SMA тато–тато 30 см, 2 шт.; калібрувальні навантаження SMA OPEN, SHORT, LOAD; перехідник SMA мама–мама, 1 шт.',
+    expertNote: note('Якщо прилад потрібен сьогодні, дивіться NanoVNA-F V3: він є на складі і має більший екран. LiteVNA 64 вигідніша за ціною, якщо можете почекати.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Під замовлення, орієнтовно 3 тижні. Точний термін менеджер підтвердить до оплати.' }],
+  },
+})
+await payload.update({ collection: 'products', id: lite.id, data: { related: [nano.id] } as never })
+// 10. OTDR 980 Pro
+const otdrP = await prod({
+  title: 'Оптичний рефлектометр OTDR 980 Pro', category: otdrCat.id, promId: 1721480509, price: 11750, availability: 'on_order', leadTimeDays: 12,
+  image: 'https://images.prom.ua/7725470462_optichnij-reflektometr-otdr.jpg',
+  specs: [s('dr', '24/22'), s('edz', '3'), s('adz', '8'), s('range', 'до 60 км'), s('funcs', 'OTDR, карта подій, OPM, джерело 1310/1550 нм, VFL 650 нм, тестер RJ45'), s('display', '3,5″, сенсорний'), s('battery', '4000 мА·год, ≈12 год'),
+    s('opm', '−70…+10 dBm, 850–1625 нм', 'Вимірювач потужності'), s('pulse', '3 нс–10 мкс', 'Ширина імпульсу'), s('mem', '500 рефлектограм + microSD', 'Пам’ять'), s('size', '220 × 125 × 100 мм', 'Розміри')],
+  extra: {
+    featured: true,
+    shortAnswer: 'OTDR 980 Pro — портативний оптичний рефлектометр «все в одному» для FTTx і міських ліній: динамічний діапазон 24/22 dB, мертва зона подій 3 м, дальність до 60 км. Крім рефлектометра має вимірювач оптичної потужності, джерело 1310/1550 нм, візуальний локатор VFL 650 нм і тестер кабелю RJ45. Сенсорний екран 3,5″, акумулятор 4000 мА·год приблизно на 12 годин.',
+    useCases: uses('Пошук обриву, зварки з великими втратами або вигину в лінії FTTx', 'Вимірювання загасання лінії джерелом і вимірювачем потужності', 'Пошук пошкоджень у патч-кордах і кросі червоним лазером VFL', 'Перевірка мідних кабелів RJ45 тим самим приладом'),
+    kit: 'Рефлектометр; кейс; інструкція; кабель USB; диск з ПЗ; зарядний пристрій; адаптери FC/UPC, SC/UPC і RJ45.',
+    expertNote: note('Мертва зона подій 3 м означає: два конектори ближче ніж 3 м один від одного прилад покаже як одну подію. Щоб побачити перші метри лінії, підключайтеся через котушку нормалізації (launch fiber).'),
+    faq: [
+      { question: 'Яка реальна дальність?', answer: 'До 60 км за паспортом. Реальна дальність залежить від загасання лінії і кількості сплітерів: прилад «пробиває» до 24 dB.' },
+      { question: 'Які роз’єми підтримує?', answer: 'У комплекті адаптери FC/UPC і SC/UPC. Для ліній з APC-конекторами потрібен відповідний патч-корд.' },
+    ],
+  },
+})
+await payload.update({ collection: 'products', id: v7.id, data: { accessories: [att50.id, att2.id], related: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: ab025.id, data: { related: [ab003.id] } as never })
+
+// --- 21 товар з нових категорій (AllTest, 09.12.2026) ---
+// 11. Fluke 15B MAX
+const f15 = await prod({
+  title: 'Мультиметр Fluke 15B MAX', category: mmCat.id, brand: fluke.id, promId: 913383342, price: 6500, availability: 'in_stock',
+  image: 'https://images.prom.ua/1642581119_multimetr-fluke-15b.jpg',
+  specs: [s('cat', 'CAT III 600 В'), s('volt', '1000 В AC/DC'), s('current', '10 А AC/DC'), s('accuracy', 'DCV 0,5 % + 3'), s('funcs', 'напруга і струм AC/DC, опір до 40 МОм, ємність до 100 мкФ, діоди, прозвонка'), s('display', '4000 відліків, підсвітка'), s('power', '2 × AA, до 500 год'), s('size', '183 × 91 × 49,5 мм, 455 г'), s('temp', '0…+40 °C', 'Робоча температура')],
+  extra: {
+    featured: true,
+    shortAnswer: 'Fluke 15B MAX — базовий цифровий мультиметр Fluke для електриків і сервісу: напруга до 1000 В, струм до 10 А, опір до 40 МОм, ємність до 100 мкФ, прозвонка й перевірка діодів. Корпус відповідає CAT III 600 В, екран на 4000 відліків з підсвіткою, живлення від двох батарей AA до 500 годин.',
+    useCases: uses('Перевірка напруги і прозвонка в щитах і проводці будівлі', 'Сервіс побутової техніки і блоків живлення', 'Вимірювання струму споживання до 10 А', 'Перевірка конденсаторів і діодів на платі'),
+    kit: 'Мультиметр Fluke 15B MAX, 1 шт.; вимірювальні щупи; картонна коробка.',
+    expertNote: note('Категорія CAT III 600 В підходить для щитів і проводки всередині будівлі. Для вводу в будинок і повітряних ліній потрібен прилад з CAT IV.'),
+    faq: [
+      { question: 'Чи є True RMS?', answer: 'Ні, виробник для 15B MAX True RMS не заявляє. Для частотних перетворювачів і спотворених сигналів беріть Fluke 87V або Owon OW18A.' },
+      { question: 'Скільки працює від батарей?', answer: 'До 500 годин від двох батарей AA.' },
+    ],
+  },
+})
+// 12. Fluke 87V
+const f87 = await prod({
+  title: 'Мультиметр Fluke 87V, True RMS', category: mmCat.id, brand: fluke.id, promId: 916673028, price: 27500, availability: 'in_stock',
+  image: 'https://images.prom.ua/1650716323_multimetr-fluke-87v.jpg',
+  // CAT, межі й True RMS — з офіційної сторінки Fluke (fluke.com), решта з AllTest.
+  specs: [s('cat', 'CAT III 1000 В, CAT IV 600 В'), s('volt', '1000 В AC/DC'), s('current', '10 А AC/DC (20 А до 30 с)'), s('trms', 'так'), s('accuracy', '0,5 %'), s('funcs', 'напруга і струм AC/DC, опір, частота, ємність, провідність, шпаруватість, діоди, прозвонка, температура'), s('display', '6000 відліків, режим 19 999, аналогова шкала'), s('speed', 'до 4 вимірювань за секунду', 'Швидкість'), s('temp', '−40…+260 °C з термопарою з комплекту', 'Температура'), s('power', '9 В (Крона), до 400 год'), s('size', '201 × 98 × 52 мм у чохлі')],
+  extra: {
+    shortAnswer: 'Fluke 87V — промисловий мультиметр True RMS з категорією безпеки CAT III 1000 В і CAT IV 600 В: напруга до 1000 В, струм до 10 А, частота, ємність, провідність, шпаруватість і температура від −40 до +260 °C з термопарою з комплекту. Екран на 6000 відліків з режимом 19 999, до 4 вимірювань за секунду, батарея 9 В до 400 годин.',
+    useCases: uses('Діагностика двигунів і частотних перетворювачів', 'Налагодження автоматики і систем керування', 'Вимірювання температури термопарою з комплекту', 'Вимірювання частоти і шпаруватості ШІМ'),
+    kit: 'Мультиметр, 1 шт.; батарея; гнучкий тримач; затискачі; вимірювальні щупи; термопара; кейс; інструкція; програмне забезпечення.',
+    expertNote: note('Беріть 87V, якщо працюєте з промисловим обладнанням і частотниками. Для щитів у квартирах і будинках вистачить Fluke 15B MAX, він у чотири рази дешевший.'),
+    faq: [
+      { question: 'Чи є термопара в комплекті?', answer: 'Так, температурний щуп входить у комплект. Діапазон вимірювання температури від −40 до +260 °C.' },
+      { question: 'Скільки працює від батареї?', answer: 'До 400 годин від однієї батареї 9 В.' },
+    ],
+  },
+})
+// 13. Owon OW18A
+const ow18 = await prod({
+  title: 'Мультиметр Owon OW18A, True RMS', category: mmCat.id, brand: owon.id, promId: 1427492923, price: 1400, availability: 'in_stock',
+  image: 'https://images.prom.ua/3159835147_tsifrovoj-multimetr-owon.jpg',
+  specs: [s('trms', 'так'), s('funcs', 'напруга і струм AC/DC, опір, ємність, температура, частота, діоди, прозвонка, безконтактний індикатор напруги NCV'), s('power', '9 В'), s('extra', 'запис даних, голосові підказки', 'Додатково')],
+  extra: {
+    shortAnswer: 'Owon OW18A — недорогий мультиметр з True RMS для дому, автоелектрики й електроніки. Вимірює напругу і струм AC/DC, опір, ємність, температуру й частоту, перевіряє діоди і прозвонює ланцюги, має безконтактний індикатор напруги NCV, запис даних і голосові підказки.',
+    useCases: uses('Домашній і автомобільний ремонт', 'Перевірка блоків живлення і LED-драйверів (True RMS)', 'Пошук фази безконтактно через NCV', 'Перший прилад для навчання й електроніки'),
+    kit: 'Мультиметр Owon OW18A, 1 шт.',
+    expertNote: note('Для вимірювань у силових щитах беріть прилад з чітко вказаною категорією безпеки, як Fluke 15B MAX (CAT III 600 В). OW18A краще для електроніки, авто і побутових задач.'),
+    faq: [{ question: 'Що таке NCV?', answer: 'Безконтактне виявлення напруги: підносите мультиметр до проводу чи розетки, і він сигналить, якщо там є фаза.' }],
+  },
+})
+// 14. OWON HDS2062M-N
+const hds2 = await prod({
+  title: 'Осцилограф-мультиметр OWON HDS2062M-N, 2 канали, 60 МГц', category: scopeCat.id, brand: owon.id, promId: 1004935074, price: 29000, availability: 'in_stock',
+  image: 'https://images.prom.ua/1881888961_tsifrovoj-perenosnoj-skopometr.jpg',
+  specs: [s('bw', '60 МГц'), s('ch', '2'), s('sr', '500 МВиб/с'), s('mem', '6000 точок на канал'), s('dmm', '4000 відліків: напруга і струм AC/DC, опір, ємність, діоди, прозвонка, вхід 10 МОм'), s('vres', '8 біт', 'Вертикальна роздільність'), s('meas', '20 автоматичних, курсорні, FFT', 'Вимірювання')],
+  extra: {
+    featured: true,
+    shortAnswer: 'OWON HDS2062M-N — портативний двоканальний осцилограф зі смугою 60 МГц і дискретизацією 500 МВиб/с, вбудованим мультиметром на 4000 відліків і частотоміром. Робить 20 автоматичних вимірювань, курсорні вимірювання і FFT, зберігає 4 осцилограми і 4 налаштування.',
+    useCases: uses('Ремонт імпульсних блоків живлення і інверторів', 'Діагностика автоелектроніки і датчиків', 'Перевірка ШІМ і сигналів керування двигунами', 'Виїзний сервіс без розетки'),
+    kit: 'Повну комплектацію менеджер підтвердить разом із замовленням.',
+    expertNote: note('Два канали потрібні, коли треба бачити сигнал і його причину одночасно: наприклад, ШІМ на затворі і напругу на виході. Якщо достатньо одного сигналу, дивіться HDS1021M, він удвічі дешевший.'),
+    faq: [{ question: 'Чи замінить звичайний мультиметр?', answer: 'Для більшості задач так: вбудований мультиметр міряє напругу і струм AC/DC, опір, ємність, перевіряє діоди і прозвонює ланцюги.' }],
+  },
+})
+// 15. OWON HDS1021M
+const hds1 = await prod({
+  title: 'Осцилограф-мультиметр OWON HDS1021M, 20 МГц', category: scopeCat.id, brand: owon.id, promId: 1004918007, price: 13500, availability: 'on_order', leadTimeDays: 21,
+  image: 'https://images.prom.ua/1881859414_tsifrovoj-avtonomnyj-ostsillograf.jpg',
+  specs: [s('bw', '20 МГц'), s('ch', '1'), s('sr', '100 МВиб/с'), s('mem', '6000 точок на канал'), s('dmm', 'True RMS: напруга до 400 В, струм до 20 А, опір до 40 МОм, ємність до 100 мкФ, діоди, прозвонка'), s('display', '3,5″ кольоровий, 320 × 240'), s('battery', 'Li-ion, до 6 год'), s('size', '180 × 113 × 40 мм, 690 г'),
+    s('vdiv', '5 мВ–5 В/под.', 'Чутливість'), s('tdiv', '5 нс–5 с/под.', 'Розгортка'), s('iso', 'між мультиметром і осцилографом', 'Гальванічна розв’язка'), s('iface', 'USB, RS232', 'Інтерфейс')],
+  extra: {
+    shortAnswer: 'OWON HDS1021M — одноканальний портативний осцилограф на 20 МГц і 100 МВиб/с з вбудованим мультиметром True RMS. Кольоровий екран 3,5″, акумулятор до 6 годин, вага 690 г. Мультиметр гальванічно розв’язаний з осцилографом, підключення до ПК через USB або RS232.',
+    useCases: uses('Перевірка пульсацій блоків живлення', 'Автоелектроніка: датчики, форсунки, котушки', 'Навчання і домашня лабораторія', 'Виїзний ремонт без розетки'),
+    kit: 'Повну комплектацію менеджер підтвердить разом із замовленням.',
+    expertNote: note('Смуги 20 МГц вистачає для блоків живлення, звуку, автоелектроніки і повільних цифрових сигналів. Для швидких шин і двох сигналів одночасно беріть HDS2062M-N.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Під замовлення, орієнтовно 3 тижні. Точний термін менеджер підтвердить до оплати.' }],
+  },
+})
+// 16. FLIR ONE Pro
+const flirOne = await prod({
+  title: 'Тепловізор для смартфона FLIR ONE Pro', category: thermalCat.id, brand: flir.id, promId: 1012792210, price: 21000, availability: 'on_order', leadTimeDays: 15,
+  image: 'https://images.prom.ua/1901333993_teplovizor-flir-one.jpg',
+  specs: [s('conn', 'Lightning (iOS) або USB-C (Android)'), s('modes', 'фото, відео, таймлапс; 9 палітр; MSX'), s('units', '°C або °F', 'Одиниці')],
+  extra: {
+    shortAnswer: 'FLIR ONE Pro — тепловізійний модуль, який підключається до смартфона або планшета. Вимірює температуру безконтактно, накладає контури звичайного зображення на теплове (MSX), знімає фото, відео і таймлапс, має 9 колірних палітр. Є версії з роз’ємом Lightning для iOS і USB-C для Android.',
+    useCases: uses('Пошук перегрітих контактів і автоматів у щиті', 'Пошук витоків тепла і місць промерзання в будинку', 'Пошук гарячих компонентів на платі', 'Перевірка теплої підлоги і труб'),
+    kit: 'Повну комплектацію менеджер підтвердить разом із замовленням.',
+    expertNote: note('При замовленні вкажіть, який у вас телефон: модуль з Lightning не підійде до USB-C і навпаки.'),
+    faq: [{ question: 'Який роз’єм обрати?', answer: 'Lightning для iPhone зі старим роз’ємом, USB-C для Android і нових iPhone. Уточніть модель телефону менеджеру.' }],
+  },
+})
+// 17. MobIR Air
+const mobir = await prod({
+  title: 'Тепловізор для смартфона MobIR Air, USB Type-C, 120 × 90', category: thermalCat.id, brand: guide.id, promId: 1724840374, price: 7800, availability: 'on_order', leadTimeDays: 19,
+  image: 'https://images.prom.ua/4129242230_teplovizor-mobir-air.jpg',
+  specs: [s('res', '120 × 90'), s('trange', '−20…+120 °C'), s('fov', '50°'), s('conn', 'USB Type-C'), s('accuracy', '3 %'), s('size', '50 × 14 × 18 мм, 20 г'), s('pixel', '17 мкм', 'Розмір пікселя'), s('optemp', '0…+35 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'MobIR Air — мініатюрний тепловізор для смартфона з роз’ємом USB Type-C: матриця 120 × 90, поле зору 50°, вимірювання від −20 до +120 °C з точністю 3 %. Важить 20 г і поміщається в кишеню, тому його зручно мати при собі для швидкої перевірки щитів, плат і будівель.',
+    useCases: uses('Перегріті контакти, автомати і короткі замикання в проводці', 'Гарячі компоненти на платі при ремонті', 'Перегрів вузлів механізмів', 'Енергоаудит: витоки тепла, труби гарячої води'),
+    kit: 'Тепловізор MobIR Air Type-C, 1 шт.; пластиковий футляр, 1 шт.; сумка для перенесення, 1 шт.; інструкція англійською, 1 шт.',
+    expertNote: note('Верхня межа +120 °C. Для печей, вихлопу і гарячих процесів потрібен тепловізор з ширшим діапазоном. Для електрики і електроніки цього вистачає.'),
+    faq: [{ question: 'З якими телефонами працює?', answer: 'З телефонами, що мають роз’єм USB Type-C. Модуль підключається напряму, живлення бере від телефона.' }],
+  },
+})
+// 18. CV2000
+const cv2000 = await prod({
+  title: 'Струмовимірювальні кліщі CV2000, AC/DC до 1000 А, True RMS', category: clampCat.id, promId: 1038240605, price: 14000, availability: 'in_stock',
+  image: 'https://images.prom.ua/1968912686_tokoizmeritelnye-kleschi-cv2000.jpg',
+  specs: [s('iac', 'до 1000 А'), s('idc', 'до 1000 А'), s('jaw', '55 мм'), s('trms', 'так'), s('cat', 'CAT IV 300 В'), s('volt', 'до 1000 В AC/DC'), s('extra', 'пускові струми від 5 мс, фільтр VFD, температура −50…+1000 °C (термопара K), ємність до 2000 мкФ, NCV'), s('display', '6000 відліків, подвійний, підсвітка'), s('size', '264 × 97 × 43 мм, 600 г')],
+  extra: {
+    shortAnswer: 'CV2000 — кліщі True RMS для змінного і постійного струму до 1000 А з розкриттям губок 55 мм. Вимірюють напругу до 1000 В, опір, ємність, температуру термопарою K, частоту, пускові струми від 5 мс і напругу на виході частотних перетворювачів (фільтр VFD). Подвійний екран з підсвіткою на 6000 відліків.',
+    useCases: uses('Струм у сонячних станціях і акумуляторних батареях (DC)', 'Пускові струми двигунів і компресорів', 'Навантаження фаз у щитах до 1000 А', 'Напруга на виході частотних перетворювачів'),
+    kit: 'Кліщі CV2000, 1 шт.; вимірювальні щупи, 2 шт.; термопара K; інструкція. Окремо: кабель USB з ПЗ, перехідник для термопар K.',
+    expertNote: note('Постійний струм кліщі міряють датчиком Холла. Перед вимірюванням DC обнуліть показ з порожніми губками, а провідник тримайте по центру губок: так похибка найменша.'),
+    faq: [
+      { question: 'Чи міряє постійний струм?', answer: 'Так, до 1000 А, а також змішаний AC+DC до 2000 А.' },
+      { question: 'Який найтовщий кабель обхоплює?', answer: 'Діаметром до 55 мм.' },
+    ],
+  },
+})
+// 19. CV-2060
+const cv2060 = await prod({
+  title: 'Кліщі постійного і змінного струму CV-2060, до 600 А', category: clampCat.id, promId: 1038249506, price: 4800, availability: 'in_stock',
+  image: 'https://images.prom.ua/1968964006_kleschi-postoyannogo-toka.jpg',
+  specs: [s('iac', '60 / 600 А'), s('idc', '60 / 600 А'), s('display', '6000 відліків')],
+  extra: {
+    shortAnswer: 'CV-2060 — компактні кліщі для вимірювання постійного і змінного струму на межах 60 і 600 А без розриву ланцюга. Екран на 6000 відліків. Підходять для автомобілів, сонячних станцій і акумуляторів, де звичайні AC-кліщі не працюють.',
+    useCases: uses('Струм заряду і розряду акумуляторів', 'Перевірка генератора і стартера в авто', 'Струм від сонячних панелей', 'Навантаження у щитах до 600 А'),
+    kit: 'Повну комплектацію менеджер підтвердить разом із замовленням.',
+    expertNote: note('Для малих постійних струмів обирайте межу 60 А: точність буде вищою. Перед вимірюванням DC обнуліть показ, коли губки порожні.'),
+    faq: [{ question: 'Чим відрізняються від CV2000?', answer: 'CV-2060 простіші й дешевші, межа 600 А. CV2000 міряють до 1000 А, мають True RMS, пускові струми, температуру і фільтр для частотників.' }],
+  },
+})
+// 20. ANENG MH13
+const mh13 = await prod({
+  title: 'Мегаомметр ANENG MH13, до 2500 В, з пам’яттю', category: insCat.id, brand: aneng.id, promId: 2381199628, price: 3900, availability: 'in_stock',
+  image: 'https://images.prom.ua/6316983813_tester-izolyatsii-mh13.jpg',
+  specs: [s('utest', '250, 500, 1000, 2000, 2500 В'), s('rrange', '1 МОм–40 ГОм'), s('accuracy', '±(5 % + 10 од.)'), s('itest', '1,8 мА'), s('mem', 'так')],
+  extra: {
+    shortAnswer: 'ANENG MH13 — портативний тестер ізоляції з випробувальною напругою 250, 500, 1000, 2000 і 2500 В і діапазоном опору до 40 ГОм. Точність ±(5 % + 10 одиниць), тестовий струм 1,8 мА, є пам’ять результатів. Підходить для перевірки кабелів, двигунів і проводки.',
+    useCases: uses('Приймання кабельних ліній після прокладання', 'Перевірка ізоляції обмоток двигунів', 'Періодичні вимірювання опору ізоляції проводки', 'Пошук пошкодженої ізоляції після затоплення'),
+    kit: 'Повну комплектацію менеджер підтвердить разом із замовленням.',
+    expertNote: note('Перед вимірюванням знеструмте лінію й від’єднайте чутливу електроніку: 1000–2500 В пошкодять лічильники, датчики і блоки живлення. Після вимірювання розрядіть кабель.'),
+    faq: [{ question: 'Яку напругу обрати?', answer: 'Для проводки і кабелів до 1000 В зазвичай 500 або 1000 В. 2000–2500 В використовують для обладнання з вищою номінальною напругою.' }],
+  },
+})
+// 21. SKL-6C
+const skl6 = await prod({
+  title: 'Оптичний сколювач SKL-6C', category: fiberToolsCat.id, brand: skl.id, promId: 668494290, price: 1300, availability: 'in_stock',
+  image: 'https://images.prom.ua/7762918987_skalyvatel-opticheskij-skl-6c.jpg',
+  specs: [s('angle', '90° ± 0,5°'), s('len', '8–18 мм'), s('blade', 'до 48 000 сколів'), s('container', 'ні'), s('coating', '250–900 мкм, 2 і 3 мм, FTTH 3 × 2 мм'), s('size', '70 × 60 × 50 мм, 200 г'), s('fiber', '125 мкм', 'Волокно')],
+  extra: {
+    warrantyMonths: 3,
+    shortAnswer: 'SKL-6C — компактний сколювач оптичного волокна 125 мкм з кутом сколу 90° ± 0,5° і ресурсом ножа до 48 000 сколів. Приймає волокно в оболонці 250–900 мкм, 2 і 3 мм і FTTH-кабель 3 × 2 мм. Важить 200 г, має сильний магніт кришки. Контейнера для обрізків немає.',
+    useCases: uses('Підготовка волокна до зварювання', 'Монтаж конекторів швидкого монтажу на FTTH-дроп', 'Запасний сколювач у сумку монтажника'),
+    kit: 'Сколювач, 1 шт.; кейс, 1 шт.; набір шестигранних ключів, 1 шт.',
+    expertNote: note('Обрізки волокна збирайте одразу: у SKL-6C немає контейнера. Якщо працюєте в приміщеннях клієнтів, зручніше HPC 19C з вбудованим контейнером.'),
+    faq: [{ question: 'Яка гарантія?', answer: 'На цю модель діє гарантія 3 місяці.' }],
+  },
+})
+// 22. HPC 19C
+const hpc19 = await prod({
+  title: 'Оптичний сколювач HPC 19C з контейнером для сколів', category: fiberToolsCat.id, promId: 1734391334, price: 2400, availability: 'in_stock',
+  image: 'https://images.prom.ua/7763000865_opticheskij-skalyvatel-hpc.jpg',
+  specs: [s('angle', '90° ± 0,5°'), s('len', '8–18 мм'), s('blade', 'до 48 000 сколів, 16 позицій ножа'), s('container', 'так'), s('coating', '250–900 мкм, до 3 мм, FTTH 3 × 2 мм'), s('size', '70 × 70 × 50 мм, 230 г')],
+  extra: {
+    shortAnswer: 'HPC 19C — сколювач оптичного волокна з кутом сколу 90° ± 0,5°, ресурсом ножа до 48 000 сколів (16 позицій) і вбудованим контейнером для обрізків. Приймає оболонку 250–900 мкм, до 3 мм і FTTH-кабель 3 × 2 мм. Гарантія 12 місяців.',
+    useCases: uses('Основний сколювач для зварювання і FTTH', 'Монтаж у квартирах і офісах, де обрізки не можна залишати', 'Запасний інструмент бригади'),
+    kit: 'Сколювач, 1 шт.; контейнер для сколів (встановлений), 1 шт.; кейс, 1 шт.; ключі для налаштування; гарантійний талон.',
+    expertNote: note('Коли скол стає косим, не міняйте ніж одразу: поверніть його на наступну позицію. Таких позицій 16, і разом вони дають до 48 000 сколів.'),
+    faq: [{ question: 'Чим кращий за SKL-6C?', answer: 'Має контейнер для обрізків і 12 місяців гарантії замість 3. Кут сколу і ресурс ножа однакові.' }],
+  },
+})
+// 23. ALT V30
+const v30 = await prod({
+  title: 'Візуальний локатор пошкоджень ALT V30, 30 мВт, 650 нм', category: fiberTestCat.id, brand: alt.id, promId: 734545586, price: 1000, availability: 'in_stock',
+  image: 'https://images.prom.ua/1231722986_vizualizator-opticheskogo-volokna.jpg',
+  specs: [s('type', 'візуальний локатор (VFL)'), s('wl', '650 нм'), s('vfl', 'до 30 мВт, до 30 км, безперервний або мигання'), s('connector', 'універсальний 2,5 мм'), s('power', '2 × AAA (у комплекті)'), s('body', 'алюміній', 'Корпус')],
+  extra: {
+    shortAnswer: 'ALT V30 — візуальний локатор пошкоджень (VFL) з червоним лазером 650 нм потужністю до 30 мВт і дальністю до 30 км. Підсвічує обрив, тріщину або різкий вигин волокна, працює в безперервному режимі або миганні. Універсальний роз’єм 2,5 мм, алюмінієвий корпус, живлення від двох батарей AAA.',
+    useCases: uses('Пошук обриву в патч-корді і пігтейлі', 'Перевірка зварок і вигинів у муфті та кросі', 'Ідентифікація волокна на протилежному кінці', 'Перевірка конекторів після монтажу'),
+    kit: 'Локатор ALT V30, 1 шт.; ремінець, 1 шт.; чохол, 1 шт.; батареї 1,5 В, 2 шт.',
+    expertNote: note('Не дивіться в торець волокна при ввімкненому локаторі: 30 мВт достатньо, щоб пошкодити око. Перевіряйте світіння збоку або на білому аркуші.'),
+    faq: [{ question: 'Підходить для конекторів LC?', answer: 'Роз’єм 2,5 мм під SC, FC і ST. Для LC (1,25 мм) потрібен перехідник або патч-корд LC–SC.' }],
+  },
+})
+// 24. ALT OPM-RJ
+const opm = await prod({
+  title: 'Оптичний тестер ALT OPM-RJ 4 в 1: вимірювач потужності, VFL, тестер RJ45', category: fiberTestCat.id, brand: alt.id, promId: 1795591066, price: 1450, availability: 'in_stock',
+  image: 'https://images.prom.ua/7732607856_opticheskij-tester-alt.jpg',
+  specs: [s('type', 'вимірювач потужності + VFL + тестер RJ45 + ліхтарик'), s('wl', '800–1700 нм, 10 каліброваних довжин хвиль'), s('prange', '−50…+26 dBm'), s('vfl', '650 нм, 10 мВт'), s('connector', 'FC/SC/ST'), s('power', '2 × AAA, від 48 год'), s('size', '111 × 69 × 30 мм, близько 150 г'),
+    s('accuracy', '± 5 %', 'Похибка'), s('detector', 'InGaAs', 'Детектор'), s('optemp', '−10…+40 °C', 'Робоча температура')],
+  extra: {
+    featured: true,
+    shortAnswer: 'ALT OPM-RJ — кишеньковий оптичний тестер 4 в 1: вимірювач потужності від −50 до +26 dBm (800–1700 нм, детектор InGaAs), червоний локатор VFL 10 мВт, тестер обтиску кабелю RJ45 і ліхтарик. Роз’єм FC/SC/ST, живлення від двох батарей AAA понад 48 годин.',
+    useCases: uses('Перевірка рівня сигналу на абонентській лінії PON', 'Пошук обриву в патч-корді червоним лазером', 'Перевірка обтиску витої пари RJ45', 'Вимірювання загасання лінії разом з джерелом'),
+    kit: 'Тестер ALT OPM-RJ, 1 шт.; інструкція, 1 шт.; шнурок на шию, 1 шт.; батареї AAA, 2 шт.',
+    expertNote: note('Для PON-мереж правильно міряти рівень на тій довжині хвилі, яку подає станція: зазвичай 1490 нм для GPON. Перемкніть тестер на неї перед вимірюванням.'),
+    faq: [{ question: 'Чи працює з PON?', answer: 'Так, вимірює потужність на стандартних довжинах хвиль PON. Окремо PON-тестер з фільтрами показує 1490 і 1550 нм одночасно, цей тестер вимірює одну обрану довжину хвилі.' }],
+  },
+})
+// 25. ALT OFI-4
+const ofi = await prod({
+  title: 'Ідентифікатор активного волокна ALT OFI-4 з VFL', category: fiberTestCat.id, brand: alt.id, promId: 1764621310, price: 4200, availability: 'in_stock',
+  image: 'https://images.prom.ua/7728102567_identifikator-aktivnogo-opticheskogo.jpg',
+  specs: [s('type', 'ідентифікатор активного волокна + VFL'), s('wl', '800–1700 нм'), s('prange', 'чутливість −50…+10 dB; виявлення −30…+10 dB'), s('vfl', '650 нм, 10 мВт'), s('power', '2 × AA'), s('size', '240 × 47 × 29 мм, близько 200 г'),
+    s('tones', '270 Гц, 1 кГц, 2 кГц', 'Тонові сигнали'), s('fibers', '0,25; 0,9; 2; 3 мм', 'Діаметри волокна'), s('detector', 'InGaAs', 'Детектор')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'ALT OFI-4 — ідентифікатор активного оптичного волокна: без роз’єднання лінії показує, чи є в волокні сигнал, у якому він напрямку і чи це тоновий сигнал 270 Гц, 1 кГц або 2 кГц. Працює з волокном 0,25; 0,9; 2 і 3 мм, одно- і багатомодовим. Має вбудований червоний локатор 10 мВт.',
+    useCases: uses('Пошук робочого волокна в муфті перед розрізанням', 'Визначення напрямку сигналу в кросі', 'Пошук волокна, на яке подано тон з протилежного кінця', 'Перевірка обривів червоним лазером'),
+    kit: 'Ідентифікатор, 1 шт.; батареї, 2 шт.; кейс, 1 шт.; інструкція, 1 шт.',
+    expertNote: note('Ідентифікатор злегка згинає волокно, щоб «підслухати» сигнал. Це безпечно для лінії, але на волокнах з великим запасом по загасанню сигнал може бути слабким: тоді подайте тон з іншого кінця.'),
+    faq: [{ question: 'Чи треба роз’єднувати лінію?', answer: 'Ні. Прилад визначає сигнал через вигин волокна, не перериваючи зв’язок.' }],
+  },
+})
+// 26. FY6900-60
+const fy = await prod({
+  title: 'Генератор сигналів FY6900-60, 2 канали, 60 МГц', category: genCat.id, promId: 1130723559, price: 7900, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/2228348180_generator-signalov-fy6900-60.jpg',
+  specs: [s('freq', '60 МГц'), s('ch', '2'), s('sr', '250 МВиб/с'), s('ampl', 'від ≈1 мВ до 20 В (розмах)'), s('dac', '14 біт'), s('waves', '33 вбудовані + користувацькі'), s('display', '2,4″ TFT'), s('size', '194 × 178 × 69 мм')],
+  extra: {
+    shortAnswer: 'FY6900-60 — двоканальний функціональний генератор до 60 МГц з ЦАП 14 біт і дискретизацією 250 МВиб/с. Амплітуда від приблизно 1 мВ до 20 В розмаху, 33 вбудовані форми сигналу і пам’ять для власних. Екран 2,4″ TFT, підключення до ПК через USB.',
+    useCases: uses('Перевірка підсилювачів і фільтрів', 'Імітація сигналів датчиків при ремонті', 'Тактові сигнали для цифрових схем', 'Навчальні й лабораторні стенди'),
+    kit: 'Генератор, 1 шт.; кабель живлення (вилка US), 1 шт.; кабель USB, 1 шт.; кабель BNC, 1 шт.; диск, 1 шт.; затискачі Q9.',
+    expertNote: note('У комплекті кабель живлення з американською вилкою. Для української розетки знадобиться перехідник або стандартний мережевий кабель.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Під замовлення, орієнтовно 3–4 тижні. Точний термін менеджер підтвердить до оплати.' }],
+  },
+})
+// 27. OWON SPE3103
+const spe = await prod({
+  title: 'Лабораторний блок живлення OWON SPE3103, 30 В, 10 А', category: psuCat.id, brand: owon.id, promId: 1818502130, price: 7800, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/4430037805_laboratornyj-blok-pitaniya.jpg',
+  specs: [s('v', '0–30 В'), s('i', '0–10 А'), s('p', '300 Вт'), s('ripple', '≤ 3 мВ RMS'), s('res', '10 мВ / 1 мА'), s('iface', 'USB-B (SCPI), RS232'), s('display', '4″ TFT'), s('size', '82 × 142 × 226 мм'), s('usb', 'USB-A для заряджання', 'Вихід USB'), s('mains', '220 В', 'Живлення')],
+  extra: {
+    shortAnswer: 'OWON SPE3103 — компактний лабораторний блок живлення 0–30 В і 0–10 А потужністю до 300 Вт. Роздільна здатність 10 мВ і 1 мА, пульсації не більше 3 мВ RMS, екран 4″ TFT. Керується з комп’ютера через USB (SCPI) або RS232, має окремий USB-A для заряджання.',
+    useCases: uses('Живлення плат при ремонті з обмеженням струму', 'Заряджання акумуляторів з контролем струму', 'Автоматизовані тести через SCPI', 'Живлення радіостанцій і модулів 12–24 В'),
+    kit: 'Блок живлення OWON SPE3103, 1 шт.; кабель живлення; запобіжник; кабель USB; інструкція.',
+    expertNote: note('При ремонті невідомої плати спочатку виставте обмеження струму на рівні 100–200 мА. Якщо на платі коротке замикання, блок перейде в режим стабілізації струму і нічого не згорить.'),
+    faq: [{ question: 'Чи можна керувати з комп’ютера?', answer: 'Так, через USB (команди SCPI) або RS232.' }],
+  },
+})
+// 28. NanoVNA-F V2
+const nanoV2 = await prod({
+  title: 'Векторний аналізатор NanoVNA-F V2, до 3 ГГц', category: vnaCat.id, promId: 1752640709, price: 7500, availability: 'on_order', leadTimeDays: 15,
+  image: 'https://images.prom.ua/4214493901_vektornij-analizator-setej.jpg',
+  specs: [s('freq', '50 кГц–3 ГГц'), s('dr', 'S21 70 dB (до 1,5 ГГц), 60 dB (до 3 ГГц); S11 50/40 dB'), s('display', '4,3″ IPS 800 × 480, сенсорний'), s('battery', 'Li-Po 5000 мА·год, близько 7 год'), s('points', '101'), s('ports', '2 × SMA'), s('rfout', '−9 dBm', 'Вихідна потужність')],
+  extra: {
+    shortAnswer: 'NanoVNA-F V2 — портативний двопортовий векторний аналізатор від 50 кГц до 3 ГГц з динамічним діапазоном S21 до 70 dB, сенсорним екраном 4,3″ і алюмінієвим корпусом. Акумулятор 5000 мА·год дає близько 7 годин роботи. У комплекті калібрувальний набір SMA, перехідники і два кабелі RG405.',
+    useCases: uses('Налаштування антен 433 МГц, 900 МГц, 1,2 і 2,4 ГГц', 'Перевірка фільтрів і дуплексерів до 3 ГГц', 'Вимірювання КСХ фідерів і перехідників', 'Навчання роботі з VNA'),
+    kit: 'Аналізатор, 1 шт.; калібрувальні навантаження SMA OPEN, SHORT, LOAD 50 Ом; перехідники SMA-KK, SMA-JJ, SMA-JKW; кабелі SMA-JJ RG405 200 мм, 2 шт.; кабель USB Type-C; стилус.',
+    expertNote: note('Діапазон до 3 ГГц не покриває 5,8 ГГц. Для відеолінків 5,8 ГГц потрібен NanoVNA-F V3 або LiteVNA 64.'),
+    faq: [{ question: 'Чим відрізняється від NanoVNA-F V3?', answer: 'V2 працює до 3 ГГц і дешевший. V3 доходить до 6 ГГц і покриває 5,8 ГГц, але не опускається нижче 1 МГц.' }],
+  },
+})
+// 29. XR-310
+const xr310 = await prod({
+  title: 'Логоперіодична антена XR-310, 600–6000 МГц, 50 Вт', category: antCat.id, promId: 2033923233, price: 800, availability: 'in_stock',
+  image: 'https://images.prom.ua/5159180093_antenna-xr-310.jpg',
+  specs: [s('freq', '600–6000 МГц'), s('gain', '6–7 dBi'), s('pmax', '50'), s('pol', 'лінійна'), s('size', '200 × 200 мм, 74 г'), s('swr', 'менше 2 (типово)', 'КСХ'), s('connector', 'SMA-мама', 'Роз’єм')],
+  extra: {
+    shortAnswer: 'XR-310 — недорога надширокосмугова логоперіодична антена на 600–6000 МГц з підсиленням 6–7 dBi і лінійною поляризацією. Витримує до 50 Вт, КСХ типово менше 2, розмір 20 × 20 см, вага 74 г, роз’єм SMA. Підходить для пошуку напрямку на джерело сигналу і як тестова антена.',
+    useCases: uses('Пошук напрямку на джерело сигналу разом з аналізатором спектру', 'Тестова антена для перевірки передавачів 900 МГц–5,8 ГГц', 'Направлена антена для ретранслятора або наземної станції'),
+    kit: 'Антена XR-310, 1 шт.',
+    expertNote: note('На відміну від Vivaldi R101C, XR-310 витримує до 50 Вт, тому її можна ставити і на передачу. Для пошуку сигналу обидві працюють схоже.'),
+    faq: [{ question: 'Який роз’єм?', answer: 'SMA-мама (SMA-K). Для кабелю з N-роз’ємом потрібен перехідник.' }],
+  },
+})
+// 30. NF-826
+const nf826 = await prod({
+  title: 'Шукач прихованої проводки і кабелів NF-826', category: tracerCat.id, promId: 1347034324, price: 6500, availability: 'on_order', leadTimeDays: 10,
+  image: 'https://images.prom.ua/2896947383_kabelnyj-tester-nf-826.jpg',
+  specs: [s('freq', '125 кГц'), s('depth', 'до 2,5 м (петля), до 1 м (один полюс)'), s('vrange', '12–400 В AC/DC'), s('power', 'Li-ion 1400 мА·год у передавачі й приймачі'), s('size', 'передавач 156 × 80 × 32 мм, приймач 226 × 73 × 29 мм')],
+  extra: {
+    shortAnswer: 'NF-826 — комплект з передавача і приймача для пошуку прихованої проводки, кабелів і труб у стінах та ґрунті. Сигнал 125 кГц, глибина пошуку до 2,5 м у режимі петлі, робота на лініях під напругою 12–400 В. Знаходить обриви й замикання, автомати в щиті і розетки під штукатуркою.',
+    useCases: uses('Трасування проводки в стінах перед свердлінням', 'Пошук обриву або замикання кабелю', 'Визначення, який автомат живить лінію', 'Пошук обриву теплої підлоги'),
+    kit: 'Передавач (вбудований акумулятор), 1 шт.; приймач (вбудований акумулятор), 1 шт.; затискачі «крокодили», 2 шт.; вимірювальні дроти, 2 шт.; інструкція.',
+    expertNote: note('Глибина пошуку залежить від матеріалу стіни і способу підключення. Найбільша глибина в режимі петлі, коли сигнал подано між двома провідниками з навантаженням на кінці.'),
+    faq: [{ question: 'Чи можна шукати під напругою?', answer: 'Так, передавач працює на лініях 12–400 В AC/DC. Пошук автомата в щиті виконують саме під напругою.' }],
+  },
+})
+// 31. ALT OTDR 25
+const otdr25 = await prod({
+  title: 'Оптичний рефлектометр ALT OTDR 25, 1310/1550 нм', category: otdrCat.id, brand: alt.id, promId: 2712671247, price: 8300, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/7727372800_opticheskij-reflektometr-alt.jpg',
+  specs: [s('dr', '22'), s('range', 'до 60 км'), s('wl', '1310 / 1550 нм, з фільтром'), s('funcs', 'OTDR, реальний час, карта подій, VFL, OPM, джерело, тест втрат, тест активного волокна'), s('display', '3,5″'), s('battery', 'акумулятор'), s('size', '220 × 125 мм, 1 кг', 'Розміри')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'ALT OTDR 25 — найдоступніший рефлектометр у каталозі: довжини хвиль 1310 і 1550 нм з фільтром, динамічний діапазон 22 dB, дальність до 60 км. Крім рефлектограми має карту подій, режим реального часу, VFL, вимірювач потужності, джерело світла і тест активного волокна. Екран 3,5″, акумулятор, гарантія 12 місяців.',
+    useCases: uses('Пошук обриву і поганих зварок у FTTx', 'Перевірка ліній після монтажу', 'Вимірювання загасання джерелом і вимірювачем', 'Перевірка активного волокна без відключення абонентів'),
+    kit: 'Рефлектометр, 1 шт.; кабель USB; сумка; ПЗ для аналізу рефлектограм; палички для чищення; інструкція (електронна).',
+    expertNote: note('Порівняно з OTDR 980 Pro цей прилад має менший динамічний діапазон (22 проти 24 dB) і довший час доставки, але коштує на 3 450 грн менше.'),
+    faq: [{ question: 'Яка дальність?', answer: 'До 60 км. Реальна дальність залежить від загасання лінії: прилад «пробиває» до 22 dB, тобто сплітери і зварки зменшують видиму довжину.' }],
+  },
+})
+
+await payload.update({ collection: 'products', id: f15.id, data: { related: [f87.id, ow18.id] } as never })
+await payload.update({ collection: 'products', id: f87.id, data: { related: [f15.id, cv2000.id] } as never })
+await payload.update({ collection: 'products', id: ow18.id, data: { related: [f15.id] } as never })
+await payload.update({ collection: 'products', id: hds2.id, data: { related: [hds1.id, fy.id], accessories: [spe.id] } as never })
+await payload.update({ collection: 'products', id: hds1.id, data: { related: [hds2.id] } as never })
+await payload.update({ collection: 'products', id: flirOne.id, data: { related: [mobir.id] } as never })
+await payload.update({ collection: 'products', id: mobir.id, data: { related: [flirOne.id] } as never })
+await payload.update({ collection: 'products', id: cv2000.id, data: { related: [cv2060.id] } as never })
+await payload.update({ collection: 'products', id: cv2060.id, data: { related: [cv2000.id] } as never })
+await payload.update({ collection: 'products', id: skl6.id, data: { related: [hpc19.id], accessories: [v30.id] } as never })
+await payload.update({ collection: 'products', id: hpc19.id, data: { related: [skl6.id], accessories: [v30.id] } as never })
+await payload.update({ collection: 'products', id: opm.id, data: { related: [ofi.id, v30.id] } as never })
+await payload.update({ collection: 'products', id: ofi.id, data: { related: [opm.id] } as never })
+await payload.update({ collection: 'products', id: v30.id, data: { related: [opm.id] } as never })
+await payload.update({ collection: 'products', id: fy.id, data: { related: [hds2.id] } as never })
+await payload.update({ collection: 'products', id: spe.id, data: { related: [hds2.id] } as never })
+await payload.update({ collection: 'products', id: nanoV2.id, data: { related: [nano.id, lite.id] } as never })
+await payload.update({ collection: 'products', id: nano.id, data: { related: [lite.id, nanoV2.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: xr310.id, data: { related: [r101.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: r101.id, data: { related: [xr310.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: otdr25.id, data: { related: [otdrP.id], accessories: [v30.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: otdrP.id, data: { related: [otdr25.id], accessories: [v30.id, hpc19.id] } as never })
 
 const now = new Date().toISOString()
+// 32. ALT RF Power Meter V10
+const v10 = await prod({
+  title: 'Вимірювач потужності ВЧ ALT RF Power Meter V10, до 4,4 ГГц', category: pmCat.id, brand: alt.id, promId: 2148594738, price: 8100, availability: 'on_order', leadTimeDays: 18,
+  image: 'https://images.prom.ua/7763888344_vimiryuvach-potuzhnosti-alt.jpg',
+  specs: [s('freq', '1 МГц–4,4 ГГц'), s('prange', '−60…+30 dBm'), s('connector', 'N, 50 Ом'), s('supply', 'вбудований акумулятор, USB Type-C 5 В'), s('resolution', '0,1'), s('display', '1,3″ TFT'), s('weight', 'менше 100 г, алюмінієвий корпус'),
+    s('sa', 'вбудований, до 4,4 ГГц', 'Аналізатор спектру'), s('att', '0–31,75 dB, цифровий', 'Вбудований атенюатор')],
+  extra: {
+    shortAnswer: 'ALT RF Power Meter V10 — кишеньковий вимірювач ВЧ-потужності на 1 МГц–4,4 ГГц з вбудованим аналізатором спектру. Міряє від −60 до +30 dBm (до 1 Вт) з кроком 0,1 dB, має вхід N-type 50 Ом, цифровий атенюатор 0–31,75 dB і акумулятор із зарядкою від USB Type-C. Через програму на ПК пише журнал вимірювань.',
+    useCases: uses('Перевірка потужності передавачів і підсилювачів до 4,4 ГГц (потужні через атенюатор)', 'Пряма і відбита потужність через спрямований відгалужувач, розрахунок КСХ', 'Втрати в кабелях, фільтрах і перехідниках', 'Пошук завад між бездротовими пристроями на екрані аналізатора', 'Журнал потужності на ПК під час тривалих випробувань'),
+    expertNote: note('V10 обирають замість V7, коли поруч із цифрою потужності потрібно бачити спектр сигналу. Для 5,8 ГГц і вище V10 не підходить: його межа 4,4 ГГц, а V7 працює до 10 ГГц.'),
+    faq: [
+      { question: 'Чим V10 відрізняється від V7?', answer: 'V10 має вбудований аналізатор спектру і цифровий атенюатор, але працює до 4,4 ГГц. V7 простіший, зате міряє до 10 ГГц і коштує менше.' },
+      { question: 'Яка максимальна потужність на вході?', answer: '+30 dBm, тобто 1 Вт. Для потужніших передавачів ставте зовнішній атенюатор і додавайте його загасання до показу.' },
+    ],
+  },
+})
+// 33. Surecom SW-102
+const sw102 = await prod({
+  title: 'КСХ-метр і вимірювач потужності Surecom SW-102, 125–520 МГц, до 120 Вт', category: pmCat.id, brand: surecom.id, promId: 2106642620, price: 3500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727423331_vimiryuvach-potuzhnosti-surecom.jpg',
+  specs: [s('freq', '125–520 МГц'), s('prange', '0,5–120 Вт'), s('connector', 'N (мама), 50 Ом'), s('supply', 'вбудований акумулятор, зарядка micro USB'), s('display', 'LCD'), s('weight', '220 г'),
+    s('funcs', 'потужність, КСХ, частотомір', 'Функції'), s('size', '66 × 68 × 37 мм', 'Розміри')],
+  extra: {
+    shortAnswer: 'Surecom SW-102 — прохідний вимірювач потужності, КСХ і частоти для рацій діапазонів VHF і UHF (125–520 МГц). Міряє від 0,5 до 120 Вт, ставиться між радіостанцією і антеною на роз’єми N 50 Ом. Живиться від вбудованого акумулятора з зарядкою через micro USB, важить 220 г.',
+    useCases: uses('Перевірка вихідної потужності автомобільних і портативних радіостанцій', 'Налаштування антени рацій за мінімумом КСХ', 'Контроль частоти передавача вбудованим частотоміром', 'Пошук несправного кабелю або роз’єму в антенному тракті'),
+    kit: 'Вимірювач SW-102, 1 шт.; кабель micro USB і зарядний пристрій, 1 комплект; інструкція англійською, 1 шт.',
+    expertNote: note('SW-102 — прохідний прилад: він стоїть у тракті і показує реальну потужність і КСХ під час передачі. Для частот вище 520 МГц, наприклад 900 МГц, 2,4 і 5,8 ГГц, потрібен ALT RF Power Meter V7 або V10 з атенюатором.'),
+    faq: [
+      { question: 'Чи підійде для 2,4 або 5,8 ГГц?', answer: 'Ні. Діапазон SW-102 125–520 МГц. Для вищих частот беріть ALT RF Power Meter V7 (до 10 ГГц).' },
+      { question: 'Які роз’єми?', answer: 'N-мама, 50 Ом. Для рацій з SMA або PL-259 потрібні перехідники.' },
+    ],
+  },
+})
+// 34. HackRF One PortaPack H2
+const hackrf = await prod({
+  title: 'Аналізатор спектру і SDR HackRF One PortaPack H2, до 6 ГГц', category: saCat.id, promId: 1864197922, price: 19500, availability: 'on_order', leadTimeDays: 20,
+  image: 'https://images.prom.ua/7763880093_analizator-spektru-hackrf.jpg',
+  specs: [s('freq', '5 МГц–6 ГГц'), s('display', '3,2″, кольоровий, сенсорний'), s('gen', 'так, передача SDR'), s('battery', '3,7 В, 2500 мА·год'),
+    s('sr', '2–20 МГц', 'Частота дискретизації'), s('conn', 'SMA-мама (антена, тактова частота)', 'Роз’єми'), s('size', '87 × 125 × 38 мм, металевий корпус', 'Розміри')],
+  extra: {
+    shortAnswer: 'HackRF One з PortaPack H2 — автономне програмно-кероване радіо (SDR) з екраном 3,2″ і акумулятором: приймає, аналізує спектр і декодує сигнали до 6 ГГц без комп’ютера. Частота дискретизації 2–20 МГц, роз’єми SMA, металевий корпус. У комплекті малошумний підсилювач 20 dB і кілька антен.',
+    useCases: uses('Огляд спектру і пошук сигналів у полі без ноутбука', 'Аналіз і декодування радіосигналів для налагодження обладнання', 'Навчання і дослідження радіозв’язку', 'Пошук джерела завади разом з направленою антеною'),
+    kit: 'HackRF One PortaPack H2, 1 шт.; малошумний підсилювач 20 dB (5 МГц–6 ГГц), 1 шт.; антени на 700–2700 МГц і 2,4/5,8 ГГц; телескопічна антена; кабель SMA–SMA; кабель USB.',
+    expertNote: note('HackRF не замінює вимірювальний аналізатор: він не має каліброваної шкали потужності. Для точних рівнів беріть tinySA Ultra або вимірювач потужності. Передавати можна лише на дозволених частотах і потужностях.'),
+    faq: [
+      { question: 'Чи працює без комп’ютера?', answer: 'Так. PortaPack додає екран, кнопки й акумулятор, тому основні режими працюють автономно. Комп’ютер потрібен для оновлення прошивки й розширених програм.' },
+      { question: 'Чим відрізняється від tinySA Ultra?', answer: 'tinySA — вимірювальний аналізатор спектру з каліброваними рівнями. HackRF — SDR: приймає, декодує і може передавати, але рівні показує приблизно.' },
+    ],
+  },
+})
+// 35. Детектор дронів TSU-BG4-AM
+const bg4 = await prod({
+  title: 'Детектор дронів TSU-BG4-AM на базі tinySA Ultra, 600 МГц–6 ГГц', category: droneCat.id, promId: 1879479309, price: 10900, availability: 'in_stock',
+  image: 'https://images.prom.ua/7732894233_detektor-droniv-tsu-bg4-am.jpg',
+  specs: [s('freq', '600 МГц–6 ГГц'), s('base', 'tinySA Ultra 4″'), s('ant', 'логоперіодична, на тримачі з ручкою'), s('battery', 'акумулятор аналізатора + 5000 мА·год у ручці')],
+  extra: {
+    shortAnswer: 'TSU-BG4-AM — ручний детектор дронів: аналізатор спектру tinySA Ultra на тримачі з логоперіодичною антеною і ручкою, в якій акумулятор 5000 мА·год. Працює в діапазоні 600 МГц–6 ГГц, дрон видно як сплеск сигналу на екрані. Направлена антена допомагає визначити, з якого боку сигнал. Додатковий акумулятор подовжує роботу приблизно в 1,5 раза.',
+    useCases: uses('Раннє виявлення дронів біля позиції або об’єкта', 'Визначення напрямку на джерело сигналу направленою антеною', 'Огляд зайнятих частот перед роботою власних засобів', 'Живлення зовнішнього підсилювача від акумулятора в ручці'),
+    kit: 'Аналізатор спектру tinySA Ultra 4″, 1 шт.; тримач, 1 шт.; логоперіодична антена, 1 шт.; ручка з акумулятором, 1 шт.',
+    expertNote: note('Детектор бачить лише ті дрони, що випромінюють у його діапазоні. Дрон, що летить без зв’язку з пультом, сплеску не дасть. Перед виходом перевірте, які частоти зайняті вашими засобами, щоб не плутати їх з чужими.'),
+    faq: [
+      { question: 'На якій відстані видно дрон?', answer: 'Залежить від потужності передавача дрона, рельєфу і завад. Виробник дистанції не гарантує, тому перевіряйте на своїх засобах.' },
+      { question: 'Чи можна використовувати tinySA окремо?', answer: 'Так. Аналізатор знімається з тримача і працює як звичайний tinySA Ultra до 6 ГГц.' },
+    ],
+  },
+})
+// 36. Комплект TSU-AA-20dB
+const tsuaa = await prod({
+  title: 'Комплект виявлення дронів TSU-AA-20dB з tinySA Ultra', category: droneCat.id, promId: 2128239694, price: 7700, availability: 'in_stock',
+  image: 'https://images.prom.ua/5521398204_analizator-spektra-tinysa.jpg',
+  specs: [s('freq', '700–2700 МГц (антена); аналізатор до 6 ГГц'), s('base', 'tinySA Ultra 4″'), s('ant', 'автомобільна на магніті, 32 см, кабель 3 м'), s('battery', 'акумулятор аналізатора, від 2 год'),
+    s('lna', 'зовнішній 20 dB', 'Підсилювач')],
+  extra: {
+    shortAnswer: 'TSU-AA-20dB — стаціонарний комплект виявлення дронів для автомобіля, техніки або укриття: аналізатор спектру tinySA Ultra, антена на магніті 32 см з кабелем 3 м і зовнішній підсилювач 20 dB. Антену ставлять на дах, аналізатор лишається всередині. Робочий діапазон антени 700–2700 МГц, наближення дрона видно за ростом сигналу на екрані.',
+    useCases: uses('Спостереження за ефіром з автомобіля або техніки', 'Антена над укриттям, аналізатор усередині', 'Виявлення каналів керування в діапазоні 700–2700 МГц'),
+    kit: 'Аналізатор спектру tinySA Ultra 4″, 1 шт.; автомобільна антена на магніті 32 см, 1 шт.; підсилювач 20 dB, 1 шт.; перехідник SMA–SMA, 1 шт.; методичка з налаштування.',
+    expertNote: note('Кругова автомобільна антена не показує напрямок, лише факт сигналу. Для пеленгу візьміть ручний детектор TSU-BG4-AM з направленою антеною.'),
+    faq: [{ question: 'Чим відрізняється від TSU-BG4-AM?', answer: 'TSU-AA-20dB — для стаціонарного спостереження з круговою антеною на магніті. TSU-BG4-AM — ручний, з направленою антеною і 600 МГц–6 ГГц, щоб визначати напрямок.' }],
+  },
+})
+// 37. GM-3125
+const gm3125 = await prod({
+  title: 'Мегаомметр GM-3125, випробувальна напруга до 5000 В', category: insCat.id, promId: 580762260, price: 8900, availability: 'on_order', leadTimeDays: 21,
+  image: 'https://images.prom.ua/1079306279_tester-izolyatsiyi-visokovoltnij.jpg',
+  specs: [s('utest', '500–5000 В'), s('itest', 'не більше 1,4 мА (струм короткого замикання)'), s('volt', 'до 600 В AC/DC', 'Вимірювання напруги'), s('funcs', 'таймер випробування, блокування кнопки тесту, ручний вибір діапазону', 'Функції')],
+  extra: {
+    shortAnswer: 'GM-3125 — високовольтний мегаомметр для перевірки ізоляції кабелів, двигунів і трансформаторів напругою від 500 до 5000 В. Має таймер для випробувань з витримкою, блокування кнопки тесту від випадкового запуску і вимірює напругу до 600 В AC/DC перед початком роботи.',
+    useCases: uses('Перевірка ізоляції силових кабелів 6–10 кВ', 'Контроль ізоляції обмоток двигунів і трансформаторів', 'Випробування з витримкою за таймером', 'Перевірка відсутності напруги перед вимірюванням'),
+    expertNote: note('Для кабелів і обладнання до 1 кВ досить мегаомметра на 2500 В, наприклад ANENG MH13. GM-3125 потрібен, коли нормативи вимагають випробування напругою 5000 В.'),
+    faq: [{ question: 'Чи можна міряти під напругою?', answer: 'Ні. Ізоляцію перевіряють тільки на знеструмленому і розрядженому об’єкті. Вбудований вольтметр до 600 В допомагає переконатися, що напруги немає.' }],
+  },
+})
+// 38. ALT-380
+const alt380 = await prod({
+  title: 'Шукач прихованої проводки ALT-380, глибина до 2 м', category: tracerCat.id, brand: alt.id, promId: 581708285, price: 4200, availability: 'in_stock',
+  image: 'https://images.prom.ua/901549411_shukach-provedennya-alt-380.jpg',
+  specs: [s('depth', 'до 2 м'), s('vrange', 'мережі 220/380 В без відключення'), s('power', 'акумулятор у передавачі, зарядний пристрій'), s('dist', 'до 10 км', 'Довжина траси'), s('temp', '0…+40 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'ALT-380 — комплект з передавача і приймача для пошуку прихованої проводки 220 і 380 В у стінах, підлозі, стелі і ґрунті на глибині до 2 м. Передавач вмикають у розетку без відключення мережі, а приймачем ведуть уздовж стіни. Також знаходить металеві комунікації, телефонні й комп’ютерні кабелі, траса до 10 км.',
+    useCases: uses('Трасування проводки перед ремонтом і свердлінням', 'Пошук лінії від розетки до щита', 'Пошук металевих труб і кабелів у ґрунті до 2 м', 'Трасування телефонних і мережевих кабелів'),
+    kit: 'Приймач, 1 шт.; передавач, 1 шт.; кейс; мережевий шнур; адаптер живлення; зарядний пристрій; кабель USB; затискачі «крокодили», 2 шт.',
+    expertNote: note('Підключення до мережі під напругою потребує дотримання правил електробезпеки. Для обривів і замикань у кабелі зручніший NF-826, який шукає на лініях 12–400 В.'),
+    faq: [{ question: 'Чи треба знеструмлювати мережу?', answer: 'Ні, передавач підключають до розетки 220/380 В під напругою. Працюйте з дотриманням правил електробезпеки.' }],
+  },
+})
+// 39. OWON AG1022F
+const ag1022 = await prod({
+  title: 'Генератор сигналів довільної форми OWON AG1022F, 2 канали, 25 МГц', category: genCat.id, brand: owon.id, promId: 1131056775, price: 16000, availability: 'on_order', leadTimeDays: 30,
+  image: 'https://images.prom.ua/2230182466_generator-signaliv-ag-1022f.jpg',
+  specs: [s('freq', '25 МГц'), s('ch', '2'), s('sr', '125 Мвиб/с'), s('dac', '14 біт'), s('waves', '5 базових і 45 вбудованих довільних, довжина 8К точок'), s('display', '4″ TFT, 480 × 320'),
+    s('mod', 'AM, FM, PM, FSK, ШІМ, свіп, пакетний', 'Модуляція'), s('iface', 'USB', 'Інтерфейс'), s('counter', 'вбудований', 'Частотомір')],
+  extra: {
+    shortAnswer: 'OWON AG1022F — двоканальний генератор сигналів довільної форми на 25 МГц з прямим цифровим синтезом (DDS): 125 Мвиб/с, ЦАП 14 біт, 5 базових і 45 вбудованих довільних форм. Підтримує модуляції AM, FM, PM, FSK, ШІМ, свіп і пакетний режим, має вбудований частотомір і USB для збереження форм.',
+    useCases: uses('Перевірка підсилювачів і фільтрів звукового та ВЧ-діапазону до 25 МГц', 'Імітація сигналів датчиків довільної форми', 'Два синхронні канали для фазових вимірювань', 'Навчальні лабораторії'),
+    expertNote: note('Дані про частоту, дискретизацію і модуляції взято з характеристик виробника OWON. Ціну вказано мінімальну, точну назве менеджер.'),
+    faq: [{ question: 'Чим відрізняється від FY6900-60?', answer: 'FY6900-60 дешевший і дає до 60 МГц. AG1022F має 14-бітний ЦАП, більший набір модуляцій і вбудований частотомір від OWON.' }],
+  },
+})
+// 40. BVP 30V 30A
+const bvp = await prod({
+  title: 'Джерело живлення BVP 30 В, 30 А, 900 Вт', category: psuCat.id, promId: 579682582, price: 20000, availability: 'in_stock',
+  image: 'https://images.prom.ua/7764416264_dzherelo-zhivlennya-bvp.jpg',
+  specs: [s('v', '1–30 В'), s('i', '0,3–30 А'), s('p', '900 Вт'), s('ripple', '33 мВ rms, 400 мВ пік'), s('res', '0,05 В і 0,05 А до 10; 0,1 вище 10'), s('display', 'два цифрові індикатори: вольтметр і амперметр'), s('size', '225 × 115 × 235 мм, 2,8 кг'),
+    s('mode', 'безперервний, цілодобово', 'Режим роботи'), s('input', '198–242 В, 50 Гц', 'Живлення від мережі'), s('eff', 'не менше 85 %', 'ККД')],
+  extra: {
+    shortAnswer: 'BVP 30 В 30 А — потужне джерело живлення на 900 Вт у металевому корпусі: напруга 1–30 В, струм 0,3–30 А, режими стабілізації напруги або струму. Розраховане на цілодобову роботу на повній потужності, пульсації 33 мВ rms, ККД не менше 85 %. Два цифрові індикатори і грубе та точне регулювання.',
+    useCases: uses('Живлення радіостанцій, підсилювачів і автомобільної електроніки 12/24 В', 'Зарядка і тренування акумуляторів у режимі стабілізації струму', 'Тривалі випробування обладнання на стенді', 'Гальваніка та інші процеси з великим струмом'),
+    expertNote: note('Для ремонту електроніки з малими струмами зручніший OWON SPE3103 (30 В, 10 А): у нього точніше регулювання. BVP обирають, коли потрібні десятки ампер довго.'),
+    faq: [{ question: 'Чи витримає роботу без перерви?', answer: 'Так, режим роботи безперервний, цілодобовий на повній потужності 900 Вт.' }],
+  },
+})
+// 41. CV-420 Pro
+const cv420 = await prod({
+  title: 'Калібратор петлі 4–20 мА CV-420 Pro', category: calCat.id, promId: 579732862, price: 7500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7730272248_kalibrator-signaliv-cv-420.jpg',
+  specs: [s('igen', '0–24 мА, крок 10 мкА'), s('ugen', '0–12 В, крок 10 мВ'), s('acc', '0,1 %'), s('meas', 'струм 0–24 мА, напруга 0–30 В, одночасно з генерацією'), s('loop', '24 В'), s('power', 'акумулятор 3,7 В, 2000 мА·год, USB'), s('size', '90 × 70 × 28 мм, близько 250 г'),
+    s('prog', '8 точок', 'Програмування кроків')],
+  extra: {
+    shortAnswer: 'CV-420 Pro — портативний калібратор і імітатор сигналів 4–20 мА та 0–10 В для датчиків і вторинних приладів. Генерує 0–24 мА з кроком 10 мкА і 0–12 В з кроком 10 мВ, точність 0,1 %, одночасно міряє струм і напругу до 30 В. Має живлення петлі 24 В, 8 програмованих точок і акумулятор із зарядкою від USB.',
+    useCases: uses('Перевірка і налаштування датчиків з виходом 4–20 мА', 'Перевірка входів контролерів і вторинних приладів', 'Живлення двопровідного датчика від вбудованих 24 В', 'Покрокова перевірка шкали за 8 заданими точками'),
+    expertNote: note('За можливостями CV-420 Pro можна порівняти з Fluke 705/707/709 без функцій мультиметра. Для простої подачі струму на вхід без вимірювання досить дешевшого CV-412.'),
+    faq: [{ question: 'Чи може живити датчик?', answer: 'Так, в активному режимі калібратор подає 24 В у петлю. У пасивному петлю живить зовнішнє джерело.' }],
+  },
+})
+// 42. CV-412
+const cv412 = await prod({
+  title: 'Задатчик струмової петлі CV-412, 4–20 мА і 0–10 В', category: calCat.id, promId: 1524878680, price: 2250, availability: 'in_stock',
+  image: 'https://images.prom.ua/7732751742_zadatchik-petli-strumu.jpg',
+  specs: [s('igen', '0–20, 4–20 або 0–22 мА, крок 0,01 мА'), s('ugen', '0–10, 2–10, 0–5, 0–3,3, 1–5 В; крок 0,01 В'), s('power', 'USB 5 В: зарядний пристрій, ноутбук, павербанк'), s('size', '100 × 65 × 25 мм'),
+    s('load', '10–500 Ом', 'Навантаження'), s('display', '4-розрядний LCD', 'Екран'), s('temp', '−20…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'CV-412 — кишеньковий задатчик струму 0/4–20 мА і напруги 0–10 В для перевірки входів контролерів і вторинних приладів. Струм задається з кроком 0,01 мА на навантаження 10–500 Ом, напруга в п’яти діапазонах до 10 В. Живиться від USB 5 В: зарядки телефону, ноутбука або павербанка.',
+    useCases: uses('Перевірка аналогових входів ПЛК і контролерів', 'Налаштування шкали вторинного приладу', 'Імітація датчика при пусконалагодженні', 'Швидка перевірка в шафі автоматики від павербанка'),
+    kit: 'Задатчик CV-412, 1 шт.; кабелі з затискачами, 1 комплект; кабель живлення USB, 1 шт.; інструкція.',
+    expertNote: note('CV-412 лише задає сигнал і не вимірює. Для повірки датчиків, коли треба одночасно задавати і міряти, беріть CV-420 Pro.'),
+    faq: [{ question: 'Потрібна окрема батарея?', answer: 'Ні, прилад живиться від USB 5 В: підійде зарядка телефону, павербанк або ноутбук.' }],
+  },
+})
+// 43. DE-5000
+const de5000 = await prod({
+  title: 'RLC-метр DER EE DE-5000, до 100 кГц', category: rlcCat.id, brand: deree.id, promId: 1012750519, price: 15500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727529541_vimiryuvach-rlc-de-5000.jpg',
+  specs: [s('freq', '100 Гц, 120 Гц, 1 кГц, 10 кГц, 100 кГц'), s('c', '200 пФ–20 мФ'), s('l', '20 мкГн–2 кГн'), s('r', '20 Ом–200 МОм'), s('extra', 'D, Q, θ, ESR, DCR, режим допуску'), s('display', 'LCD з підсвіткою, 19 999 відліків'), s('power', 'батарея 9 В або мережевий адаптер'), s('size', '188 × 95 × 52 мм, 350 г')],
+  extra: {
+    shortAnswer: 'DER EE DE-5000 — ручний RLC-метр тайванського виробника з тестовими частотами від 100 Гц до 100 кГц. Міряє ємність від 200 пФ до 20 мФ, індуктивність від 20 мкГн до 2 кГн, опір до 200 МОм, а також ESR, добротність Q, тангенс втрат D і фазовий кут. Екран на 19 999 відліків з підсвіткою, живлення від 9 В або адаптера.',
+    useCases: uses('Перевірка ESR електролітичних конденсаторів у блоках живлення', 'Вимірювання індуктивності дроселів і котушок на робочій частоті', 'Відбір компонентів за допуском', 'Вхідний контроль компонентів на виробництві'),
+    expertNote: note('Діапазони і частоти взято з характеристик виробника. Для ESR імпульсних блоків ставте частоту 100 кГц: на 1 кГц результат буде завищений.'),
+    faq: [{ question: 'Навіщо кілька тестових частот?', answer: 'Ємність, індуктивність і ESR залежать від частоти. Компонент міряють на частоті, на якій він працює в схемі.' }],
+  },
+})
+// 44. OTDR 980 Pro+
+const otdrPP = await prod({
+  title: 'Оптичний рефлектометр OTDR 980 Pro+, 9 в 1, 1310/1550 нм', category: otdrCat.id, promId: 2951628247, price: 14900, availability: 'on_order', leadTimeDays: 14,
+  image: 'https://images.prom.ua/4118297243_optichnij-reflektometr-otdr.jpg',
+  specs: [s('dr', '24/22'), s('edz', '3'), s('adz', '8'), s('range', 'до 60 км'), s('wl', '1310 / 1550 нм'), s('funcs', 'OTDR, карта подій, джерело, OPM, VFL 10 мВт, тест RJ45, довжина і трасування Ethernet-кабелю, ліхтар'), s('display', '3,5″, сенсорний'), s('battery', '4000 мА·год, ≈12 год'),
+    s('opm', '−70…+10 dBm, 850–1625 нм, ±0,5 dB', 'Вимірювач потужності'), s('pulse', '3 нс–10 мкс', 'Ширина імпульсу'), s('mem', '500 рефлектограм + microSD', 'Пам’ять'), s('size', '220 × 125 × 100 мм, 1 кг', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'OTDR 980 Pro+ — портативний рефлектометр 9 в 1 для FTTx і мідних мереж: динамічний діапазон 24/22 dB, мертва зона подій 3 м, дальність до 60 км на 1310 і 1550 нм. Крім рефлектометра має вимірювач потужності, джерело світла, VFL 10 мВт, тестер RJ45, вимірювання довжини і трасування Ethernet-кабелю. Сенсорний екран 3,5″, акумулятор приблизно на 12 годин.',
+    useCases: uses('Пошук обриву і поганих зварок у FTTx', 'Вимірювання загасання лінії джерелом і вимірювачем', 'Пошук і перевірка мідних Ethernet-кабелів тим самим приладом', 'Здача лінії з рефлектограмою на ПК'),
+    kit: 'Рефлектометр, 1 шт.; детектор (трасувальник кабелю), 1 шт.; сумка; кабель USB; диск з ПЗ; зарядний пристрій; адаптери FC/UPC, SC/UPC і RJ45, по 1 шт.; інструкція.',
+    expertNote: note('Рефлектометр у 980 Pro+ той самий, що в 980 Pro (24/22 dB, 3 м). Доплата 3 150 грн іде за роботу з мідними кабелями: довжину і трасування Ethernet, детектор у комплекті і ліхтар.'),
+    faq: [{ question: 'Чим відрізняється від OTDR 980 Pro?', answer: 'Оптичні параметри однакові. Pro+ додатково міряє довжину Ethernet-кабелю, трасує його детектором з комплекту і має ліхтар.' }],
+  },
+})
+// 45. NF-912
+const nf912 = await prod({
+  title: 'Вимірювач оптичної потужності PON NF-912, 1310/1490/1550 нм', category: fiberTestCat.id, promId: 1591549752, price: 4990, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/3698170528_vimiryuvach-optichnoyi-potuzhnosti.jpg',
+  specs: [s('type', 'вимірювач потужності PON'), s('wl', '1310 / 1490 / 1550 нм'), s('prange', '−35…+10 dBm'), s('connector', 'SC'), s('power', 'Li-ion 3,7 В, 1440 мА·год, понад 50 год'), s('size', '182 × 105 × 50 мм'),
+    s('acc', '±0,5 dB', 'Точність')],
+  extra: {
+    shortAnswer: 'NF-912 — вимірювач оптичної потужності для мереж PON: одночасно показує рівні висхідного каналу 1310 нм і низхідних 1490 і 1550 нм. Діапазон від −35 до +10 dBm, точність ±0,5 dB, роз’єм SC. Акумулятора 1440 мА·год вистачає більш ніж на 50 годин.',
+    useCases: uses('Перевірка рівня сигналу в абонента GPON/EPON перед підключенням ONU', 'Пошук сплітера з надмірними втратами', 'Контроль рівня кабельного ТБ на 1550 нм', 'Перевірка лінії без відключення абонента (прохідний режим)'),
+    expertNote: note('Звичайний вимірювач показує сумарну потужність. PON-вимірювач розділяє 1490 і 1550 нм, тому видно, чи нормальний сигнал даних і відео окремо.'),
+    faq: [{ question: 'Чим відрізняється від ALT OPM-RJ?', answer: 'OPM-RJ міряє потужність на одній обраній довжині хвилі. NF-912 одночасно показує три довжини хвилі PON і вмикається в лінію прохідним.' }],
+  },
+})
+// 46. EDUP EP-AB028
+const ab028 = await prod({
+  title: 'Підсилювач EDUP EP-AB028, 5,8 ГГц, до 5 Вт', category: ampCat.id, brand: edup.id, promId: 3234901635, price: 5400, availability: 'in_stock',
+  image: 'https://images.prom.ua/7793665373_pidsilyuvach-edup-ep-ab028.jpg',
+  specs: [s('freq', '5,15–5,85 ГГц'), s('pout', '36–37'), s('gain', 'TX 18 dB, RX 15 dB'), s('supply', '6–16 В, гніздо 5,5 × 2,1 мм'), s('input', '3…18'), s('nf', 'менше 3 dB'), s('channels', '1'),
+    s('conn', 'N-мама', 'Роз’єми'), s('size', '98,5 × 66 × 28 мм, 300 г, алюміній', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB028 — одноканальний двонаправлений підсилювач на 5150–5850 МГц з вихідною потужністю 36–37 dBm (4–5 Вт) і підсиленням 18 dB на передачу та 15 dB на прийом. Коефіцієнт шуму менше 3 dB, перемикання прийом/передача менше 1 мкс. Живлення 6–16 В, роз’єми N, алюмінієвий корпус 300 г.',
+    useCases: uses('Збільшення дальності відеолінку або Wi-Fi-мосту 5,8 ГГц', 'Підсилення слабкого прийому завдяки малому шуму', 'Живлення від бортового акумулятора 6–16 В'),
+    kit: 'Підсилювач EP-AB028, 1 шт.; антена, 1 шт.; кабелі і пігтейли, 1 комплект. Блок живлення 12 В може не входити: уточнить менеджер.',
+    expertNote: note('Вихідну потужність цієї моделі наводять і як 4, і як 5 Вт. За P1dB 37 dBm виходить 5 Вт, тому в розрахунках атенюатора закладайте 5 Вт. Для двох антен беріть двоканальний EP-AB025.'),
+    faq: [{ question: 'Чи можна вмикати без антени?', answer: 'Ні. Без антени або навантаження потужність відбивається назад і може пошкодити вихідний каскад.' }],
+  },
+})
+await payload.update({ collection: 'products', id: v10.id, data: { related: [v7.id, sw102.id], accessories: [att50.id] } as never })
+await payload.update({ collection: 'products', id: sw102.id, data: { related: [v7.id, v10.id] } as never })
+await payload.update({ collection: 'products', id: hackrf.id, data: { related: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: bg4.id, data: { related: [tsuaa.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: tsuaa.id, data: { related: [bg4.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: gm3125.id, data: { related: [mh13.id] } as never })
+await payload.update({ collection: 'products', id: mh13.id, data: { related: [gm3125.id] } as never })
+await payload.update({ collection: 'products', id: alt380.id, data: { related: [nf826.id] } as never })
+await payload.update({ collection: 'products', id: nf826.id, data: { related: [alt380.id] } as never })
+await payload.update({ collection: 'products', id: ag1022.id, data: { related: [fy.id] } as never })
+await payload.update({ collection: 'products', id: bvp.id, data: { related: [spe.id] } as never })
+await payload.update({ collection: 'products', id: cv420.id, data: { related: [cv412.id] } as never })
+await payload.update({ collection: 'products', id: cv412.id, data: { related: [cv420.id] } as never })
+await payload.update({ collection: 'products', id: otdrPP.id, data: { related: [otdrP.id, otdr25.id], accessories: [v30.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: nf912.id, data: { related: [opm.id, ofi.id] } as never })
+await payload.update({ collection: 'products', id: ab028.id, data: { related: [ab025.id], accessories: [att50.id, v7.id] } as never })
+await payload.update({ collection: 'products', id: otdrP.id, data: { related: [otdrPP.id, otdr25.id], accessories: [v30.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: otdr25.id, data: { related: [otdrP.id, otdrPP.id], accessories: [v30.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: v7.id, data: { accessories: [att50.id, att2.id], related: [v10.id, tiny.id] } as never })
+await payload.update({ collection: 'products', id: ab025.id, data: { related: [ab028.id, ab003.id] } as never })
+await payload.update({ collection: 'products', id: fy.id, data: { related: [ag1022.id, hds2.id] } as never })
+await payload.update({ collection: 'products', id: spe.id, data: { related: [bvp.id, hds2.id] } as never })
+await payload.update({ collection: 'products', id: opm.id, data: { related: [nf912.id, ofi.id, v30.id] } as never })
+// --- 20 нових товарів з AllTest (10.12.2026). Дані зі сторінок AllTest; суперечності винесено в аудит. ---
+const adapterCat = await cat('ВЧ-перехідники і адаптери', 'rf', 45,
+  'Перехідники між роз’ємами SMA, N, BNC і UHF (PL-259/SO-239) потрібні, щоб підключити антену, атенюатор чи кабель до приладу з іншим роз’ємом. Обирайте набір, у якому є обидві статі роз’ємів: тато і мама.',
+  [f('types', 'Роз’єми', CCF), f('count', 'Кількість', CC), f('use', 'Призначення', C)])
+const electrodeCat = await cat('Електроди для зварювальних апаратів', 'fiber', 53,
+  'Електроди зварювального апарата для оптичного волокна зношуються і потребують заміни: від них залежить стабільність дуги і втрати на зварці. Електроди підбирають строго під модель апарата, бо вони не взаємозамінні.',
+  [f('compat', 'Сумісність', CCF), f('size', 'Розміри', CC), f('maker', 'Виробник', C)])
+const batCat = await cat('Тестери акумуляторів', 'electrical', 69,
+  'Тестер акумуляторів за кілька секунд оцінює стан стартерної батареї: пусковий струм CCA, внутрішній опір, ступінь заряду (SOC) і здоров’я (SOH), а також перевіряє стартер і генератор. Порівнюйте підтримувані типи батарей, стандарти і діапазон CCA.',
+  [f('types', 'Типи батарей', CCF), f('cca', 'Діапазон CCA', CC), f('volt', 'Напруга систем', C), f('tests', 'Тести', C), f('display', 'Екран'), f('size', 'Розміри і вага')])
+const noyafa = await brand('Noyafa', 'Китай')
+const unit = await brand('UNI-T', 'Китай')
+const sumitomo = await brand('Sumitomo', 'Японія')
+const tonghui = await brand('Tonghui', 'Китай')
+const prova = await brand('Prova', 'Тайвань')
+
+const ab015 = await prod({
+  title: 'Підсилювач EDUP EP-AB015, 2,4 і 5,8 ГГц, 4 Вт', category: ampCat.id, brand: edup.id, promId: 2298229978, price: 3900, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727432412_pidsilyuvach-edup-ep-ab015.jpg',
+  specs: [s('freq', '2400–2500 МГц і 5725–5850 МГц'), s('pout', '36 (4 Вт)'), s('gain', 'TX 18 dB; RX 17 dB (2,4 ГГц), 15 dB (5,8 ГГц)'), s('supply', '6–16 В, гніздо 2,5 × 0,7 мм'), s('input', '5…23'), s('nf', 'менше 3 dB (2,4 ГГц), менше 4 dB (5,8 ГГц)'), s('channels', '1'),
+    s('conn', 'вхід SMA-мама, вихід RP-SMA-мама', 'Роз’єми'), s('current', '680 мА (2,4 ГГц) і 550 мА (5,8 ГГц) при 27 dBm, 12 В', 'Струм споживання'), s('temp', '−30…+70 °C', 'Робоча температура'), s('size', '65 × 61 × 11,5 мм, 100 г, алюміній', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB015 — компактний двонаправлений підсилювач на два діапазони, 2,4 і 5,8 ГГц, з вихідною потужністю до 36 dBm (4 Вт). Підсилює передачу на 18 dB і прийом на 15–17 dB, живиться від 6–16 В і важить 100 г. Вхід SMA-мама, вихід RP-SMA-мама.',
+    useCases: uses('Збільшення дальності відеолінку або каналу керування 2,4 чи 5,8 ГГц', 'Підсилення Wi-Fi-точки або моста на одному з двох діапазонів', 'Тестові стенди, де потрібен один підсилювач на обидва діапазони'),
+    expertNote: note('За характеристиками це один вихід, що працює в двох діапазонах. Якщо вам потрібні два незалежні канали 5,8 ГГц, дивіться EP-AB025.'),
+    faq: [
+      { question: 'Який мінімальний сигнал потрібен на вході?', answer: 'Від 5 dBm. Максимум на вході 23 dBm.' },
+      { question: 'Чи є блок живлення в комплекті?', answer: 'Склад комплекту уточніть у менеджера під час підтвердження замовлення.' },
+    ],
+  },
+})
+const ab023 = await prod({
+  title: 'Підсилювач EDUP EP-AB023, 2,4 ГГц, 4 Вт, 2 канали', category: ampCat.id, brand: edup.id, promId: 3195120223, price: 3550, availability: 'in_stock',
+  image: 'https://images.prom.ua/7706992271_pidsilyuvach-edup-ep-ab023.jpg',
+  specs: [s('freq', '2400–2500 МГц'), s('pout', '36 (4 Вт)'), s('gain', 'TX 18 dB, RX 18 dB'), s('supply', '5–16 В, гніздо 2,5 × 0,7 мм'), s('input', '3…23'), s('nf', 'менше 2,5 dB'), s('channels', '2'),
+    s('conn', 'вхід SMA-мама, вихід RP-SMA-мама', 'Роз’єми'), s('current', '580 мА при 28 dBm, 12 В', 'Струм споживання'), s('temp', '−30…+70 °C', 'Робоча температура'), s('size', '65 × 61 × 12 мм, 120 г, алюміній', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB023 — двоканальний двонаправлений підсилювач на 2,4 ГГц з вихідною потужністю до 36 dBm (4 Вт). Підсилює передачу і прийом на 18 dB, коефіцієнт шуму менше 2,5 dB, живлення 5–16 В. Підходить для модулів з двома антенними виходами.',
+    useCases: uses('Підсилення двоантенних модулів 2,4 ГГц (MIMO або рознесений прийом)', 'Збільшення дальності каналу керування 2,4 ГГц', 'Підсилення Wi-Fi у будинку, офісі чи на віддаленому об’єкті'),
+    kit: 'Підсилювач EP-AB023 (два канали), 1 шт.; антени, 2 шт.; кабелі і пігтейли, 1 комплект. Блок живлення 12 В може не входити: уточнить менеджер.',
+    expertNote: note('Обидва канали варто навантажувати однаково: дві однакові антени й кабелі однакової довжини. Тоді модуль отримує однаковий сигнал на обидва входи і не втрачає переваг двох антен.'),
+    faq: [
+      { question: 'Чим відрізняється від EP-AB003?', answer: 'EP-AB023 має два канали, а EP-AB003 один. Вихідна потужність у EP-AB023 до 4 Вт на канал.' },
+      { question: 'Який вхідний сигнал потрібен?', answer: 'Від 3 до 23 dBm.' },
+    ],
+  },
+})
+const att100 = await prod({
+  title: 'Атенюатор ALT 20 dB, 100 Вт, до 3 ГГц, N-type', category: attCat.id, brand: alt.id, promId: 2085266950, price: 6200, availability: 'in_stock',
+  image: 'https://images.prom.ua/5349437545_attenyuator-alt-100w-20db-3ghz-n.jpg',
+  specs: [s('att', '20'), s('pmax', '100'), s('freq', 'до 3 ГГц'), s('connector', 'N-тато / N-мама'), s('size', '150 × 80 × 60 мм')],
+  extra: {
+    shortAnswer: 'Потужний атенюатор ALT на 20 dB і 100 Вт з роз’ємами N-тато / N-мама для частот до 3 ГГц. Зменшує потужність у 100 разів, тож сигнал передавача на 100 Вт стає 1 Вт і безпечно йде на вимірювач потужності.',
+    useCases: uses('Вимірювання радіостанцій і підсилювачів потужністю до 100 Вт', 'Перевірка базових і автомобільних станцій VHF і UHF', 'Навантаження для передавача на стенді разом з вимірювачем'),
+    kit: 'Атенюатор ALT 100W-20Db-3GHz-N — 1 шт.',
+    expertNote: note('Після атенюатора 20 dB на вимірювач приходить у 100 разів менше: зі 100 Вт лише 1 Вт, тобто +30 dBm. Це рівно межа входу ALT V7, тому для запасу краще додати ще невеликий атенюатор.'),
+    faq: [
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Ні, робочий діапазон до 3 ГГц.' },
+      { question: 'Скільки прийде на вимірювач від передавача 50 Вт?', answer: '50 Вт це 47 dBm. Після 20 dB залишиться 27 dBm, тобто приблизно 0,5 Вт.' },
+    ],
+  },
+})
+const attSet = await prod({
+  title: 'Набір атенюаторів ALT SMA 2 Вт, 8 шт., 1–30 dB, до 6 ГГц', category: attCat.id, brand: alt.id, promId: 1979668258, price: 2500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727393199_nabor-attenyuatoriv-alt.jpg',
+  specs: [s('att', '1, 2, 3, 6, 10, 15, 20, 30'), s('pmax', '2'), s('freq', 'DC–6 ГГц'), s('connector', 'SMA-тато / SMA-мама'), s('size', '26 × Ø7,5 мм'), s('imp', '50 Ом', 'Імпеданс'), s('tol', '±0,6 dB (1–10 dB), ±0,8 dB (10–30 dB)', 'Точність загасання')],
+  extra: {
+    shortAnswer: 'Набір з 8 атенюаторів ALT SMA на 1, 2, 3, 6, 10, 15, 20 і 30 dB, кожен на 2 Вт і частоти від постійного струму до 6 ГГц. Імпеданс 50 Ом, роз’єми SMA-тато / SMA-мама. Атенюатори можна з’єднувати послідовно і отримати будь-яке загасання від 1 до 87 dB.',
+    useCases: uses('Захист входу аналізатора спектру чи VNA від надто сильного сигналу', 'Точне зниження рівня сигналу на тестовому стенді', 'Узгодження рівнів між модулем і підсилювачем'),
+    kit: 'Атенюатори ALT SMA 2 Вт — 8 шт.',
+    expertNote: note('У наборі 8 атенюаторів: це видно і з переліку номіналів, і з комплекту.'),
+    faq: [
+      { question: 'Як отримати загасання 40 dB?', answer: 'З’єднайте послідовно атенюатори 30 і 10 dB. Загасання складаються.' },
+      { question: 'Чи можна ставити після передавача на 5 Вт?', answer: 'Ні, кожен атенюатор набору розрахований на 2 Вт. Перед ним потрібен потужний атенюатор.' },
+    ],
+  },
+})
+const att6 = await prod({
+  title: 'Атенюатор ALT 6 dB, 2 Вт, SMA', category: attCat.id, brand: alt.id, promId: 2169936129, price: 400, availability: 'in_stock',
+  image: 'https://images.prom.ua/7730254075_attenyuator-alt-2w-6db-8ghz-sma.jpg',
+  specs: [s('att', '6'), s('pmax', '2'), s('freq', 'до 6 ГГц'), s('connector', 'SMA-тато / SMA-мама'), s('size', '28 × Ø8 мм')],
+  extra: {
+    shortAnswer: 'Малий атенюатор ALT на 6 dB і 2 Вт з роз’ємами SMA-тато / SMA-мама. Зменшує потужність у 4 рази. Його ставлять, щоб трохи знизити рівень сигналу, покращити узгодження або захистити вхід приладу.',
+    useCases: uses('Невелике зниження рівня перед входом аналізатора чи приймача', 'Покращення узгодження між модулем і кабелем', 'Точне налаштування рівня на тестовому стенді'),
+    kit: 'Атенюатор ALT 2W-6Db-SMA — 1 шт.',
+    expertNote: note('Ми гарантуємо роботу до 6 ГГц. Якщо вам потрібен вищий діапазон, уточніть у менеджера.'),
+    faq: [
+      { question: 'Чим 6 dB відрізняються від 15 dB?', answer: '6 dB зменшують потужність приблизно в 4 рази, 15 dB приблизно в 32 рази.' },
+      { question: 'Чи можна з’єднати з іншими атенюаторами?', answer: 'Так, загасання складаються: 6 + 15 dB дають 21 dB.' },
+    ],
+  },
+})
+const adapters = await prod({
+  title: 'Набір ВЧ-перехідників ALT SMA, BNC, N, UHF, 14 шт.', category: adapterCat.id, brand: alt.id, promId: 1652764018, price: 1100, availability: 'on_order', leadTimeDays: 17,
+  image: 'https://images.prom.ua/7727389746_nabor-perehidnikiv-ta.jpg',
+  specs: [s('types', 'SMA–SMA, BNC–SMA, N–SMA, PL-259–SMA, SO-239–SMA'), s('count', '14 шт.'), s('use', 'антени, аналізатори спектру, осцилографи, частотоміри')],
+  extra: {
+    shortAnswer: 'Набір з 14 ВЧ-перехідників ALT для переходу з SMA на SMA, BNC, N і UHF (PL-259, SO-239) у всіх поєднаннях статі роз’ємів. Дозволяє підключити антену, атенюатор чи кабель до аналізатора спектру, VNA, осцилографа або частотоміра без пошуку окремого перехідника.',
+    useCases: uses('Підключення антен з N- або UHF-роз’ємом до приладів з SMA', 'Підключення ВЧ-приладів до осцилографа або частотоміра з BNC', 'Запасний набір у сумку інженера на виїзд'),
+    kit: 'SMA мама–мама; SMA тато–тато; BNC тато–SMA тато; BNC тато–SMA мама; BNC мама–SMA тато; BNC мама–SMA мама; N тато–SMA тато; N тато–SMA мама; N мама–SMA тато; N мама–SMA мама; PL-259–SMA тато; PL-259–SMA мама; SO-239–SMA тато; SO-239–SMA мама. По 1 шт.',
+    expertNote: note('Кожен перехідник додає невеликі втрати і відбиття. Для точних вимірювань на високих частотах використовуйте якомога менше перехідників і включайте їх у калібрування VNA.'),
+    faq: [
+      { question: 'Чи підходить для рацій з роз’ємом UHF?', answer: 'Так, у наборі є перехідники PL-259 і SO-239 на SMA обох статей.' },
+      { question: 'До якої частоти працюють перехідники?', answer: 'Частотний діапазон не вказано. Для 5,8 ГГц і точних вимірювань уточніть у менеджера.' },
+    ],
+  },
+})
+const nano28 = await prod({
+  title: 'Векторний аналізатор NanoVNA 2.8″, 50 кГц–300 МГц', category: vnaCat.id, promId: 1652756703, price: 2350, availability: 'on_order', leadTimeDays: 21,
+  image: 'https://images.prom.ua/7763049833_vektornij-analizator-anten.jpg',
+  specs: [s('freq', '50 кГц–300 МГц (до 900 МГц з оновленням ПЗ)'), s('dr', '70 dB до 300 МГц'), s('display', '2,8″ TFT 320 × 240, сенсорний'), s('battery', 'акумулятор 3,7 В, USB 5 В'), s('points', '101'), s('ports', '2 × SMA'),
+    s('iface', 'USB Type-C', 'Інтерфейс'), s('size', '85,5 × 54 × 11 мм', 'Розміри')],
+  extra: {
+    shortAnswer: 'NanoVNA 2.8″ — найдоступніший векторний аналізатор у каталозі: вимірює КСХ, S11, S21 і імпеданс у діапазоні 50 кГц–300 МГц (до 900 МГц після оновлення ПЗ). Сенсорний екран 2,8″, акумулятор, USB Type-C, пластиковий корпус. Підходить для КХ і УКХ-антен.',
+    useCases: uses('Налаштування КХ і УКХ-антен', 'Перевірка кабелів і фільтрів до 300 МГц', 'Навчання і перші кроки у вимірюваннях VNA'),
+    expertNote: note('Межа без оновлення ПЗ 300 МГц. Для 433 МГц, 868 МГц і вище потрібне оновлення, а точність там нижча. Для 2,4 і 5,8 ГГц беріть NanoVNA-F V3 або LiteVNA 64.'),
+    faq: [
+      { question: 'Чи підходить для антен 433 МГц?', answer: 'Лише після оновлення ПЗ до 900 МГц, і з меншим динамічним діапазоном. Для таких частот надійніше NanoVNA-F V2 або V3.' },
+      { question: 'Чи можна експортувати вимірювання?', answer: 'Так, через USB у форматі Touchstone (.snp).' },
+    ],
+  },
+})
+const v10vfl = await prod({
+  title: 'Візуальний локатор пошкоджень ALT V10, 10 мВт, 650 нм', category: fiberTestCat.id, brand: alt.id, promId: 734544659, price: 750, availability: 'in_stock',
+  image: 'https://images.prom.ua/1231721868_vizualizator-optichnogo-volokna.jpg',
+  specs: [s('type', 'візуальний локатор (VFL)'), s('wl', '650 нм'), s('vfl', '10 мВт, до 10 км, безперервний або мигання'), s('connector', 'універсальний 2,5 мм'), s('power', '2 × AAA (у комплекті)'), s('body', 'алюміній', 'Корпус')],
+  extra: {
+    shortAnswer: 'ALT V10 — кишеньковий візуальний локатор пошкоджень оптичного волокна: червоний лазер 650 нм на 10 мВт з дальністю до 10 км, безперервний режим або мигання. Підсвічує обрив, тріщину чи різкий вигин у патч-корді, пігтейлі, кросі й муфті. Універсальний роз’єм 2,5 мм, алюмінієвий корпус.',
+    useCases: uses('Пошук обриву в патч-корді і пігтейлі', 'Перевірка зварок і вигинів у муфті та кросі', 'Ідентифікація волокна на протилежному кінці'),
+    kit: 'Локатор ALT V10, 1 шт.; ремінець, 1 шт.; чохол, 1 шт.; батареї 1,5 В, 2 шт.',
+    expertNote: note('Для кросу, муфти і патч-кордів 10 мВт достатньо. Якщо працюєте з товстими кабелями або довшими ділянками, потужніший ALT V30 на 30 мВт світить яскравіше.'),
+    faq: [
+      { question: 'Чим V10 відрізняється від V30?', answer: 'Потужністю і дальністю: V10 має 10 мВт і до 10 км, V30 має 30 мВт і до 30 км.' },
+      { question: 'Чи підходить для LC?', answer: 'Роз’єм 2,5 мм для SC, FC і ST. Для LC потрібен перехідник 1,25 мм.' },
+    ],
+  },
+})
+const dvp740 = await prod({
+  title: 'Електроди для зварювальних апаратів DVP-740, DVP-760, DVP-16', category: electrodeCat.id, promId: 1591844286, price: 1150, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727423091_optichni-elektrodi-dvp-740.jpg',
+  specs: [s('compat', 'DVP-740, DVP-760, DVP-16'), s('size', 'Ø2 мм, довжина 20 мм'), s('maker', 'DVP')],
+  extra: {
+    shortAnswer: 'Змінні електроди для зварювальних апаратів оптичного волокна DVP-740, DVP-760 і DVP-16: діаметр 2 мм, довжина 20 мм. Заміна зношених електродів повертає стабільну дугу і низькі втрати на зварці. Не підходять до DVP-730.',
+    useCases: uses('Планова заміна зношених електродів', 'Відновлення якості зварки, коли апарат почав давати великі втрати', 'Запасний комплект для бригади'),
+    expertNote: note('Електроди для DVP-740 і DVP-730 не взаємозамінні, хоч апарати однієї серії. Перед замовленням перевірте модель свого апарата на табличці.'),
+    faq: [
+      { question: 'Чи підходять до DVP-730?', answer: 'Ні. Для DVP-730 потрібні інші електроди.' },
+      { question: 'Які розміри?', answer: 'Діаметр 2 мм, довжина 20 мм.' },
+    ],
+  },
+})
+const er10 = await prod({
+  title: 'Електроди Sumitomo ER-10 для зварювальних апаратів Sumitomo', category: electrodeCat.id, brand: sumitomo.id, promId: 2916209394, price: 1950, availability: 'in_stock',
+  image: 'https://images.prom.ua/7065822682_optichni-elektrodi-sumitomo.jpg',
+  specs: [s('compat', 'Sumitomo Type-39, 71C, 81C, 72C, 82C, Z1C, Z2C, Type-66, T-600C, T-400S'), s('maker', 'Sumitomo')],
+  extra: {
+    shortAnswer: 'Оригінальні змінні електроди Sumitomo ER-10 для зварювальних апаратів оптичного волокна Sumitomo: Type-39, 71C, 81C, 72C, 82C, Z1C, Z2C, Type-66, T-600C і T-400S. Свіжі електроди повертають стабільну дугу і стабільні втрати на зварці.',
+    useCases: uses('Планова заміна електродів апаратів Sumitomo', 'Відновлення якості зварки після великої кількості зварок', 'Запасний комплект для бригади'),
+    expertNote: note('Розміри ER-10 уточнюйте у менеджера. Сумісність перевіряйте за моделлю апарата.'),
+    faq: [
+      { question: 'Чи підходять до апаратів інших виробників?', answer: 'Ні, ER-10 розраховані на перелічені моделі Sumitomo.' },
+      { question: 'Чи підходять до Sumitomo Type-72C?', answer: 'Так, 72C є в списку сумісних моделей.' },
+    ],
+  },
+})
+const nf300 = await prod({
+  title: 'Кабельний тестер і трасошукач NF-300 для витої пари, коаксіалу і телефонних ліній', category: tracerCat.id, promId: 734944344, price: 2220, availability: 'in_stock',
+  image: 'https://images.prom.ua/1232612356_tester-merezh-nf-300.jpg',
+  specs: [s('freq', '225 Гц, двотональний'), s('depth', 'траса до 2000 м'), s('vrange', 'захист передавача 60 В AC / 42 В DC'), s('power', '2 × 9 В (6F22)'), s('size', '175 × 80 × 43 мм (основний блок)'),
+    s('len', '1–2500 м, похибка 3 %', 'Вимірювання довжини'), s('conn', 'RJ45, RJ11, BNC, USB', 'Роз’єми'), s('display', 'LCD 128 × 64 з підсвіткою', 'Екран')],
+  extra: {
+    shortAnswer: 'NF-300 — тестер і трасошукач для СКС, телефонії і відеоспостереження: перевіряє розкладку витої пари RJ45, кабелі RJ11, BNC і USB, вимірює довжину кабелю від 1 до 2500 м з похибкою 3 % і знаходить кабель у пучку за двотональним сигналом 225 Гц. Віддалений датчик дозволяє працювати одному.',
+    useCases: uses('Перевірка обтиску і розкладки витої пари після монтажу', 'Пошук потрібного кабелю в пучку або в стіні', 'Вимірювання довжини кабелю і відстані до обриву', 'Перевірка телефонних і коаксіальних ліній'),
+    kit: 'Основний блок NF-300; приймач NF-300R; віддалений датчик NF-300S; батареї 9 В, 2 шт.; кабелі-перехідники RJ45–RJ45, RJ11–RJ11, RJ11–«крокодили»; навушники; чохол на пояс; інструкція.',
+    expertNote: note('Максимальну дальність трасування ми вказуємо гарантовану, 2000 м: на практиці вона залежить від лінії і може бути більшою. Передавач не призначений для ліній під мережевою напругою: захист лише до 60 В AC.'),
+    faq: [
+      { question: 'Чи можна шукати кабель під напругою 230 В?', answer: 'Ні. Захист передавача 60 В AC і 42 В DC. Для силової проводки під напругою беріть ALT-380 або NF-820.' },
+      { question: 'Навіщо навушники?', answer: 'У шумних приміщеннях тон приймача краще чути в навушниках.' },
+    ],
+  },
+})
+const nf820 = await prod({
+  title: 'Шукач прихованої проводки і кабелів Noyafa NF-820', category: tracerCat.id, brand: noyafa.id, promId: 1818400001, price: 3500, availability: 'in_stock',
+  image: 'https://images.prom.ua/7727366871_kabelnij-tester-nf-820.jpg',
+  specs: [s('depth', 'до 2 м'), s('vrange', 'мережі 220/380 В без відключення'), s('power', 'акумулятор у генераторі, «Крона» в приймачі'), s('range', 'до 500 м (за даними виробника)', 'Довжина траси')],
+  extra: {
+    shortAnswer: 'Noyafa NF-820 — недорогий комплект з генератора і приймача для пошуку прихованої проводки, кабелів і труб у стінах, стелі, під плиткою і в ґрунті на глибині до 2 м. Генератор підключають до мережі 220/380 В без відключення, траса до 500 м за даними виробника. Генератор з вбудованим акумулятором.',
+    useCases: uses('Пошук проводки перед свердлінням і штробленням', 'Трасування кабелю в ґрунті', 'Пошук пластикових труб з провідником усередині', 'Пошук кабелю під плиткою'),
+    kit: 'Приймач; генератор з вбудованим акумулятором і вимірювальними дротами; кейс; кабель USB для заряджання; батарея «Крона» для приймача; зарядний пристрій.',
+    expertNote: note('Пластикову трубу прилад знаходить лише тоді, коли всередину заведено дріт або кабель, на який подано сигнал. Глибина 2 м і траса 500 м це дані виробника: у армованому бетоні реальні значення менші.'),
+    faq: [
+      { question: 'Чи треба знеструмлювати мережу?', answer: 'Ні, генератор підключають до мережі 220/380 В під напругою з дотриманням правил безпеки.' },
+      { question: 'Чим відрізняється від NF-826?', answer: 'NF-826 дорожчий, працює на сигналі 125 кГц, шукає обриви, замикання й автомати в щиті. NF-820 простіший і дешевший для трасування.' },
+    ],
+  },
+})
+const ut210e = await prod({
+  title: 'Струмовимірювальні кліщі UNI-T UT210E, AC/DC до 100 А', category: clampCat.id, brand: unit.id, promId: 1769558340, price: 2700, availability: 'on_order', leadTimeDays: 7,
+  image: 'https://images.prom.ua/4268788435_strumovimiryuvalni-klischi-unit.jpg',
+  specs: [s('iac', '2 / 20 / 100 А'), s('idc', '2 / 20 / 100 А'), s('extra', 'напруга, опір, прозвонка'), s('res', '1 мА', 'Роздільна здатність')],
+  extra: {
+    shortAnswer: 'UNI-T UT210E — компактні кліщі для вимірювання малих постійних і змінних струмів на межах 2, 20 і 100 А з роздільною здатністю 1 мА. Також вимірюють напругу й опір і прозвонюють ланцюги. Зручні для автоелектрики, систем 12–48 В, слабкострумових ліній і електроніки.',
+    useCases: uses('Пошук струму витоку, що розряджає акумулятор авто', 'Струм споживання пристроїв 12–48 В', 'Струм у слабкострумових і сигнальних лініях', 'Струм зарядки невеликих акумуляторів'),
+    expertNote: note('Роздільна здатність 1 мА на межі 2 А дозволяє бачити струм витоку в автомобілі без розриву ланцюга. Для струмів понад 100 А беріть CV-2060 або CV2000.'),
+    faq: [
+      { question: 'Чи міряють постійний струм?', answer: 'Так, на межах 2, 20 і 100 А.' },
+      { question: 'Чи підходять для щита на 400 А?', answer: 'Ні, межа 100 А. Для щитів беріть CV-2060 (до 600 А) або CV2000 (до 1000 А).' },
+    ],
+  },
+})
+const ar3125 = await prod({
+  title: 'Мегаомметр AR-3125, 500–5000 В, до 1000 ГОм', category: insCat.id, promId: 580700582, price: 10900, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/899460743_vimiryuvach-izolyatsiyi-visokovoltnij.jpg',
+  specs: [s('utest', '500–5000 В'), s('rrange', '0–1000 ГОм'), s('prot', 'захист від перевантаження', 'Захист')],
+  extra: {
+    shortAnswer: 'AR-3125 — високовольтний мегаомметр з випробувальною напругою від 500 до 5000 В і діапазоном вимірювання опору ізоляції до 1000 ГОм. Має захист від перевантаження і базовий набір функцій для перевірки трансформаторів, генераторів, кабелів і двигунів.',
+    useCases: uses('Перевірка ізоляції кабелів середньої напруги', 'Контроль ізоляції трансформаторів і генераторів', 'Діагностика двигунів у ремонтних майстернях'),
+    expertNote: note('Верхня межа 1000 ГОм більша, ніж у GM-3125, тож AR-3125 краще для обладнання з дуже якісною ізоляцією. Прилад також відомий під назвою AMS3125.'),
+    faq: [
+      { question: 'Чим відрізняється від GM-3125?', answer: 'Обидва подають до 5000 В. AR-3125 має діапазон опору до 1000 ГОм. Для повного порівняння уточніть у менеджера.' },
+      { question: 'Скільки чекати доставку?', answer: 'Прилад постачається під замовлення, орієнтовно 25 днів. Точний строк підтвердить менеджер.' },
+    ],
+  },
+})
+const micro500 = await prod({
+  title: 'Тестер акумуляторів Micro 500, 12/24 В, Li-ion і LiFePO4', category: batCat.id, promId: 1749023914, price: 2100, availability: 'in_stock',
+  image: 'https://images.prom.ua/4203619512_tester-akkumulyatoriv-micro.jpg',
+  specs: [s('types', 'свинцево-кислотні 12 В: AGM, GEL, WET, MF, Ca; Li-ion; LiFePO4 12 В'), s('cca', '40–3000 (CCA, BCI, CA, MCA, EN, SAE); 40–2000 (JIS, DIN, IEC); 3–360 А·год'), s('volt', '12 і 24 В'), s('tests', 'SOH, SOC, CCA, внутрішній опір, стартер, зарядка'), s('display', 'кольоровий'), s('size', '185 × 92 × 43 мм, 310 г'),
+    s('clamps', 'Кельвіна, 4-провідне підключення, кабель 55 см', 'Затискачі'), s('temp', '−18…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'Micro 500 — тестер стартерних акумуляторів з кольоровим екраном: за кілька секунд показує здоров’я (SOH), заряд (SOC), пусковий струм CCA і внутрішній опір, перевіряє стартер і генератор у системах 12 і 24 В. Підтримує AGM, GEL, WET, MF, Ca, Li-ion і LiFePO4 12 В, стандарти CCA, EN, DIN, JIS та інші.',
+    useCases: uses('Діагностика акумулятора авто перед зимою', 'Вхідний контроль акумуляторів у магазині чи на СТО', 'Перевірка стартера і генератора', 'Перевірка літієвих стартерних батарей LiFePO4 12 В'),
+    kit: 'Тестер, 1 шт.; інструкція, 1 шт.; фланелевий чохол, 1 шт.',
+    expertNote: note('Вага тестера 310 г. Тестер живиться від батареї, яку перевіряє, тож окреме живлення не потрібне.'),
+    faq: [
+      { question: 'Чи перевіряє LiFePO4?', answer: 'Так, стартерні LiFePO4 на 12 В.' },
+      { question: 'Чи потрібно знімати акумулятор з авто?', answer: 'Ні, тестер працює і на авто, і з окремою батареєю.' },
+    ],
+  },
+})
+const micro200 = await prod({
+  title: 'Тестер акумуляторів MICRO-200 Pro, 12 В, 100–2000 CCA', category: batCat.id, promId: 959496305, price: 1400, availability: 'on_order', leadTimeDays: 15,
+  image: 'https://images.prom.ua/7729170380_tester-batarej-micro-200.jpg',
+  specs: [s('types', 'свинцево-кислотні 12 В: WET, EFB, AGM, GEL'), s('cca', '100–2000 CCA; 30–200 А·год'), s('volt', '12 В (батареї), 12 і 24 В (системи зарядки)'), s('tests', 'SOH, SOC, CCA, внутрішній опір, стартер, зарядка'), s('display', 'графічний LCD з підсвіткою'), s('size', '145 × 75 × 25 мм, 540 г'),
+    s('vmeas', '7–30 В DC', 'Діапазон напруги'), s('cable', '120 см', 'Довжина кабелю'), s('temp', '−18…+70 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'MICRO-200 Pro — недорогий тестер свинцево-кислотних акумуляторів 12 В (WET, EFB, AGM, GEL): показує SOH, SOC, пусковий струм від 100 до 2000 CCA і внутрішній опір, перевіряє стартер і зарядку в системах 12 і 24 В. Наприкінці тесту дає висновок: батарея справна чи її пора замінити. Підключається до ПК.',
+    useCases: uses('Швидка перевірка акумулятора на СТО і в магазині', 'Діагностика стартера і генератора', 'Перевірка батарей перед зимою'),
+    kit: 'Тестер; кабель USB A – mini USB B; інструкція.',
+    expertNote: note('Гарантований діапазон 100–2000 CCA. Літієві батареї цей тестер не перевіряє, для них є Micro 500.'),
+    faq: [
+      { question: 'Чи перевіряє літієві батареї?', answer: 'Ні, лише свинцево-кислотні WET, EFB, AGM і GEL. Для Li-ion і LiFePO4 беріть Micro 500.' },
+      { question: 'Чи підключається до комп’ютера?', answer: 'Так, кабелем USB з комплекту.' },
+    ],
+  },
+})
+const cv422 = await prod({
+  title: 'Реєструючий калібратор CV-422 PRO з HART-модемом, 4–20 мА, термопари, RTD', category: calCat.id, promId: 579735372, price: 21000, availability: 'in_stock',
+  image: 'https://images.prom.ua/7818346174_reyestruyuchij-kalibrator-cv-422.jpg',
+  specs: [s('igen', '0–24 мА, 0,05 %'), s('ugen', '0–12 В, 0,05 %; −10…110 мВ'), s('acc', '0,05 % (струм, напруга)'), s('meas', 'струм 0–24 мА, напруга −4…30 В, мВ, частота, ШІМ, термопари, Pt100, Cu50'), s('loop', '24 В'), s('power', 'вбудований акумулятор 18650'), s('size', 'до 500 г з приладдям'),
+    s('tc', 'S, B, E, K, R, J, T, N, WRE/25, WRE/26', 'Термопари'), s('rtd', 'Pt100 −199…650 °C, Cu50 −50…150 °C', 'Термоопори'), s('pulse', '0–9999 Гц', 'Імпульси'), s('rec', '20 000 значень', 'Реєстратор'), s('iface', 'USB, RS-485, Modbus, HART-модем', 'Інтерфейси')],
+  extra: {
+    shortAnswer: 'CV-422 PRO — багатофункціональний калібратор-реєстратор для КВПіА: генерує і вимірює струм 0–24 мА і напругу 0–12 В з точністю 0,05 %, імітує і вимірює термопари 10 типів, Pt100 і Cu50, частоту і ШІМ, живить петлю 24 В і має HART-модем. Реєстратор на 20 000 значень, USB, RS-485 і Modbus.',
+    useCases: uses('Повірка і налаштування датчиків 4–20 мА, у тому числі HART', 'Імітація термопар і термоопорів для перевірки вторинних приладів', 'Запис сигналу за часом для пошуку нестабільності', 'Перевірка частотних і ШІМ-входів контролерів'),
+    expertNote: note('Ми вказуємо підтверджені діапазони: 0–400 Ом і Pt100. Чи підтримує прилад 4000 Ом і Pt1000, уточніть у менеджера.'),
+    faq: [
+      { question: 'Чи працює з HART-датчиками?', answer: 'Так, у калібраторі є HART-модем.' },
+      { question: 'Чим відрізняється від CV-420 Pro?', answer: 'CV-422 PRO додає термопари, термоопори, частоту, ШІМ, реєстратор і HART, а точність по струму 0,05 % замість 0,1 %.' },
+    ],
+  },
+})
+const prova100 = await prod({
+  title: 'Калібратор петлі струму Prova-100, 4–20 мА, 0,025 %', category: calCat.id, brand: prova.id, promId: 579740704, price: 12000, availability: 'on_order', leadTimeDays: 30,
+  image: 'https://images.prom.ua/7730273962_kalibrator-signaliv-prova-100.jpg',
+  specs: [s('igen', '4–20 мА; на вибір 0–20 або 0–24 мА'), s('ugen', '0–24 В'), s('acc', '0,025 %'), s('loop', '24 В, навантаження до 1 кОм')],
+  extra: {
+    shortAnswer: 'Prova-100 — компактний тайванський калібратор петлі струму 4–20 мА (на вибір 0–20 або 0–24 мА) з базовою похибкою 0,025 %. Задає значення у відсотках шкали з кроком вгору і вниз, має автоматичний крок, автозміну і звукову тривогу при обриві петлі. Вихід напруги 0–24 В.',
+    useCases: uses('Перевірка аналогових входів ПЛК і вторинних приладів', 'Покрокова перевірка шкали у відсотках', 'Пошук обриву петлі за звуковою тривогою'),
+    expertNote: note('Prova-100 зручний, коли треба швидко пройти шкалу 0, 25, 50, 75, 100 %: значення задаються у відсотках. Точність 0,025 % вища, ніж у CV-420 Pro.'),
+    faq: [
+      { question: 'Яка точність?', answer: 'Базова похибка 0,025 %.' },
+      { question: 'Хто виробник?', answer: 'Prova, Тайвань. Гарантія 12 місяців.' },
+    ],
+  },
+})
+const th2822a = await prod({
+  title: 'RLC-метр Tonghui TH2822A, 100 Гц–10 кГц, USB', category: rlcCat.id, brand: tonghui.id, promId: 1109107506, price: 8500, availability: 'on_order', leadTimeDays: 25,
+  image: 'https://images.prom.ua/2155229888_vimiryuvach-rlc-th2822a.jpg',
+  specs: [s('freq', '100 Гц, 120 Гц, 1 кГц, 10 кГц'), s('c', '4 пФ–20 мФ'), s('l', '4 мкГн–1000 Гн'), s('r', '0,4 мОм–10 МОм'), s('extra', 'D, Q, θ, Z, ESR'),
+    s('level', '600 мВ rms', 'Рівень тестового сигналу'), s('iface', 'USB', 'Інтерфейс')],
+  extra: {
+    shortAnswer: 'Tonghui TH2822A — ручний RLC-метр з тестовими частотами 100 Гц, 120 Гц, 1 кГц і 10 кГц. Вимірює опір від 0,4 мОм до 10 МОм, ємність від 4 пФ до 20 мФ, індуктивність від 4 мкГн до 1000 Гн, а також ESR, Q, D, фазовий кут і імпеданс. Показує два параметри одночасно, має автовизначення і USB.',
+    useCases: uses('Перевірка конденсаторів і ESR у ремонті', 'Вимірювання дроселів і трансформаторів', 'Вхідний контроль компонентів', 'Навчальні лабораторії'),
+    expertNote: note('Найвища тестова частота 10 кГц. Для ESR конденсаторів імпульсних блоків живлення, які працюють на десятках кілогерц, краще DE-5000 зі 100 кГц.'),
+    faq: [
+      { question: 'Чим відрізняється від DE-5000?', answer: 'TH2822A дешевший і має USB, але максимальна частота 10 кГц. DE-5000 міряє до 100 кГц.' },
+      { question: 'Чи показує два параметри одночасно?', answer: 'Так, наприклад ємність і ESR.' },
+    ],
+  },
+})
+const bvp1560 = await prod({
+  title: 'Джерело живлення BVP 15 В, 60 А, 900 Вт', category: psuCat.id, promId: 579678906, price: 20000, availability: 'in_stock',
+  image: 'https://images.prom.ua/7764416264_dzherelo-zhivlennya-bvp.jpg',
+  specs: [s('v', '1–15 В'), s('i', '0,6–60 А'), s('p', '900 Вт'), s('ripple', '33 мВ rms, 400 мВ пік'), s('res', '0,05 В до 10 В, 0,1 В вище; 0,1 А'), s('display', 'два цифрові індикатори'), s('size', '225 × 115 × 235 мм, 2,8 кг'),
+    s('mode', 'безперервний, цілодобово', 'Режим роботи'), s('mains', '198–242 В, 50 Гц', 'Живлення від мережі'), s('eff', 'не менше 85 %', 'ККД'), s('stab', '0,01 % при зміні мережі ±10 %', 'Нестабільність')],
+  extra: {
+    shortAnswer: 'BVP 15 В 60 А — потужне джерело живлення на 900 Вт для низьковольтних навантажень з великим струмом: напруга 1–15 В, струм 0,6–60 А, стабілізація напруги або струму, цілодобова робота на повній потужності. Пульсації 33 мВ rms, ККД не менше 85 %, металевий корпус.',
+    useCases: uses('Живлення потужних радіостанцій і підсилювачів 12 В', 'Заряд і тренування стартерних акумуляторів 12 В', 'Живлення автомобільної електроніки на стенді', 'Гальваніка й інші процеси з великим струмом'),
+    expertNote: note('Цей BVP дає вдвічі більший струм, ніж BVP 30 В 30 А, але лише до 15 В. Для обладнання 12 В він кращий, для 24 В потрібна модель на 30 В.'),
+    faq: [
+      { question: 'Чи підходить для обладнання 24 В?', answer: 'Ні, максимум 15 В. Для 24 В беріть BVP 30 В 30 А.' },
+      { question: 'Чи можна працювати без перерви?', answer: 'Так, джерело розраховане на цілодобову роботу на повній потужності.' },
+    ],
+  },
+})
+await payload.update({ collection: 'products', id: ab015.id, data: { related: [ab003.id, ab025.id], accessories: [att50.id] } as never })
+await payload.update({ collection: 'products', id: ab023.id, data: { related: [ab003.id, ab015.id], accessories: [att50.id] } as never })
+await payload.update({ collection: 'products', id: att100.id, data: { related: [att50.id, sw102.id], accessories: [v7.id] } as never })
+await payload.update({ collection: 'products', id: attSet.id, data: { related: [att2.id, att6.id], accessories: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: att6.id, data: { related: [att2.id, attSet.id] } as never })
+await payload.update({ collection: 'products', id: adapters.id, data: { related: [attSet.id], accessories: [tiny.id, nano.id] } as never })
+await payload.update({ collection: 'products', id: nano28.id, data: { related: [nanoV2.id, nano.id] } as never })
+await payload.update({ collection: 'products', id: v10vfl.id, data: { related: [v30.id, opm.id] } as never })
+await payload.update({ collection: 'products', id: dvp740.id, data: { related: [er10.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: er10.id, data: { related: [dvp740.id, hpc19.id] } as never })
+await payload.update({ collection: 'products', id: nf300.id, data: { related: [nf820.id, nf826.id], accessories: [opm.id] } as never })
+await payload.update({ collection: 'products', id: nf820.id, data: { related: [alt380.id, nf826.id] } as never })
+await payload.update({ collection: 'products', id: ut210e.id, data: { related: [cv2060.id, ow18.id] } as never })
+await payload.update({ collection: 'products', id: ar3125.id, data: { related: [gm3125.id, mh13.id] } as never })
+await payload.update({ collection: 'products', id: micro500.id, data: { related: [micro200.id], accessories: [ut210e.id] } as never })
+await payload.update({ collection: 'products', id: micro200.id, data: { related: [micro500.id] } as never })
+await payload.update({ collection: 'products', id: cv422.id, data: { related: [cv420.id, prova100.id] } as never })
+await payload.update({ collection: 'products', id: prova100.id, data: { related: [cv420.id, cv422.id] } as never })
+await payload.update({ collection: 'products', id: th2822a.id, data: { related: [de5000.id] } as never })
+await payload.update({ collection: 'products', id: bvp1560.id, data: { related: [bvp.id, spe.id] } as never })
+// --- Партія 3: 30 товарів з AllTest (09.12.2026). Факти: /mnt/project-files/new-store/data/batch3-facts.md ---
+const lnaCat = await cat('Малошумні підсилювачі (LNA)', 'rf', 31,
+  'Малошумний підсилювач (LNA) піднімає слабкий сигнал перед аналізатором спектру, SDR-приймачем чи детектором і майже не додає власного шуму. Він працює на прийом, а не на передачу. Порівнюйте діапазон частот, підсилення, коефіцієнт шуму і живлення.',
+  [f('freq', 'Діапазон частот', CCF), f('gain', 'Підсилення', CC), f('nf', 'Коефіцієнт шуму', C), f('p1db', 'Вихід P1dB / IP3', C), f('supply', 'Живлення', C), f('conn', 'Роз’єми'), f('size', 'Розміри і вага')])
+const filterCat = await cat('ВЧ-фільтри', 'rf', 35,
+  'Смуговий ВЧ-фільтр пропускає сигнал потрібного діапазону і послаблює все поза ним. Його ставлять перед приймачем, детектором або аналізатором, щоб сусідні потужні сигнали не забивали вхід. Обирайте фільтр точно під робочий діапазон.',
+  [f('freq', 'Діапазон', CCF), f('conn', 'Роз’єми', CC), f('imp', 'Імпеданс', C), f('pmax', 'Макс. потужність', C), f('size', 'Розміри')])
+const fiberInstCat = await cat('Інструмент для монтажу оптики', 'fiber', 55,
+  'Ручний інструмент для підготовки оптичного кабелю: слітери для броні й оболонки, стрипери для буфера і лаку волокна, затискачі для конекторів і готові набори монтажника. Від нього залежить, чи не пошкодите ви волокно ще до зварки.',
+  [f('type', 'Тип', CCF), f('range', 'Діаметри', CC), f('material', 'Матеріал', C), f('size', 'Розміри і вага')])
+const cleanCat = await cat('Очищувачі конекторів і мікроскопи', 'fiber', 56,
+  'Брудний торець конектора дає зайві втрати і відбиття, а під потужним сигналом може пригоріти. Очищувач знімає пил і жир з торця за один рух, а мікроскоп показує, чи торець справді чистий і не подряпаний.',
+  [f('type', 'Тип', CCF), f('compat', 'Конектори і ферули', CC), f('resource', 'Ресурс', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const earthCat = await cat('Вимірювачі опору заземлення', 'electrical', 65,
+  'Вимірювач опору заземлення перевіряє контур заземлення будинку, щита, опори чи блискавкозахисту за допомогою допоміжних електродів, забитих у ґрунт. Порівнюйте діапазон опору, схему підключення (2, 3 чи 4 проводи) і що ще вміє прилад.',
+  [f('rrange', 'Діапазон опору', CC), f('wires', 'Схема вимірювання', CCF), f('volt', 'Вимірювання напруги', C), f('acc', 'Точність', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const phaseCat = await cat('Тестери чергування фаз', 'electrical', 67,
+  'Тестер чергування фаз показує, в якому порядку йдуть фази L1, L2, L3 у трифазній мережі. Це треба знати перед підключенням двигуна, насоса чи компресора, щоб він не закрутився в інший бік. Безконтактні моделі працюють без зняття ізоляції.',
+  [f('method', 'Спосіб підключення', CCF), f('volt', 'Напруга', CC), f('cat', 'Категорія безпеки', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const leadsCat = await cat('Вимірювальні проводи і щупи', 'electrical', 71,
+  'Щупи і проводи — частина безпеки мультиметра. Категорія CAT і струм щупів мають бути не нижчими, ніж у приладу. Порівнюйте категорію безпеки, допустимий струм і довжину відкритого наконечника.',
+  [f('cat', 'Категорія безпеки', CCF), f('current', 'Струм', CC), f('tip', 'Наконечник', C), f('temp', 'Умови роботи')])
+const kvCat = await cat('Кіловольтметри і високовольтні пробники', 'electrical', 73,
+  'Високовольтний пробник (дільник напруги) зменшує напругу в тисячу разів, і її можна виміряти звичайним мультиметром. Так перевіряють високовольтні блоки, випробувальні установки і кінескопну техніку. Дивіться на максимальну напругу, коефіцієнт ділення і точність.',
+  [f('vdc', 'Постійна напруга', CCF), f('vac', 'Змінна напруга', CC), f('ratio', 'Коефіцієнт ділення', C), f('acc', 'Точність', C), f('rin', 'Вхідний опір'), f('size', 'Розміри')])
+const teslaCat = await cat('Тесламетри', 'other', 79,
+  'Тесламетр (гаусметр) вимірює магнітну індукцію постійних магнітів, електромагнітів, двигунів і магнітних сепараторів. Порівнюйте діапазон у мілітеслах, роздільну здатність, точність і тип датчика Холла.',
+  [f('range', 'Діапазон', CCF), f('res', 'Роздільна здатність', CC), f('acc', 'Точність', C), f('probe', 'Датчик', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const duoyi = await brand('DUOYI', 'Китай')
+const pintek = await brand('Pintek', 'Тайвань')
+const comptyco = await brand('COMPTYCO', 'Китай')
+
+const lna = await prod({
+  title: 'Малошумний підсилювач TQP3M9037 LNA, 0,1–6000 МГц, 20 dB', category: lnaCat.id, promId: 1887232325, price: 1100, availability: 'in_stock',
+  specs: [s('freq', '0,1–6000 МГц'), s('gain', '20 dB'), s('nf', 'не вказано'), s('p1db', 'OIP3 +35 dBm; CW до +22 dBm'), s('supply', '5 В, 70 мА; версія з акумулятором або без'), s('conn', 'SMA-F, вхід і вихід, 50 Ом'), s('size', 'металевий корпус'), s('usb', 'Micro USB', 'Порт живлення')],
+  extra: {
+    shortAnswer: 'TQP3M9037 LNA — малошумний підсилювач на прийом для діапазону від 0,1 до 6000 МГц з підсиленням 20 dB. Висока лінійність (OIP3 +35 dBm) дозволяє працювати поряд із сильними сигналами. Живлення 5 В, 70 мА, роз’єми SMA-F, металевий корпус. Буває у версії з вбудованим акумулятором і без нього.',
+    useCases: uses('Підсилення слабкого сигналу перед аналізатором спектру tinySA чи SDR-приймачем', 'Збільшення чутливості детектора дронів', 'Прийом слабких сигналів у лабораторії та на виїзді'),
+    kit: 'Підсилювач TQP3M9037 LNA — 1 шт. Версію з акумулятором чи без уточнюйте при замовленні.',
+    expertNote: note('Це підсилювач на прийом. Не подавайте на його вхід сигнал передавача: безперервна хвиля понад +22 dBm на виході вже межа. Перед аналізатором ставте LNA лише тоді, коли сигнал справді слабкий, інакше перевантажите вхід приладу.'),
+    faq: [
+      { question: 'Чи можна ставити LNA після передавача?', answer: 'Ні. Це підсилювач для прийому слабкого сигналу. Для передачі потрібні підсилювачі потужності.' },
+      { question: 'Яким кабелем живити?', answer: 'Через порт Micro USB від 5 В. Версію з акумулятором заряджають від того ж порту.' },
+    ],
+  },
+})
+const lna20 = await prod({
+  title: 'Підсилювач сигналу 20DB-C, 10 МГц–6 ГГц, 20 dB, живлення USB Type-C', category: lnaCat.id, promId: 1920230030, price: 990, availability: 'in_stock',
+  specs: [s('freq', '10 МГц–6 ГГц'), s('gain', '20 dB'), s('nf', '5 dB'), s('p1db', 'P1dB 10 dBm на 2 ГГц'), s('supply', 'USB Type-C, менше 80 мА'), s('conn', 'SMA-мама, 50 Ом'), s('size', '45 × 30 × 14 мм без роз’ємів, 66 г з кабелем')],
+  extra: {
+    shortAnswer: 'Підсилювач 20DB-C — недорогий широкосмуговий підсилювач на прийом від 10 МГц до 6 ГГц з підсиленням 20 dB і коефіцієнтом шуму 5 dB. Живиться від USB Type-C, споживає менше 80 мА, важить 66 г разом з кабелем. Роз’єми SMA-мама, 50 Ом.',
+    useCases: uses('Підсилення сигналу антени перед аналізатором спектру або SDR', 'Підвищення чутливості саморобного детектора дронів', 'Навчальні та лабораторні досліди з ВЧ-трактом'),
+    kit: 'Підсилювач 20 dB — 1 шт.; кабель живлення USB Type-C — 1 шт.',
+    expertNote: note('Живлення від USB Type-C, кабель є в комплекті. P1dB на 2 ГГц становить 10 dBm.'),
+    faq: [
+      { question: 'Чим відрізняється від TQP3M9037?', answer: '20DB-C дешевший і живиться від Type-C. TQP3M9037 починає з 0,1 МГц і має вищу лінійність (OIP3 +35 dBm).' },
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Так, робочий діапазон до 6 ГГц.' },
+    ],
+  },
+})
+const flt58 = await prod({
+  title: 'Смуговий фільтр ALT-F 5,8 ГГц, SMA', category: filterCat.id, brand: alt.id, promId: 2104598090, price: 900, availability: 'in_stock',
+  specs: [s('freq', '5,8 ГГц'), s('conn', 'SMA-мама, обидва боки'), s('imp', '50 Ом'), s('pmax', 'не вказано'), s('size', '45 × 25 × 12 мм')],
+  extra: {
+    shortAnswer: 'ALT-F 5,8 ГГц — смуговий фільтр на діапазон 5,8 ГГц з роз’ємами SMA-мама і імпедансом 50 Ом. Пропускає сигнал 5,8 ГГц і послаблює інші, тож приймач, детектор або аналізатор не перевантажується сусідніми потужними сигналами. Розміри 45 × 25 × 12 мм.',
+    useCases: uses('Захист входу приймача 5,8 ГГц від сигналів 2,4 ГГц та інших діапазонів', 'Детектори дронів і аналізатори спектру, що працюють поряд з передавачами', 'Чистіший відеоприйом на 5,8 ГГц'),
+    kit: 'Фільтр ALT-F 5,8 ГГц — 1 шт.',
+    expertNote: note('Ширина смуги, втрати і подавлення для цього фільтра не нормуються. Перед тим як ставити фільтр у критичний тракт, виміряйте його АЧХ на VNA, наприклад NanoVNA-F V3: побачите реальну смугу і втрати.'),
+    faq: [
+      { question: 'Чи можна ставити фільтр після передавача?', answer: 'Ні. Допустима потужність не нормується, фільтр призначений для приймального тракту.' },
+      { question: 'Яка ціна від 10 штук?', answer: 'Оптова ціна 800 грн за штуку від 10 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const ab019 = await prod({
+  title: 'Підсилювач EDUP EP-AB019, 5,8 ГГц, 4 Вт', category: ampCat.id, brand: edup.id, promId: 2139111094, price: 3200, availability: 'in_stock',
+  specs: [s('freq', '5725–5850 МГц'), s('pout', '36 (4 Вт)'), s('gain', 'TX 19 ± 1 dB, RX 15 ± 1 dB'), s('supply', '5–16 В, гніздо 2,5 × 0,7 мм'), s('input', '3…20'), s('nf', 'менше 3 dB'), s('channels', '1'),
+    s('conn', 'вхід SMA-female, вихід RP-SMA', 'Роз’єми'), s('current', '485 мА при 28 dBm, 12 В', 'Струм споживання'), s('evm', '3 % при 28 dBm, 802.11a 54 Мбіт/с', 'EVM'), s('switch', 'менше 1 мкс', 'Перемикання TX/RX'), s('temp', '−30…+70 °C', 'Робоча температура'), s('size', '65 × 35 × 13 мм, 60 г, алюміній', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB019 — компактний двонаправлений підсилювач на 5,8 ГГц з вихідною потужністю до 36 dBm (4 Вт). Підсилює передачу на 19 dB і прийом на 15 dB, коефіцієнт шуму менше 3 dB, живлення 5–16 В, вага 60 г. У комплекті антена, перехідники і адаптер живлення 12 В.',
+    useCases: uses('Збільшення дальності відеолінку 5,8 ГГц', 'Підсилення Wi-Fi 5 ГГц для мосту або точки доступу', 'Стенд для перевірки приймачів і антен на 5,8 ГГц'),
+    kit: 'Підсилювач 5,8 ГГц 4 Вт — 1 шт.; набір перехідників — 5 шт.; антена 5 dB — 1 шт.; адаптер живлення 12 В, 1 А — 1 шт.; коробка.',
+    expertNote: note('Вихід 36 dBm підсилювач дає при вхідному сигналі 17–18 dBm. Якщо на вході 3–5 dBm, на виході буде помітно менше. Перед польовим застосуванням перевірте реальну потужність через атенюатор і ALT RF Power Meter V7.'),
+    faq: [
+      { question: 'Чи працює на 2,4 ГГц?', answer: 'Ні, лише 5725–5850 МГц. Для 2,4 ГГц є EP-AB018 і EP-AB003.' },
+      { question: 'Чи є блок живлення в комплекті?', answer: 'Так, адаптер 12 В, 1 А.' },
+    ],
+  },
+})
+const ab018 = await prod({
+  title: 'Підсилювач EDUP EP-AB018, 2,4 ГГц, 4 Вт', category: ampCat.id, brand: edup.id, promId: 2186449923, price: 2650, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('freq', '2400–2500 МГц'), s('pout', '36 (4 Вт)'), s('gain', 'TX 19 ± 1 dB, RX 15 ± 1 dB'), s('supply', '5–16 В, гніздо 2,5 × 0,7 мм'), s('input', '3…20'), s('nf', 'менше 3 dB'), s('channels', '1'),
+    s('conn', 'вхід SMA-female, вихід RP-SMA', 'Роз’єми'), s('current', '485 мА при 28 dBm, 12 В', 'Струм споживання'), s('switch', 'менше 1 мкс', 'Перемикання TX/RX'), s('temp', '−30…+70 °C', 'Робоча температура'), s('size', '65 × 35 × 13 мм, 60 г, алюміній', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'EDUP EP-AB018 — компактний двонаправлений підсилювач на 2,4 ГГц з вихідною потужністю до 36 dBm (4 Вт). Підсилює передачу на 19 dB і прийом на 15 dB, коефіцієнт шуму менше 3 dB, живлення 5–16 В, вага 60 г. Корпус такий самий, як у 5,8-гігагерцевого EP-AB019.',
+    useCases: uses('Збільшення дальності каналу керування 2,4 ГГц', 'Підсилення Wi-Fi 2,4 ГГц на дачі, складі чи віддаленому об’єкті', 'Тестовий стенд для приймачів 2,4 ГГц'),
+    kit: 'Підсилювач, перехідники (5 шт.), антена 5 dB, адаптер живлення 12 В, 1 А. Склад комплекту уточнить менеджер.',
+    expertNote: note('Робочий діапазон 2400–2500 МГц (2,4 ГГц). Для 5,8 ГГц дивіться EP-AB019. Товар під замовлення.'),
+    faq: [
+      { question: 'Чим відрізняється від EP-AB003?', answer: 'Обидва на 2,4 ГГц. EP-AB018 компактніший (65 × 35 × 13 мм, 60 г).' },
+      { question: 'Коли буде в наявності?', answer: 'Відправка з 8 січня 2027 року.' },
+    ],
+  },
+})
+const alt10w = await prod({
+  title: 'Підсилювач ALT 2,4 ГГц, 10 Вт, однонаправлений', category: ampCat.id, brand: alt.id, promId: 2144107270, price: 4500, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('freq', '2400–2500 МГц'), s('pout', '40 (10 Вт) при вході 0 dBm'), s('gain', 'близько 40 dB (0 dBm → 40 dBm)'), s('supply', 'до 28 В, до 1,2 А'), s('input', '0'), s('channels', '1, лише на передачу'),
+    s('conn', 'SMA-M, SMA-F, 50 Ом', 'Роз’єми'), s('cool', 'потрібне пасивне або примусове охолодження', 'Охолодження'), s('size', '85 × 45 × 41 мм, 95 г', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'ALT 2,4 ГГц 10 Вт — однонаправлений підсилювач потужності на діапазон 2400–2500 МГц: з вхідних 0 dBm (1 мВт) дає до 40 dBm (10 Вт) на виході. Живлення до 28 В, струм до 1,2 А, роз’єми SMA, корпус 85 × 45 × 41 мм. Потребує радіатора або обдуву.',
+    useCases: uses('Підсилення каналу керування 2,4 ГГц на передачу', 'Ретранслятори та тестові системи', 'Лабораторні випробування антен і приймачів 2,4 ГГц'),
+    kit: 'Підсилювач ALT 2,4 ГГц 10 Вт — 1 шт.',
+    expertNote: note('Підсилювач працює лише в один бік: на передачу. Для двостороннього зв’язку він не підходить. Режим тестування: живлення 25 В, вхід 0 dBm, вихід 40 dBm. Без охолодження на повній потужності він перегріється.'),
+    faq: [
+      { question: 'Чи можна підключити до Wi-Fi роутера?', answer: 'Ні. Wi-Fi потребує двонаправленого підсилювача, а цей працює лише на передачу.' },
+      { question: 'Яке живлення потрібне?', answer: 'До 28 В і до 1,2 А. Тестовий режим — 25 В.' },
+    ],
+  },
+})
+const acs2 = await prod({
+  title: 'Слітер ACS-2 для бронованого кабелю, Ø 4–10 мм', category: fiberInstCat.id, promId: 928514499, price: 2800, availability: 'in_stock',
+  specs: [s('type', 'поздовжній слітер оболонки і броні'), s('range', 'зовнішній діаметр кабелю 4–10 мм'), s('material', 'анодований алюміній і сталь'), s('size', 'не вказано'), s('blade', 'CB 251-K, p/n 37884, змінне; поворот на 90°, регульована глибина', 'Лезо')],
+  extra: {
+    shortAnswer: 'ACS-2 (Armored Cable Slitter) — інструмент для поздовжнього розрізання поліетиленової оболонки разом з бронею оптичного кабелю діаметром 4–10 мм за один прохід. Лезо змінне і повертається на 90° для кільцевого надрізу, глибина регулюється, кабель протягується роликами. Корпус з алюмінію і сталі.',
+    useCases: uses('Розділка кінця бронованого оптичного кабелю перед муфтою', 'Вікно в середині кабелю для відгалуження', 'Зняття оболонки або екрана з неоптичних кабелів'),
+    kit: 'Слітер ACS-2 — 1 шт.',
+    expertNote: note('Перед роботою виставте глибину леза на обрізку того самого кабелю. Зайва глибина ріже модулі з волокном, недостатня змушує тягнути інструмент з зусиллям.'),
+    faq: [
+      { question: 'Яку товщину кабелю приймає?', answer: 'Зовнішній діаметр від 4 до 10 мм. Для товщих кабелів, до 28,6 мм, є слітер ACS.' },
+      { question: 'Чи можна замінити лезо?', answer: 'Так, лезо CB 251-K, p/n 37884, змінне.' },
+    ],
+  },
+})
+const acs = await prod({
+  title: 'Слітер ACS для бронованого кабелю, Ø 8–28,6 мм', category: fiberInstCat.id, promId: 932188669, price: 2800, availability: 'in_stock',
+  specs: [s('type', 'поздовжній слітер оболонки і броні'), s('range', 'зовнішній діаметр кабелю 8–28,6 мм'), s('material', 'анодований алюміній і сталь'), s('size', 'не вказано'), s('blade', 'глибина до 5,5 мм, поворот на 90°', 'Лезо')],
+  extra: {
+    shortAnswer: 'ACS (Armored Cable Slitter) — слітер для поздовжнього розрізання броньованої оболонки оптичних кабелів діаметром 8–28,6 мм. За один прохід ріже поліетиленову оболонку і гофровану броню з міді, сталі або алюмінію. Глибина леза регулюється до 5,5 мм, лезо повертається на 90° для кільцевого надрізу.',
+    useCases: uses('Розділка магістральних броньованих кабелів типу Central Tube і Stranded Loose Tube', 'Вікно в середині кабелю для відгалуження без розрізання модулів', 'Зняття оболонки і обплетення з товстих неоптичних кабелів'),
+    kit: 'Слітер ACS — 1 шт.',
+    expertNote: note('ACS і ACS-2 відрізняються діапазоном діаметрів. ACS-2 для тонких кабелів 4–10 мм, ACS для товстих 8–28,6 мм. Якщо працюєте з обома, беріть обидва: тонкий кабель у великому слітері погано тримається.'),
+    faq: [
+      { question: 'Чи ріже сталеву броню?', answer: 'Так, він ріже гофровану броню з міді, сталі або алюмінію.' },
+      { question: 'Яка максимальна глибина різу?', answer: 'До 5,5 мм.' },
+    ],
+  },
+})
+const opt350 = await prod({
+  title: 'Комплект для тестування ВОЛС OPT 350 OPM/OLS: вимірювач і джерело', category: fiberTestCat.id, promId: 1132499296, price: 25000, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('type', 'вимірювач потужності + джерело випромінювання'), s('wl', 'вимірювач 850, 1300, 1310, 1490, 1550, 1625 нм; джерело MM 850/1300, SM 1310/1490/1550 нм'), s('prange', '−70…+10 dBm'), s('vfl', 'окремий VFL 10 мВт у комплекті'), s('connector', 'FC, SC, ST'), s('power', '2 × AA; вимірювач понад 160 год, джерело понад 40 год'), s('size', '140 × 62 × 32 мм, 174 г кожен'),
+    s('acc', '0,2 dB / 2 %; роздільна здатність 0,01 dB', 'Точність'), s('det', 'InGaAs', 'Детектор'), s('pout', 'MM понад −10 dBm, SM понад −6 dBm', 'Потужність джерела'), s('mod', '270 Гц, 1 кГц, 2 кГц', 'Модуляція')],
+  extra: {
+    shortAnswer: 'OPT 350 OPM/OLS — комплект з вимірювача оптичної потужності і джерела випромінювання для вимірювання загасання одномодових і багатомодових ВОЛС. Вимірювач з детектором InGaAs працює від −70 до +10 dBm на шести довжинах хвиль, джерело дає 850/1300 нм (MM) і 1310/1490/1550 нм (SM). У комплекті адаптери FC, SC, ST і VFL 10 мВт.',
+    useCases: uses('Вимірювання загасання лінії після будівництва і для паспорта траси', 'Перевірка рівня сигналу PON і магістральних ліній', 'Пошук поганих зварок і конекторів у парі з VFL'),
+    kit: 'Вимірювач OPT 350 OPM — 1 шт.; джерело OPT 350 OLS — 1 шт.; адаптери SC, ST, FC — по 1 шт.; мережеві адаптери з кабелями — 2 комплекти; батареї AA — 4 шт.; кейси — 2 шт.; сумка — 1 шт.; візуалізатор 10 мВт — 1 шт.',
+    expertNote: note('Діапазон вимірювача −70…+10 dBm. Для PON-мереж з потужним відеосигналом уточніть у менеджера, чи вистачить верхньої межі.'),
+    faq: [
+      { question: 'Чи можна користуватися вимірювачем без джерела?', answer: 'Так. Окремо вимірювач показує потужність сигналу в лінії, а джерело дає еталонний сигнал для вимірювання загасання.' },
+      { question: 'Чи підходить для багатомодових ліній?', answer: 'Так, джерело має 850 і 1300 нм для MM-волокна.' },
+    ],
+  },
+})
+const altrc = await prod({
+  title: 'Затискач для оптичних конекторів ALT RC', category: fiberInstCat.id, brand: alt.id, promId: 1524882036, price: 1000, availability: 'in_stock',
+  specs: [s('type', 'затискач для виймання конекторів'), s('range', 'не вказано'), s('material', 'не вказано'), s('size', 'не вказано')],
+  extra: {
+    shortAnswer: 'ALT RC — затискач для виймання і встановлення оптичних конекторів у щільних патч-панелях і кросах, де пальцями до конектора не дістати. Простий у конструкції і використанні. Це доступна заміна дорожчим затискачам Jonard FCT-100 і Miller IET.',
+    useCases: uses('Виймання конекторів у щільних оптичних кросах і патч-панелях', 'Заміна патч-кордів у шафі без ризику зачепити сусідні', 'Обслуговування обладнання з тісно розташованими портами'),
+    kit: 'Затискач ALT RC — 1 шт.',
+    expertNote: note('Беріть конектор затискачем за корпус, а не за кабель. Тягнути патч-корд за кабель у щільній панелі — найчастіша причина зламаних фіксаторів і пошкоджених ферул.'),
+    faq: [
+      { question: 'Для яких конекторів підходить?', answer: 'Сумісність з конкретними конекторами уточніть у менеджера під свої порти.' },
+    ],
+  },
+})
+const cfs3 = await prod({
+  title: 'Оптичний стрипер CFS-3, три отвори: 250 мкм, 900 мкм, 2–3 мм', category: fiberInstCat.id, promId: 1615985672, price: 450, availability: 'in_stock',
+  specs: [s('type', 'стрипер для волокна, 3 отвори'), s('range', '250 → 125 мкм; буфер 900 мкм; оболонка 2–3 мм'), s('material', 'не вказано, вбудована пружина'), s('size', '0,12 кг')],
+  extra: {
+    shortAnswer: 'CFS-3 — триступеневий оптичний стрипер: перший отвір знімає оболонку 2–3 мм, другий буфер 900 мкм, третій лаковий шар 250 мкм з волокна 125 мкм. Вбудована пружина розкриває ручки після кожного руху. Вага 0,12 кг. Базовий інструмент монтажника оптики.',
+    useCases: uses('Підготовка волокна до сколу і зварки', 'Монтаж фаст-конекторів FTTH', 'Розділка патч-кордів і пігтейлів'),
+    kit: 'Стрипер CFS-3 — 1 шт.',
+    expertNote: note('Вага 0,12 кг. Тримайте стрипер перпендикулярно волокну і знімайте лак плавно: перекіс ламає волокно.'),
+    faq: [
+      { question: 'Чим відрізняється від VCFS-33?', answer: 'Обидва мають однакові три отвори. VCFS-33 виробництва COMPTYCO.' },
+    ],
+  },
+})
+const vcfs33 = await prod({
+  title: 'Оптичний стрипер COMPTYCO VCFS-33, три отвори', category: fiberInstCat.id, brand: comptyco.id, promId: 3178442033, price: 480, availability: 'in_stock',
+  specs: [s('type', 'стрипер для волокна, 3 отвори'), s('range', '250 → 125 мкм; буфер 900 мкм; оболонка 2–3 мм'), s('material', 'не вказано, вбудована пружина'), s('size', '0,12 кг')],
+  extra: {
+    shortAnswer: 'COMPTYCO VCFS-33 — триступеневий стрипер для оптики: знімає оболонку 2–3 мм, буфер 900 мкм і лак 250 мкм з волокна 125 мкм. Пружина повертає ручки в робоче положення. Вага 0,12 кг. Від 5 штук діє оптова ціна.',
+    useCases: uses('Щоденна розділка волокна перед сколюванням', 'Комплектація наборів монтажників і бригад', 'Монтаж конекторів і пігтейлів'),
+    kit: 'Стрипер VCFS-33 — 1 шт.',
+    expertNote: note('Вага 0,12 кг. Чистіть отвори щіточкою від залишків лаку, інакше стрипер починає дряпати волокно.'),
+    faq: [
+      { question: 'Яка оптова ціна?', answer: 'Ціна 430 грн за штуку від 5 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const cq1 = await prod({
+  title: 'Очищувач оптичних конекторів CQ-1, понад 500 очищень', category: cleanCat.id, promId: 1673990185, price: 800, availability: 'in_stock',
+  specs: [s('type', 'касетний очищувач конекторів'), s('compat', 'PC/APC: FC, SC, LC, ST, MU, D4, DIN'), s('resource', 'понад 500 очищень, змінна стрічка'), s('power', 'не потрібне'), s('size', '125 × 35 × 85 мм'), s('temp', '−10…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'CQ-1 — касетний очищувач торців оптичних конекторів: один рух важеля відкриває чистий відрізок стрічки, по якому проводять торцем. Підходить для FC, SC, LC, ST, MU, D4 і DIN з поліруванням PC і APC. Ресурс понад 500 очищень, стрічку можна замінити.',
+    useCases: uses('Чистка конекторів перед вимірюванням OTDR і тестером', 'Обслуговування патч-панелей і кросів', 'Чистка пігтейлів перед підключенням до обладнання'),
+    kit: 'Очищувач CQ-1 — 1 шт. Змінна стрічка продається окремо.',
+    expertNote: note('Проводьте торцем по стрічці в одному напрямку, без кругових рухів і без повторного проходу по тому самому місцю. APC-конектор тримайте під його кутом, інакше чиститиметься лише край торця.'),
+    faq: [
+      { question: 'Чи чистить порти в обладнанні?', answer: 'Ні, CQ-1 чистить торець конектора. Для портів і адаптерів потрібен ручковий очищувач, наприклад ALT OC 2,5.' },
+    ],
+  },
+})
+const oc25 = await prod({
+  title: 'Очищувач конекторів і портів ALT OC 2,5 (FC, SC, ST), 800 циклів', category: cleanCat.id, brand: alt.id, promId: 1674081370, price: 800, availability: 'in_stock',
+  specs: [s('type', 'ручковий очищувач (one-click)'), s('compat', 'FC, SC, ST; ферули 2,5 мм; конектори і порти'), s('resource', '800 циклів'), s('power', 'не потрібне'), s('size', '20 г'), s('temp', '−10…+50 °C; зберігання −30…+70 °C', 'Температура')],
+  extra: {
+    shortAnswer: 'ALT OC 2,5 — ручковий очищувач для конекторів і портів з ферулою 2,5 мм: FC, SC, ST. Вставляєте наконечник у адаптер або на конектор, натискаєте, і стрічка всередині прокручується по торцю. Ресурс 800 циклів, вага 20 г.',
+    useCases: uses('Чистка портів OTDR, тестерів і медіаконвертерів без розбирання', 'Чистка конекторів у патч-панелі прямо через адаптер', 'Швидка чистка перед кожним підключенням на виїзді'),
+    kit: 'Очищувач ALT OC 2,5 — 1 шт.',
+    expertNote: note('Ручковий очищувач єдиний спосіб нормально почистити ферулу всередині порту приладу. Чистіть порт OTDR перед кожною сесією вимірювань: брудний порт дає велику мертву зону і «сходинку» на початку траси.'),
+    faq: [
+      { question: 'Чи підходить для LC?', answer: 'Ні, ALT OC 2,5 для ферул 2,5 мм: FC, SC, ST. LC має ферулу 1,25 мм.' },
+    ],
+  },
+})
+const nioz = await prod({
+  title: 'Набір інструментів оптика-зварювальника НІОЗ-1М, 17 позицій', category: fiberInstCat.id, promId: 1763467792, price: 7200, availability: 'in_stock',
+  specs: [s('type', 'набір монтажника оптики в кейсі'), s('range', 'сколювач, вимірювач потужності, VFL, стрипери, ножиці, мірні планки'), s('material', 'пластиковий кейс; виробник Україна'), s('size', 'не вказано')],
+  extra: {
+    shortAnswer: 'НІОЗ-1М — український набір монтажника-зварювальника оптики в пластиковому кейсі: сколювач HPC-19, вимірювач оптичної потужності −70…+3/10 dB з адаптерами SC і FC, візуалізатор 10 мВт, чотири стрипери, ножиці для кевлару, мірні планки для FTTH, палички для чистки ферул і дозатор спирту.',
+    useCases: uses('Укомплектування нового монтажника або бригади одним набором', 'Будівництво і ремонт ліній FTTH', 'Монтаж муфт і кросів з подальшою перевіркою рівня сигналу'),
+    kit: 'Сколювач HPC-19; вимірювач потужності −70…+3/10 dB з перехідниками; візуалізатор 10 мВт; стрипер 0,6–2,6 мм; стрипер CFS-2; ножиці для кевлару; стрипер для FTTN; палички для ферул 2,5 мм; мірна планка-стрипер; мірна планка FTTH HC-03; міністрипер; дозатор спирту; ключі для сколювача і стрипера; стрипер 4/28; адаптер FTTN; кейс для дрібниць; кейс для перенесення.',
+    expertNote: note('Набір покриває підготовку, сколювання і перевірку, але не зварку: зварювальний апарат купується окремо. Набір також трапляється під назвою НІОС: це той самий набір.'),
+    faq: [
+      { question: 'Чи є в наборі зварювальний апарат?', answer: 'Ні. Набір для підготовки волокна, сколювання і перевірки.' },
+      { question: 'Чи дешевше від двох наборів?', answer: 'Ціна 6500 грн за набір від 2 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const topt400 = await prod({
+  title: 'Оптичний мікроскоп TOPT-400 для перевірки конекторів, 400x', category: cleanCat.id, promId: 2657739050, price: 4200, availability: 'in_stock',
+  specs: [s('type', 'оптичний мікроскоп для торців конекторів'), s('compat', 'адаптери 1,25 мм і 2,5 мм'), s('resource', 'збільшення 400x, білий світлодіод'), s('power', '3 × AAA'), s('size', '225 × Ø32 мм, 0,6 кг')],
+  extra: {
+    shortAnswer: 'TOPT-400 — ручний оптичний мікроскоп зі збільшенням 400x для перевірки торців оптичних конекторів. Має підсвітку білим світлодіодом і точне фокусування, живиться від трьох батарейок AAA. У комплекті адаптери для ферул 1,25 мм (LC, MU) і 2,5 мм (SC, FC, ST).',
+    useCases: uses('Перевірка торця конектора після чистки', 'Контроль якості полірування нових конекторів', 'Пошук подряпин і сколів на ферулі перед заміною патч-корду'),
+    kit: 'Мікроскоп TOPT-400 — 1 шт.; адаптер 1,25 мм — 1 шт.; адаптер 2,5 мм — 1 шт.; інструкція (російською) — 1 шт.',
+    expertNote: note('Ніколи не дивіться в мікроскоп на конектор, підключений до активної лінії або джерела. Лазерне випромінювання невидиме і небезпечне для очей. Спершу відключіть лінію або перевірте її вимірювачем потужності.'),
+    faq: [
+      { question: 'Чи підходить для LC?', answer: 'Так, у комплекті адаптер 1,25 мм для LC і MU.' },
+    ],
+  },
+})
+const fc31 = await prod({
+  title: 'Оптичний сколювач FC-31, 48 000 сколів', category: fiberToolsCat.id, promId: 1129459992, price: 2200, availability: 'in_stock',
+  specs: [s('angle', '90° ± 0,5°'), s('len', '8–18 мм'), s('blade', 'до 48 000 сколів'), s('container', 'не вказано'), s('coating', '250–900 мкм; кабель 2 і 3 мм; FTTH 3 × 2 мм'), s('size', '70 × 67 × 51 мм, 0,23 кг')],
+  extra: {
+    shortAnswer: 'FC-31 — сколювач для стандартного волокна 125 мкм у покритті 250–900 мкм, кабелях 2 і 3 мм та FTTH-кабелі 3 × 2 мм. Кут сколу 90° ± 0,5°, довжина сколу 8–18 мм, ресурс ножа до 48 000 сколів. Розміри 70 × 67 × 51 мм, вага 0,23 кг. У комплекті ключі і кейс.',
+    useCases: uses('Підготовка волокна до зварки на магістралі і FTTH', 'Монтаж механічних і фаст-конекторів', 'Робота бригади з великим обсягом зварок'),
+    kit: 'Сколювач FC-31 — 1 шт.; набір ключів для регулювання — 1 шт.; кейс — 1 шт.',
+    expertNote: note('Ресурс 48 000 сколів досягається, якщо вчасно повертати ніж на наступну позицію. Коли скол стає косим або з задирками, спершу почистіть притискні подушки спиртом, а потім поверніть ніж.'),
+    faq: [
+      { question: 'Чим відрізняється від HPC 19?', answer: 'Параметри однакові: 90° ± 0,5°, 48 000 сколів, близько 230 г. Різниця у виробнику і комплекті.' },
+    ],
+  },
+})
+const hpc19n = await prod({
+  title: 'Оптичний сколювач HPC 19, 16 позицій ножа', category: fiberToolsCat.id, promId: 1262294944, price: 2200, availability: 'in_stock',
+  specs: [s('angle', '90° ± 0,5°'), s('len', '8–18 мм'), s('blade', '16 позицій, до 48 000 сколів'), s('container', 'ні (є версія HPC 19C з контейнером)'), s('coating', '250–900 мкм; кабель до 3 мм; FTTH 3 × 2 мм'), s('size', '70 × 70 × 50 мм, 230 г')],
+  extra: {
+    shortAnswer: 'HPC 19 — популярний сколювач для волокна 125 мкм і FTTH у покритті 250–900 мкм та кабелях до 3 мм. Кут сколу 90° ± 0,5°, довжина 8–18 мм, ніж має 16 позицій і ресурс до 48 000 сколів. Розміри 70 × 70 × 50 мм, 230 г. Гарантія — 1 рік.',
+    useCases: uses('Підготовка волокна перед зваркою', 'Монтаж FTTH і фаст-конекторів', 'Заміна зношеного сколювача в наборі монтажника'),
+    kit: 'Сколювач HPC 19 — 1 шт.; кейс — 1 шт.; ключі для регулювання — 1 шт.; гарантійний талон.',
+    expertNote: note('Якщо обрізки волокна летять на стіл, візьміть версію з контейнером, HPC 19C: вона збирає сколи автоматично. За параметрами сколу моделі однакові.'),
+    faq: [
+      { question: 'Чим відрізняється від HPC 19C?', answer: 'HPC 19C має контейнер для обрізків волокна. Параметри сколу однакові.' },
+    ],
+  },
+})
+const fc6s = await prod({
+  title: 'Оптичний сколювач FC-6S з контейнером, 36 000 сколів', category: fiberToolsCat.id, promId: 668519147, price: 1600, availability: 'on_order', leadTimeDays: 15,
+  specs: [s('angle', '± 0,5°'), s('len', 'до 10 мм'), s('blade', 'до 36 000 сколів'), s('container', 'так, пластиковий, у комплекті'), s('coating', '250–900 мкм; кабель 2 і 3 мм; FTTH 3 × 2 мм'), s('size', '63 × 76 × 63 мм, 0,43 кг')],
+  extra: {
+    warrantyMonths: 6,
+    shortAnswer: 'FC-6S — компактний сколювач для волокна 125 мкм з пластиковим контейнером для обрізків. Точність кута ± 0,5°, довжина сколу до 10 мм, ресурс ножа до 36 000 сколів. Розміри 63 × 76 × 63 мм, вага 0,43 кг. У комплекті мірник, кейс і ключі.',
+    useCases: uses('Монтаж FTTH, де важлива чистота робочого місця', 'Фаст-конектори і пігтейли', 'Бюджетний сколювач для другого набору'),
+    kit: 'Сколювач FC-6S-C — 1 шт.; контейнер — 1 шт.; мірник — 1 шт.; кейс — 1 шт.; набір шестигранних ключів — 1 шт.',
+    expertNote: note('Контейнер для обрізків є в комплекті. Вага 0,43 кг. Гарантія на цю модель — 6 місяців.'),
+    faq: [
+      { question: 'Яка гарантія?', answer: '6 місяців.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 24 грудня 2026 року.' },
+    ],
+  },
+})
+const nf911 = await prod({
+  title: 'Оптичний мультиметр Noyafa NF-911C: вимірювач, джерело 1310/1550, VFL 5 мВт', category: fiberTestCat.id, brand: noyafa.id, promId: 1282398171, price: 4950, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('type', 'вимірювач потужності + джерело + VFL'), s('wl', 'вимірювач 850, 1300, 1310, 1490, 1550, 1625 нм; джерело 1310/1550 нм'), s('prange', '−50…+26 dBm, 0,01 dBm'), s('vfl', '5 мВт, 650 ± 10 нм, 2 Гц або постійно'), s('connector', 'FC (SC, ST, LC опційно); VFL 2,5 мм'), s('power', '3 × 1,5 В, автовимкнення 15 хв'), s('size', '160 × 75 × 32 мм, 400 г'),
+    s('src', 'FP-LD, −7 dBm, стабільність ±0,05 dB за 15 хв', 'Джерело'), s('mod', '270 Гц, 1 кГц, 2 кГц; ідентифікація 10 Гц–60 кГц', 'Модуляція'), s('temp', '−10…+60 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'Noyafa NF-911C — три прилади в одному корпусі: вимірювач оптичної потужності InGaAs від −50 до +26 dBm на шести довжинах хвиль, лазерне джерело 1310/1550 нм на −7 dBm і візуальний локатор пошкоджень 5 мВт. Живлення 3 × 1,5 В, вага 400 г, розміри 160 × 75 × 32 мм.',
+    useCases: uses('Вимірювання загасання лінії в парі з другим NF-911C або іншим вимірювачем', 'Перевірка рівня PON-сигналу на абонента', 'Пошук обриву або поганої зварки в патч-корді за допомогою VFL'),
+    kit: 'Оптичний мультиметр NF-911C у кейсі.',
+    expertNote: note('5 мВт — це потужність VFL (візуального локатора). Джерело 1310/1550 нм має −7 dBm.'),
+    faq: [
+      { question: 'Чи можна виміряти загасання одним приладом?', answer: 'Для лінії потрібне джерело на одному кінці і вимірювач на іншому. NF-911C має обидва, тож зручно працювати парою таких приладів.' },
+      { question: 'Який роз’єм?', answer: 'FC, а SC, ST і LC через опційні адаптери. VFL має універсальний вихід 2,5 мм.' },
+    ],
+  },
+})
+const dy4100 = await prod({
+  title: 'Вимірювач опору заземлення DY-4100, до 2000 Ом', category: earthCat.id, brand: duoyi.id, promId: 1524879290, price: 4950, availability: 'in_stock',
+  specs: [s('rrange', '0–20 / 200 / 2000 Ом, роздільна здатність 0,01 Ом'), s('wires', '2- і 3-провідна'), s('volt', 'напруга на заземлювачі 0–30 В, 0,1 В, ±3 %'), s('acc', '2 %'), s('power', '6 × AA 1,5 В'), s('size', '150 × 100 × 70 мм, 680 г')],
+  extra: {
+    shortAnswer: 'DY-4100 — класичний вимірювач опору заземлення з діапазонами 20, 200 і 2000 Ом, роздільною здатністю 0,01 Ом і точністю 2 %. Працює за 2- і 3-провідною схемою, додатково вимірює напругу на заземлювачі до 30 В. У комплекті два допоміжні електроди, три котушки з проводом і кейс. Живлення 6 × AA.',
+    useCases: uses('Перевірка контуру заземлення приватного будинку і щита', 'Приймання заземлення опор, вишок і блискавкозахисту', 'Періодичний контроль заземлення на підприємстві'),
+    kit: 'Вимірювач DY-4100 — 1 шт.; допоміжні електроди — 2 шт.; котушки з проводом — 3 шт.; батареї AA 1,5 В — 6 шт.; кейс.',
+    expertNote: note('Перед вимірюванням опору прилад показує напругу на заземлювачі. Якщо вона помітна, результат опору буде неточним: спершу знайдіть причину струму в землі. Електроди забивайте по прямій і на рекомендованій відстані, інакше зони розтікання перекриваються.'),
+    faq: [
+      { question: 'Чи вимірює питомий опір ґрунту?', answer: 'Ні, такої функції не заявлено. DY-4100 вимірює опір заземлення і напругу на заземлювачі.' },
+      { question: 'Чим відрізняється від DY-4100B?', answer: 'DY-4100B має 4-провідну схему, діапазон до 20 000 Ом і вимірювання напруги AC до 600 В та DC до 1500 В.' },
+    ],
+  },
+})
+const dy4100b = await prod({
+  title: 'Тестер опору заземлення DY-4100B, 4-провідний, до 20 000 Ом', category: earthCat.id, brand: duoyi.id, promId: 3277268537, price: 5600, availability: 'in_stock',
+  specs: [s('rrange', '0,03–20 000 Ом (2 / 200 / 2000 / 20 000), від 0,001 Ом'), s('wires', '4-провідна'), s('volt', 'AC 0–600 В; DC до 1500 В; ±(2 % + 2 од.)'), s('acc', 'для опору не вказано'), s('power', '6 × AA 1,5 В'), s('size', '190 × 155 × 75 мм, близько 900 г'), s('extra', 'Data Hold, підсвітка, автовимкнення, захист від перевантаження', 'Функції')],
+  extra: {
+    shortAnswer: 'DUOYI DY-4100B — тестер опору заземлення з 4-провідною схемою і діапазоном від 0,03 до 20 000 Ом у чотирьох межах, роздільна здатність до 0,001 Ом. Додатково вимірює напругу змінного струму до 600 В і постійного до 1500 В для сонячних станцій. Підсвітка дисплея, Data Hold, сумка в комплекті.',
+    useCases: uses('Заземлення сонячних електростанцій і інверторів', 'Точне вимірювання малих опорів заземлення підстанцій і вишок', 'Приймання контурів заземлення після монтажу'),
+    kit: 'Тестер DY-4100B — 1 шт.; 4-провідні вимірювальні кабелі з допоміжними електродами — 1 комплект; сумка.',
+    expertNote: note('4-провідна схема виключає опір самих вимірювальних проводів, тому точніша на малих значеннях опору, до кількох ом. Точність нормовано лише для напруги; для опору уточніть у менеджера.'),
+    faq: [
+      { question: 'Чи підходить для сонячних станцій?', answer: 'Так, прилад вимірює постійну напругу до 1500 В і опір заземлення.' },
+      { question: 'Чи є 3-провідний режим?', answer: 'Прилад працює за 4-провідною схемою. Інших режимів не заявлено.' },
+    ],
+  },
+})
+const dyxz = await prod({
+  title: 'Безконтактний тестер чергування фаз DYXZ-01, до 600 В, CAT III', category: phaseCat.id, brand: duoyi.id, promId: 1760913590, price: 3300, availability: 'in_stock',
+  specs: [s('method', 'безконтактний, затискачі на ізоляцію'), s('volt', 'до 600 В відносно землі'), s('cat', 'CAT III 600 В; ізоляція 5,4 кВ'), s('power', '2 × AA, близько 70 год, автовимкнення 15 хв'), s('size', '70 × 75 × 30 мм, 200 г'), s('wire', 'провідники 2–120 мм², губки до 17 мм, кабель 0,7 м', 'Провідники')],
+  extra: {
+    shortAnswer: 'DYXZ-01 — безконтактний тестер чергування фаз до 600 В: три затискачі накидаються прямо на ізоляцію проводів перерізом 2–120 мм², і прилад показує прямий чи зворотний порядок фаз. Категорія CAT III 600 В, живлення 2 × AA на 70 годин, вага 200 г.',
+    useCases: uses('Перевірка порядку фаз перед підключенням двигунів, насосів і компресорів', 'Підключення трифазних генераторів і ІБП', 'Перевірка вводу після ремонту щита'),
+    kit: 'Тестер — 1 шт.; інструкція — 1 шт.; кейс — 1 шт.; батареї AA — 2 шт.',
+    expertNote: note('Безконтактний спосіб безпечніший: не треба знімати ізоляцію і торкатися шин. Прилад призначений для звичайної мережі 50 Гц.'),
+    faq: [
+      { question: 'Чи треба знімати ізоляцію?', answer: 'Ні. Затискачі накидаються на ізоляцію, прилад визначає фазу індукцією.' },
+      { question: 'Який переріз проводів?', answer: 'Від 2 до 120 мм², губки розкриваються до 17 мм.' },
+    ],
+  },
+})
+const tl175 = await prod({
+  title: 'Вимірювальні щупи Fluke TL175 TwistGuard, CAT IV 600 В, 10 А', category: leadsCat.id, brand: fluke.id, promId: 1806603050, price: 3100, availability: 'in_stock',
+  specs: [s('cat', 'CAT II 1000 В, CAT III 1000 В, CAT IV 600 В'), s('current', '10 А'), s('tip', 'TwistGuard: відкрита частина 19 або 4 мм'), s('temp', '−20…+55 °C, до 2000 м, ступінь забруднення 2')],
+  extra: {
+    shortAnswer: 'Fluke TL175 TwistGuard — щупи для мультиметра з категорією CAT IV 600 В і CAT III 1000 В на струм до 10 А. Захисна насадка TwistGuard повертається і змінює довжину відкритого наконечника з 19 до 4 мм, тож одні щупи підходять і для плат, і для роботи в щитах, де вимагають короткий наконечник.',
+    useCases: uses('Заміна зношених щупів мультиметра Fluke або іншого приладу CAT III/CAT IV', 'Роботи у ввідних щитах, де обов’язковий короткий наконечник', 'Вимірювання на платах і клемниках довгим наконечником'),
+    kit: 'Щупи TL175. Повний склад комплекту уточніть у менеджера.',
+    expertNote: note('Категорія всієї вимірювальної системи дорівнює найнижчій із категорій приладу і щупів. Дешеві щупи на CAT II знижують безпеку навіть Fluke 87V. У щитах CAT III–CAT IV працюйте з насадкою на 4 мм.'),
+    faq: [
+      { question: 'Чи підійдуть до не-Fluke мультиметра?', answer: 'Так, якщо прилад має стандартні гнізда 4 мм під щупи. Категорія системи буде за найнижчим з приладу і щупів.' },
+    ],
+  },
+})
+const td8620 = await prod({
+  title: 'Тесламетр TD8620, до 2400 мТл, виносний датчик Холла', category: teslaCat.id, promId: 1713188318, price: 4300, availability: 'in_stock',
+  specs: [s('range', '200,00 / 2000,0 мТл, максимум 2400 мТл (24 кГс)'), s('res', '10 мкТл'), s('acc', '±2 % до 1000 мТл; ±5 % від 1000 до 2400 мТл'), s('probe', 'виносний датчик Холла, кабель 1 м'), s('power', 'батарея 9 В'), s('size', '160 × 80 × 32 мм, 260 г'), s('temp', '0…+50 °C', 'Робоча температура'), s('display', '4 розряди, підсвітка; одиниці мТл або Гс', 'Екран')],
+  extra: {
+    shortAnswer: 'TD8620 — портативний тесламетр (гаусметр) з діапазоном до 2400 мТл (24 кГс), роздільною здатністю 10 мкТл і похибкою ±2 % до 1000 мТл. Виносний датчик Холла на кабелі 1 м, автонуль, автодіапазон, утримання максимуму, одиниці мТл або Гс. Живлення 9 В, вага 260 г.',
+    useCases: uses('Перевірка постійних магнітів і магнітних систем', 'Контроль магнітних сепараторів і плит', 'Діагностика магнітів двигунів і генераторів'),
+    kit: 'Тесламетр TD8620 — 1 шт.; батарея — 1 шт.; датчик Холла з кабелем — 1 шт.; мініатюрна викрутка; інструкція; упаковка.',
+    expertNote: note('Похибка ±2 % до 1000 мТл і ±5 % вище. Перед вимірюванням обнуліть прилад з датчиком подалі від магнітів, і тримайте датчик перпендикулярно до поверхні.'),
+    faq: [
+      { question: 'В яких одиницях показує?', answer: 'У мілітеслах або гаусах, на вибір. 1 мТл = 10 Гс.' },
+      { question: 'Чи міряє змінне поле?', answer: 'Вимірювання змінного поля не заявлено. Уточніть у менеджера перед покупкою.' },
+    ],
+  },
+})
+const hvp40 = await prod({
+  title: 'Високовольтний пробник Pintek HVP-40, до 40 кВ DC, 1:1000', category: kvCat.id, brand: pintek.id, promId: 2381134318, price: 6350, availability: 'in_stock',
+  specs: [s('vdc', '0–40 кВ'), s('vac', 'до 28 кВ ефективного значення, до 300 Гц'), s('ratio', '1:1000 (1 кВ → 1 В)'), s('acc', 'DC 1 % до 20 кВ, 2 % вище; AC 2 %'), s('rin', '1000 МОм'), s('size', '350 × 75 × 75 мм, дріт 1 м'),
+    s('std', 'EN61010, CAT II, ступінь забруднення 2', 'Стандарти'), s('load', 'до 40 мкА при 40 кВ, до 1,6 Вт', 'Навантаження'), s('temp', '0…+50 °C; 200 ppm/°C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'Pintek HVP-40 — високовольтний пробник-дільник 1:1000 для вимірювання постійної напруги до 40 кВ і змінної до 28 кВ звичайним мультиметром: 1 кВ на вході дає 1 В на виході. Точність 1 % до 20 кВ, вхідний опір 1000 МОм, смуга до 300 Гц. Довжина 350 мм, дріт 1 м.',
+    useCases: uses('Перевірка високовольтних блоків живлення і помножувачів', 'Контроль напруги випробувальних установок і рентген-генераторів', 'Ремонт іонізаторів, лазерів і озонаторів'),
+    kit: 'Дільник напруги HVP-40 — 1 шт.; комплект насадок — 1 шт.; інструкція — 1 шт.',
+    expertNote: note('Підключайте пробник до мультиметра з вхідним опором 10 МОм у режимі вимірювання напруги. Спочатку приєднайте затискач землі, а вже потім торкайтеся наконечником високовольтної точки. Пробник має категорію CAT II: не для вимірювань у мережах живлення.'),
+    faq: [
+      { question: 'Який мультиметр потрібен?', answer: 'Будь-який цифровий мультиметр з режимом вимірювання постійної та змінної напруги. Показання множте на 1000.' },
+      { question: 'Чи можна вимірювати в електромережі 10 кВ?', answer: 'Ні. Категорія CAT II, пробник для електронного обладнання, а не для силових мереж.' },
+    ],
+  },
+})
+const atk2200 = await prod({
+  title: 'Кліщі-ватметр АТК-2200, до 2000 А, 1200 кВт, True RMS', category: clampCat.id, promId: 1038243533, price: 21000, availability: 'in_stock',
+  specs: [s('iac', '0,1–2000 А, 40–400 Гц, ±1,5 %'), s('idc', '0,1–2000 А, ±1,5 %'), s('jaw', '55 мм'), s('trms', 'так'), s('cat', 'не вказано'), s('volt', 'DC 0,1–800 В, AC 0,1–600 В, ±1,5 %'), s('extra', 'потужність 0,1–1200 кВт (±2 %), cos φ, кут фази, порядок фаз, частота 10–400 Гц, пам’ять на 4 значення'), s('display', '3½ розряди, два рядки'), s('size', '271 × 112 × 46 мм, 647 г')],
+  extra: {
+    shortAnswer: 'АТК-2200 — кліщі-ватметр для одно- і трифазних мереж: вимірюють змінний і постійний струм до 2000 А, напругу до 600 В AC і 800 В DC, активну потужність до 1200 кВт, коефіцієнт потужності, кут і порядок фаз. True RMS, губки на провідник до 55 мм, дворядковий дисплей, живлення 9 В.',
+    useCases: uses('Енергоаудит і перевірка навантаження трифазних споживачів', 'Вимірювання потужності двигунів, компресорів і печей', 'Перевірка балансу фаз і cos φ на вводі підприємства'),
+    kit: 'Кліщі АТК-2200 — 1 шт.; щупи вимірювальні — 1 комплект; чохол — 1 шт.; інструкція (російською) — 1 шт.',
+    expertNote: note('Межа вимірювання потужності 1200 кВт. Категорію безпеки уточніть у менеджера перед роботою на вводі.'),
+    faq: [
+      { question: 'Чи вимірює постійний струм?', answer: 'Так, від 0,1 до 2000 А.' },
+      { question: 'Чи показує порядок фаз?', answer: 'Так, кліщі показують кут і порядок фаз у трифазній мережі.' },
+    ],
+  },
+})
+const b35 = await prod({
+  title: 'Мультиметр-реєстратор OWON B35T+, True RMS, Bluetooth', category: mmCat.id, brand: owon.id, promId: 1427428956, price: 2650, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('cat', 'не вказано'), s('volt', 'DC до 1000 В, AC до 750 В'), s('current', 'до 20 А'), s('trms', 'так'), s('accuracy', 'DCV 0,5 %'), s('funcs', 'напруга, струм, опір до 60 МОм, ємність, частота до 9,999 МГц, температура'), s('display', '6000 відліків, підсвітка'), s('power', '2 × 1,5 В'), s('size', '320 г'),
+    s('bt', 'Bluetooth 4.0, Android і iOS; запис від 1 с, до 10 000 значень, до 168 год, експорт CSV', 'Реєстрація')],
+  extra: {
+    shortAnswer: 'OWON B35T+ — мультиметр True RMS на 6000 відліків з Bluetooth 4.0 і записом показань: інтервал від 1 с, до 10 000 значень і до 168 годин, експорт у CSV зі смартфона на Android чи iOS. Вимірює напругу до 1000 В DC, струм до 20 А, опір до 60 МОм, частоту до 9,999 МГц і температуру.',
+    useCases: uses('Довгий запис напруги або струму без нагляду', 'Віддалене спостереження за показаннями з телефона', 'Вимірювання в шафах і щитах, де до приладу не підійти'),
+    kit: 'Мультиметр B35T+ — 1 шт.; щупи — 1 комплект; затискачі «крокодил» — 2 шт.; термопара з адаптером — 1 шт.; чохол — 1 шт.; інструкція (російською).',
+    expertNote: note('Діапазони вимірювання ємності уточніть у менеджера. Категорія безпеки не заявлена: для робіт у щитах беріть мультиметр з CAT III або CAT IV, як Fluke 87V.'),
+    faq: [
+      { question: 'Чи працює без телефона?', answer: 'Так, це повноцінний мультиметр. Телефон потрібен для віддаленого перегляду і запису.' },
+      { question: 'Коли відправка?', answer: 'Під замовлення, відправка з 8 січня 2027 року.' },
+    ],
+  },
+})
+const th2822c = await prod({
+  title: 'RLC-метр Tonghui TH2822C, 100 Гц–100 кГц, USB', category: rlcCat.id, brand: tonghui.id, promId: 1109109331, price: 11200, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('freq', '100 Гц, 120 Гц, 1 кГц, 10 кГц, 100 кГц'), s('c', '4 пФ–20 мФ, від 0,001 пФ'), s('l', '4 мкГн–1000 Гн, від 0,001 мкГн'), s('r', '0,4 мОм–10 МОм, від 0,1 мОм'), s('extra', 'D, Q, θ, Z, ESR; два параметри одночасно; автовизначення'), s('display', 'два параметри одночасно'), s('power', 'не вказано'), s('size', 'не вказано'),
+    s('acc', '0,1 (одиниці не вказані)', 'Базова точність'), s('lvl', '600 мВ ефективного значення', 'Рівень тест-сигналу'), s('iface', 'USB', 'Інтерфейс')],
+  extra: {
+    shortAnswer: 'Tonghui TH2822C — ручний RLC-метр з п’ятьма тестовими частотами від 100 Гц до 100 кГц. Вимірює індуктивність від 4 мкГн до 1000 Гн, ємність від 4 пФ до 20 мФ, опір від 0,4 мОм до 10 МОм, а також D, Q, фазовий кут, імпеданс і ESR. Показує два параметри одночасно, має USB.',
+    useCases: uses('Перевірка дроселів і трансформаторів імпульсних блоків на 100 кГц', 'Вимірювання ESR конденсаторів', 'Вхідний контроль компонентів на виробництві і в ремонті'),
+    kit: 'Склад комплекту уточніть у менеджера.',
+    expertNote: note('Головна різниця з TH2822A — частота 100 кГц. Саме на ній видно реальну індуктивність дроселів імпульсних перетворювачів і ESR низькоімпедансних конденсаторів. Якщо працюєте з SMPS, беріть C.'),
+    faq: [
+      { question: 'Чим відрізняється від TH2822A?', answer: 'TH2822C має тестову частоту 100 кГц, TH2822A працює до 10 кГц.' },
+      { question: 'Коли відправка?', answer: 'Під замовлення, відправка з 3 січня 2027 року.' },
+    ],
+  },
+})
+const hds2102 = await prod({
+  title: 'Осцилограф-мультиметр OWON HDS2102S, 100 МГц, 2 канали, генератор', category: scopeCat.id, brand: owon.id, promId: 1828165168, price: 11200, availability: 'on_order', leadTimeDays: 20,
+  specs: [s('bw', '100 МГц'), s('ch', '2'), s('sr', '500 МВиб/с (1 канал), 250 МВиб/с (2 канали)'), s('mem', '8 тис. точок (1 канал), 4 тис. (2 канали)'), s('dmm', '20 000 відліків; AC 750 В, DC 1000 В, 10 А'), s('display', '3,5″ TFT, 320 × 240'), s('battery', '2 × 18650 Li-ion'), s('size', '199 × 98 × 40 мм, 600 г'),
+    s('gen', 'синус до 25 МГц, меандр до 5 МГц, довільна форма до 5 МГц, 14 біт, 50 Ом', 'Генератор'), s('vin', '1 МОм, 25 пФ, до 400 В; 10 мВ–10 В/под.; 5 нс–500 с/под.', 'Вхід')],
+  extra: {
+    shortAnswer: 'OWON HDS2102S — портативний прилад «три в одному»: двоканальний осцилограф 100 МГц з дискретизацією 500 МВиб/с, мультиметр на 20 000 відліків і генератор сигналів до 25 МГц. Екран 3,5″, живлення від двох акумуляторів 18650, вага 600 г.',
+    useCases: uses('Ремонт блоків живлення, інверторів і контролерів на виїзді', 'Перевірка датчиків і шин в автомобілях і верстатах', 'Навчання і лабораторія, де потрібні осцилограф і генератор в одному корпусі'),
+    kit: 'Склад комплекту уточніть у менеджера.',
+    expertNote: note('Пам’ять у 8 тисяч точок невелика: на повільних розгортках частота дискретизації падає. Для довгих записів з дрібними деталями потрібен настільний осцилограф. Вхід розрахований на 400 В: для мережевих вимірювань використовуйте дільник 1:10.'),
+    faq: [
+      { question: 'Чим відрізняється від HDS2062M-N?', answer: 'HDS2102S має смугу 100 МГц замість 60 МГц і вбудований генератор сигналів.' },
+      { question: 'Коли відправка?', answer: 'Під замовлення, відправка з 29 грудня 2026 року.' },
+    ],
+  },
+})
+await payload.update({ collection: 'products', id: lna.id, data: { related: [lna20.id, flt58.id], accessories: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: lna20.id, data: { related: [lna.id, flt58.id], accessories: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: flt58.id, data: { related: [lna.id], accessories: [tiny.id, nano.id] } as never })
+await payload.update({ collection: 'products', id: ab019.id, data: { related: [ab025.id, ab028.id], accessories: [att50.id, v7.id] } as never })
+await payload.update({ collection: 'products', id: ab018.id, data: { related: [ab003.id, ab023.id], accessories: [att50.id, v7.id] } as never })
+await payload.update({ collection: 'products', id: alt10w.id, data: { related: [ab003.id, ab018.id], accessories: [att100.id, v7.id] } as never })
+await payload.update({ collection: 'products', id: acs2.id, data: { related: [acs.id, cfs3.id] } as never })
+await payload.update({ collection: 'products', id: acs.id, data: { related: [acs2.id, nioz.id] } as never })
+await payload.update({ collection: 'products', id: opt350.id, data: { related: [nf911.id, opm.id], accessories: [cq1.id, oc25.id] } as never })
+await payload.update({ collection: 'products', id: nf911.id, data: { related: [opt350.id, nf912.id], accessories: [cq1.id, oc25.id] } as never })
+await payload.update({ collection: 'products', id: cfs3.id, data: { related: [vcfs33.id, nioz.id], accessories: [hpc19n.id] } as never })
+await payload.update({ collection: 'products', id: vcfs33.id, data: { related: [cfs3.id, nioz.id], accessories: [fc31.id] } as never })
+await payload.update({ collection: 'products', id: cq1.id, data: { related: [oc25.id, topt400.id] } as never })
+await payload.update({ collection: 'products', id: oc25.id, data: { related: [cq1.id, topt400.id] } as never })
+await payload.update({ collection: 'products', id: topt400.id, data: { related: [cq1.id, oc25.id] } as never })
+await payload.update({ collection: 'products', id: nioz.id, data: { related: [hpc19n.id, cfs3.id], accessories: [cq1.id] } as never })
+await payload.update({ collection: 'products', id: fc31.id, data: { related: [hpc19n.id, hpc19.id, fc6s.id], accessories: [vcfs33.id] } as never })
+await payload.update({ collection: 'products', id: hpc19n.id, data: { related: [hpc19.id, fc31.id], accessories: [cfs3.id] } as never })
+await payload.update({ collection: 'products', id: fc6s.id, data: { related: [fc31.id, hpc19.id], accessories: [cfs3.id] } as never })
+await payload.update({ collection: 'products', id: dy4100.id, data: { related: [dy4100b.id], accessories: [] } as never })
+await payload.update({ collection: 'products', id: dy4100b.id, data: { related: [dy4100.id] } as never })
+await payload.update({ collection: 'products', id: dyxz.id, data: { related: [atk2200.id] } as never })
+await payload.update({ collection: 'products', id: tl175.id, data: { related: [f87.id, f15.id] } as never })
+await payload.update({ collection: 'products', id: hvp40.id, data: { related: [f15.id] } as never })
+await payload.update({ collection: 'products', id: atk2200.id, data: { related: [cv2000.id, dyxz.id] } as never })
+await payload.update({ collection: 'products', id: b35.id, data: { related: [ow18.id, f15.id], accessories: [tl175.id] } as never })
+await payload.update({ collection: 'products', id: th2822c.id, data: { related: [th2822a.id, de5000.id] } as never })
+await payload.update({ collection: 'products', id: hds2102.id, data: { related: [hds2.id, hds1.id], accessories: [fy.id] } as never })
+
+// --- Партія 4: 20 товарів з AllTest (10.12.2026). Факти: /mnt/project-files/new-store/data/batch4-facts.md ---
+const calibCat = await cat('Калібрувальні набори і навантаження', 'rf', 21,
+  'Калібрувальний набір OPEN, SHORT, LOAD прибирає з вимірювань VNA вплив кабелів і перехідників, без нього КСХ і S11 будуть неточними. Узгоджене навантаження 50 Ом поглинає потужність передавача замість антени. Обирайте за імпедансом (50 або 75 Ом), роз’ємом і верхньою частотою.',
+  [f('type', 'Тип', CCF), f('imp', 'Імпеданс', CCF), f('freq', 'Діапазон частот', CC), f('conn', 'Роз’єм', C), f('pmax', 'Потужність', C), f('vswr', 'КСХ'), f('size', 'Розміри')])
+
+const att40h = await prod({
+  title: 'Атенюатор 40 dB, 100 Вт, до 4 ГГц, N-тато / N-мама', category: attCat.id, promId: 2522053907, price: 5700, availability: 'in_stock',
+  specs: [s('att', '40'), s('pmax', '100'), s('freq', 'до 4 ГГц'), s('connector', 'N-тато / N-мама'), s('size', '150 × 80 × 60 мм'), s('origin', 'Китай', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'Потужний атенюатор на 40 dB і 100 Вт з роз’ємами N-тато / N-мама, працює до 4 ГГц. Зменшує потужність у 10 000 разів: 100 Вт (50 dBm) на вході дають 10 dBm на виході, що безпечно для вимірювача потужності чи аналізатора спектру. Корпус з радіатором 150 × 80 × 60 мм.',
+    useCases: uses('Вимірювання вихідної потужності підсилювачів до 100 Вт вимірювачем ALT V7', 'Безпечне підключення потужного передавача до аналізатора спектру', 'Стенд для налаштування і перевірки підсилювачів'),
+    kit: 'Атенюатор 40 dB, 100 Вт — 1 шт.',
+    expertNote: note('Початкове загасання 40 dB. Перед роботою з дорогим приладом перевірте фактичне загасання на VNA або від відомого джерела.'),
+    faq: [
+      { question: 'Скільки dBm буде на виході при 100 Вт?', answer: '100 Вт це 50 dBm. Мінус 40 dB дає 10 dBm, тобто 10 мВт.' },
+      { question: 'Чи можна працювати з цим атенюатором на 5,8 ГГц?', answer: 'Ні. Робочий діапазон до 4 ГГц.' },
+    ],
+  },
+})
+const att30s = await prod({
+  title: 'Атенюатор 30 dB, 3 Вт, до 8 ГГц, SMA-тато / SMA-мама', category: attCat.id, promId: 2282886217, price: 800, availability: 'in_stock',
+  specs: [s('att', '30'), s('pmax', '3'), s('freq', 'до 8 ГГц'), s('connector', 'SMA-тато / SMA-мама'), s('size', 'Ø18 × 26 мм'), s('temp', '−20…+115 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'Компактний SMA-атенюатор на 30 dB і 3 Вт до 8 ГГц. Зменшує потужність у 1000 разів: 3 Вт (34,8 dBm) на вході дають близько 4,8 dBm на виході. Розмір Ø18 × 26 мм, накручується прямо на вихід відеопередавача або модуля.',
+    useCases: uses('Перевірка відеопередавачів 5,8 ГГц потужністю до 3 Вт', 'Захист входу аналізатора спектру tinySA чи VNA', 'Друга ступінь загасання після потужного атенюатора'),
+    kit: 'Атенюатор 30 dB, 3 Вт, SMA — 1 шт.',
+    expertNote: note('Якщо передавач видає більше 3 Вт, поставте перед цим атенюатором потужніший. Загасання цієї моделі 30 dB.'),
+    faq: [
+      { question: 'Чи є ціна від кількох штук?', answer: 'Оптова ціна 750 грн за штуку від 5 шт. Уточніть у менеджера.' },
+      { question: 'Підійде для 5,8 ГГц?', answer: 'Так, діапазон до 8 ГГц.' },
+    ],
+  },
+})
+const att20s = await prod({
+  title: 'Атенюатор ALT 20 dB, 10 Вт, до 4 ГГц, SMA-тато / SMA-мама', category: attCat.id, brand: alt.id, promId: 3166555635, price: 1600, availability: 'in_stock',
+  specs: [s('att', '20'), s('pmax', '10'), s('freq', 'до 4 ГГц'), s('connector', 'SMA-тато / SMA-мама'), s('size', 'довжина 61 мм, Ø30 мм'), s('imp', '50 Ом', 'Імпеданс')],
+  extra: {
+    shortAnswer: 'ALT 20 dB на 10 Вт з роз’ємами SMA-тато / SMA-мама і радіатором Ø30 мм, працює до 4 ГГц. Зменшує потужність у 100 разів: 10 Вт (40 dBm) на вході дають 20 dBm на виході. Для підсилювачів 2,4 ГГц і нижче з виходом SMA.',
+    useCases: uses('Вимірювання підсилювачів 2,4 ГГц до 10 Вт', 'Перша ступінь загасання перед малим SMA-атенюатором', 'Стенд перевірки передавачів 433, 868, 915 МГц і 2,4 ГГц'),
+    kit: 'Атенюатор ALT 20 dB, 10 Вт — 1 шт.',
+    expertNote: note('Гарантований робочий діапазон до 4 ГГц. Для 5,8 ГГц оберіть атенюатор з гарантованим діапазоном до 6 або 8 ГГц.'),
+    faq: [
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Ми не гарантуємо роботу вище 4 ГГц. Для 5,8 ГГц оберіть атенюатор з діапазоном до 6 або 8 ГГц.' },
+      { question: 'Скільки dBm буде на виході при 5 Вт?', answer: '5 Вт це 37 dBm, мінус 20 dB дає 17 dBm.' },
+    ],
+  },
+})
+const att20n = await prod({
+  title: 'Атенюатор ALT 20 dB, 50 Вт, до 3 ГГц, N-тато / N-мама', category: attCat.id, brand: alt.id, promId: 2058334157, price: 2450, availability: 'on_order', leadTimeDays: 15,
+  specs: [s('att', '20'), s('pmax', '50'), s('freq', 'до 3 ГГц'), s('connector', 'N-тато / N-мама'), s('size', 'довжина 103 мм, Ø50 мм')],
+  extra: {
+    shortAnswer: 'ALT 20 dB на 50 Вт з роз’ємами N-тато / N-мама, працює до 3 ГГц. Зменшує потужність у 100 разів: 50 Вт (47 dBm) на вході дають 27 dBm на виході. Для повного навантаження додайте другу ступінь загасання перед вимірювачем з межею +30 dBm.',
+    useCases: uses('Вимірювання підсилювачів 433–2400 МГц до 50 Вт', 'Радіостанції УКХ і КХ з виходом N', 'Перша ступінь загасання для аналізатора спектру'),
+    kit: 'Атенюатор ALT 20 dB, 50 Вт — 1 шт.',
+    expertNote: note('Після 20 dB від 50 Вт залишається 27 dBm, це майже межа входу вимірювача V7 (+30 dBm) і забагато для більшості аналізаторів спектру. Додайте ще 20–30 dB.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 25 грудня.' },
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Ні, діапазон до 3 ГГц.' },
+    ],
+  },
+})
+const att50h = await prod({
+  title: 'Атенюатор ALT 50 dB, 200 Вт, до 4 ГГц, N-тато / N-мама', category: attCat.id, brand: alt.id, promId: 2289467792, price: 10800, availability: 'on_order', leadTimeDays: 10,
+  specs: [s('att', '50'), s('pmax', '200'), s('freq', 'до 4 ГГц'), s('connector', 'N-тато / N-мама'), s('size', 'не вказано'), s('origin', 'Китай', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'Найпотужніший атенюатор у каталозі: 50 dB і 200 Вт, роз’єми N-тато / N-мама, діапазон до 4 ГГц. Зменшує потужність у 100 000 разів: 200 Вт (53 dBm) на вході дають 3 dBm на виході, і це можна подавати прямо на вимірювач потужності.',
+    useCases: uses('Вимірювання підсилювачів і передавачів до 200 Вт', 'Стенд для налаштування потужних підсилювачів 433 МГц–4 ГГц', 'Захист аналізатора спектру при роботі з потужним трактом'),
+    kit: 'Атенюатор ALT 50 dB, 200 Вт — 1 шт.',
+    expertNote: note('200 Вт — це тепловий режим із радіатором у нормальних умовах. Не накривайте атенюатор і давайте йому охолонути між довгими вимірюваннями. Розміри уточнюйте у менеджера.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 20 грудня.' },
+      { question: 'Скільки dBm буде на виході при 100 Вт?', answer: '100 Вт це 50 dBm, мінус 50 dB дає 0 dBm, тобто 1 мВт.' },
+    ],
+  },
+})
+const load50 = await prod({
+  title: 'Навантаження ALT 50 Вт, 50 Ом, до 3 ГГц, N-тато', category: calibCat.id, brand: alt.id, promId: 2490123560, price: 1600, availability: 'on_order', leadTimeDays: 10,
+  specs: [s('type', 'узгоджене навантаження (еквівалент антени)'), s('imp', '50 Ом'), s('freq', 'до 3 ГГц'), s('conn', 'N-тато'), s('pmax', '50 Вт'), s('vswr', '≤ 1,20'), s('size', '93 мм × Ø44 мм')],
+  extra: {
+    shortAnswer: 'Узгоджене навантаження ALT на 50 Ом і 50 Вт з роз’ємом N-тато, працює до 3 ГГц, КСХ не більше 1,20. Поглинає потужність передавача або підсилювача замість антени, щоб налаштовувати і перевіряти апаратуру, не випромінюючи в ефір.',
+    useCases: uses('Еквівалент антени при налаштуванні передавача чи підсилювача', 'Заглушка на вільний порт VNA, дільника або циркулятора', 'Перевірка підсилювача без антени, щоб не спалити вихідний каскад'),
+    kit: 'Навантаження ALT 50 Вт, 50 Ом — 1 шт.',
+    expertNote: note('Не вмикайте підсилювач без антени або навантаження: відбита потужність може пошкодити вихідний каскад. Під замовлення доступні навантаження на 100, 200, 300 і 500 Вт, ціну уточнюйте у менеджера.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 20 грудня.' },
+      { question: 'Чи є ціна від двох штук?', answer: 'Оптова ціна 1500 грн за штуку від 2 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const adNsma = await prod({
+  title: 'Перехідник ALT N-тато – SMA-мама, до 8 ГГц, 2 шт.', category: adapterCat.id, brand: alt.id, promId: 3059467837, price: 350, availability: 'in_stock',
+  specs: [s('types', 'N-тато – SMA-мама'), s('count', '2 шт.'), s('use', 'VNA і прилади з роз’ємом N до кабелів і антен SMA'), s('freq', 'до 8 ГГц', 'Діапазон частот')],
+  extra: {
+    shortAnswer: 'Пара перехідників ALT N-тато – SMA-мама до 8 ГГц. З’єднує прилад або атенюатор з роз’ємом N з кабелем, антеною чи модулем SMA. Найчастіше їх ставлять на порти VNA з роз’ємами N, щоб вимірювати антени й фільтри з SMA.',
+    useCases: uses('Підключення антен SMA до VNA з портами N', 'Перехід з атенюатора N на вимірювач чи аналізатор SMA', 'Запасні перехідники до стенда'),
+    kit: 'Перехідник N-тато – SMA-мама — 2 шт.',
+    expertNote: note('Гарантований робочий діапазон до 8 ГГц. Перехідник після калібрування VNA додає власну фазу: калібруйте прилад уже з ним.'),
+    faq: [
+      { question: 'Чи є ціна від 5 штук?', answer: 'Оптова ціна 330 грн від 5 шт. Уточніть у менеджера.' },
+      { question: 'Скільки штук у ціні?', answer: 'Два перехідники.' },
+    ],
+  },
+})
+const v7kit = await prod({
+  title: 'Комплект ALT V7-5/10W-8G: вимірювач V7 з атенюаторами 10 і 5 Вт', category: pmCat.id, brand: alt.id, promId: 3251437357, price: 8100, availability: 'in_stock',
+  specs: [s('freq', '1 МГц–10 ГГц'), s('prange', '−60…+30 dBm без зовнішнього атенюатора'), s('connector', 'N, 50 Ом'), s('supply', 'літієвий акумулятор, USB Type-C 5 В, заряд 300 мА'), s('resolution', '0,1'), s('display', '1,3″ TFT'), s('weight', 'менше 100 г'),
+    s('att', 'цифровий 0–31,75 dB; зовнішній вводиться вручну (10/20/30/50/100 Вт)', 'Атенюатор'), s('iface', '4-пін TTL, запис до 500 кбіт/с, ПЗ для ПК: 2 маркери, 500 точок', 'Інтерфейс'), s('temp', '−10…+50 °C', 'Робоча температура'), s('body', 'алюміній, фрезерування ЧПУ', 'Корпус')],
+  extra: {
+    shortAnswer: 'ALT V7-5/10W-8G — готовий комплект для вимірювання відеопередавачів і підсилювачів: вимірювач потужності V7 (1 МГц–10 ГГц, −60…+30 dBm, роздільна здатність 0,1 dBm), атенюатори 10 Вт / 20 dB і 5 Вт / 30 dB до 8 ГГц та перехідник N-мама – SMA-тато. Корпус з алюмінію, менше 100 г, заряд від Type-C.',
+    useCases: uses('Вимірювання потужності відеопередавачів 5,8 ГГц і 1,2 ГГц', 'Перевірка підсилювачів до 10 Вт', 'Запис потужності в часі на ПК для порівняння передавачів'),
+    kit: 'Вимірювач V7 — 1 шт.; кабель Type-C — 1 шт.; атенюатор 10 Вт, 20 dB, 8 ГГц — 1 шт.; атенюатор 5 Вт, 30 dB, 8 ГГц — 1 шт.; перехідник N-мама – SMA-тато — 1 шт.',
+    expertNote: note('Гарантований частотний діапазон 1 МГц–10 ГГц, діапазон вимірювання −60…+30 dBm. Динамічний діапазон для вашої задачі і розміри приладу уточніть у менеджера.'),
+    faq: [
+      { question: 'Чим комплект відрізняється від V7 окремо?', answer: 'У комплекті вже є два атенюатори до 8 ГГц і перехідник, тож можна одразу міряти передавачі до 10 Вт.' },
+      { question: 'Як ввести загасання атенюатора?', answer: 'Вручну в меню V7: прилад додасть його до показу і покаже реальну потужність на вході атенюатора.' },
+    ],
+  },
+})
+const cal75 = await prod({
+  title: 'Калібрувальний набір ALT CAL 6G-75-N, 75 Ом, до 6 ГГц', category: calibCat.id, brand: alt.id, promId: 3059438868, price: 5400, availability: 'in_stock',
+  specs: [s('type', 'OPEN, SHORT, LOAD'), s('imp', '75 Ом'), s('freq', 'до 6 ГГц'), s('conn', 'N'), s('pmax', 'не вказано'), s('vswr', 'не вказано'), s('size', 'не вказано'), s('origin', 'Китай', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'ALT CAL 6G-75-N — калібрувальний набір OPEN, SHORT, LOAD на 75 Ом з роз’ємом N до 6 ГГц. Потрібен для калібрування VNA перед вимірюванням 75-омних трактів: телевізійних кабелів, антен і розподільчих мереж.',
+    useCases: uses('Калібрування VNA для вимірювання 75-омних кабелів і антен', 'Перевірка КСХ у кабельному телебаченні і супутниковому прийомі', 'Сервіс телевізійних розподільчих мереж'),
+    kit: 'Калібрувальні міри OPEN, SHORT, LOAD 75 Ом, N — комплект.',
+    expertNote: note('Більшість VNA мають порти 50 Ом. Для 75-омних вимірювань потрібні і 75-омні міри, і правильний перехід з порту приладу, інакше похибка буде більшою за сам результат. Гарантований робочий діапазон до 6 ГГц.'),
+    faq: [
+      { question: 'Чи підходить для звичайних антен 50 Ом?', answer: 'Ні. Для 50-омних трактів потрібен набір ALT CAL 8G-50-N.' },
+      { question: 'Які міри в наборі?', answer: 'OPEN (холостий хід), SHORT (коротке замикання) і LOAD (навантаження 75 Ом).' },
+    ],
+  },
+})
+const cal50 = await prod({
+  title: 'Калібрувальний набір ALT CAL 8G-50-N, 50 Ом, до 8 ГГц', category: calibCat.id, brand: alt.id, promId: 3059457050, price: 5100, availability: 'in_stock',
+  specs: [s('type', 'OPEN, SHORT, LOAD'), s('imp', '50 Ом'), s('freq', 'до 8 ГГц'), s('conn', 'N'), s('pmax', 'не вказано'), s('vswr', 'не вказано'), s('size', 'не вказано')],
+  extra: {
+    shortAnswer: 'ALT CAL 8G-50-N — калібрувальний набір OPEN, SHORT, LOAD на 50 Ом з роз’ємом N до 8 ГГц. Підходить для VNA з портами N або кабелями з роз’ємами N: LiteVNA, LibreVNA та інших. Калібрування прибирає вплив кабелів і перехідників на результат.',
+    useCases: uses('Калібрування VNA з кабелями N перед вимірюванням антен', 'Заміна втраченої або зношеної міри з комплекту приладу', 'Калібрування в площині роз’єму N на кінці довгого кабелю'),
+    kit: 'Калібрувальні міри OPEN, SHORT, LOAD 50 Ом, N — комплект.',
+    expertNote: note('Калібруйте прилад у тій площині, де підключатимете антену: на кінці кабелю і з усіма перехідниками. Якщо після калібрування додати перехідник, точність знову падає.'),
+    faq: [
+      { question: 'Чи підійде для NanoVNA з SMA?', answer: 'Так, через перехідник N – SMA, але калібрувати тоді треба з цим перехідником.' },
+      { question: 'Чим відрізняється від CAL 6G-75-N?', answer: 'Імпедансом: 50 Ом проти 75 Ом, і верхньою частотою 8 ГГц.' },
+    ],
+  },
+})
+const lite67 = await prod({
+  title: 'Векторний аналізатор LiteVNA 67, 50 кГц–6,3 ГГц, екран 7″', category: vnaCat.id, promId: 3221899521, price: 16500, availability: 'in_stock',
+  specs: [s('freq', '50 кГц–6,3 ГГц'), s('dr', 'S21 понад 50 dB до 3 ГГц, понад 40 dB 3–6,3 ГГц'), s('display', '7″ сенсорний ємнісний'), s('battery', 'акумулятор 7800 мА·год, USB Type-C'), s('points', '21–1001 на приладі, 1–65535 через USB'), s('ports', '2'),
+    s('noise', 'менше −50 dB до 3 ГГц, менше −40 dB 3–6,3 ГГц', 'Рівень шуму'), s('stab', 'менше 0,5 ppm', 'Стабільність частоти'), s('maxin', '+10 dBm, 10 В DC', 'Макс. вхід'), s('extra', 'FPU, карта пам’яті, вбудована підставка', 'Особливості'), s('weight', '1,7 кг', 'Вага')],
+  extra: {
+    shortAnswer: 'LiteVNA 67 — двопортовий векторний аналізатор від 50 кГц до 6,3 ГГц з великим 7″ сенсорним екраном, акумулятором 7800 мА·год і підставкою. Вимірює КСХ, S11 і S21 антен, кабелів і фільтрів. У комплекті два кабелі N по 30 см і калібрувальний набір OPEN, SHORT, LOAD.',
+    useCases: uses('Налаштування антен 433 МГц–5,8 ГГц у полі і в лабораторії', 'Вимірювання АЧХ фільтрів і втрат кабелів', 'Робочий VNA для сервісу з великим екраном'),
+    kit: 'Аналізатор LiteVNA 67; кабель Type-C; 2 кабелі N-тато – N-тато по 30 см; міри OPEN, SHORT, LOAD; перехідник N-мама – N-мама.',
+    expertNote: note('Не подавайте на порти більше +10 dBm і 10 В постійної напруги. При вимірюванні підсилювача на S21 обов’язково ставте атенюатор на виході. Це модель 67 з екраном 7″.'),
+    faq: [
+      { question: 'Чим LiteVNA 67 відрізняється від LiteVNA 64?', answer: 'Той самий діапазон до 6,3 ГГц, але 67 має 7″ екран, більший акумулятор 7800 мА·год і роз’єми N у комплекті кабелів.' },
+      { question: 'Чи є ціна від 3 штук?', answer: 'Оптова ціна 16 000 грн від 3 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const libre = await prod({
+  title: 'Векторний аналізатор LibreVNA, 100 кГц–6 ГГц, 100 dB, відкрите ПЗ', category: vnaCat.id, promId: 2351965492, price: 29500, availability: 'in_stock',
+  specs: [s('freq', '100 кГц–6 ГГц'), s('dr', '100 dB (70 dB на 100 кГц)'), s('display', 'без екрана, керування з ПК'), s('battery', 'акумулятор'), s('points', '10 000 двопортових точок за секунду'), s('ports', '2, повні S11, S12, S21, S22'),
+    s('iso', '50 dB на 6 ГГц', 'Ізоляція портів'), s('fpga', 'обробка на FPGA, відкрите апаратне і програмне забезпечення', 'Платформа')],
+  extra: {
+    shortAnswer: 'LibreVNA — повнодвопортовий векторний аналізатор з відкритим кодом від 100 кГц до 6 ГГц. Вимірює всі чотири S-параметри, має динамічний діапазон 100 dB і швидкість до 10 000 двопортових точок за секунду завдяки обробці на FPGA. Керується з ПК.',
+    useCases: uses('Повні двопортові вимірювання фільтрів, дуплексерів і підсилювачів', 'Лабораторія, де потрібні швидкість і запис даних на ПК', 'Розробка і налагодження ВЧ-модулів'),
+    kit: 'Аналізатор LibreVNA. Повну комплектацію уточнюйте у менеджера.',
+    expertNote: note('Гарантований діапазон до 6 ГГц. На 100 кГц динамічний діапазон 70 dB, а S12 приблизно на 10 dB гірше за S21. Калібрувальний набір і кабелі плануйте окремо.'),
+    faq: [
+      { question: 'Чи має LibreVNA екран?', answer: 'Ні, це аналізатор для роботи з ПК через програму.' },
+      { question: 'Чи є ціна від 3 штук?', answer: 'Оптова ціна 28 000 грн від 3 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const rfmaster = await prod({
+  title: 'Вимірювач потужності NEW BEE FLY RF Master, 433–5945 МГц, −55…+30 dBm', category: pmCat.id, promId: 2372620183, price: 9100, availability: 'on_order', leadTimeDays: 20,
+  specs: [s('freq', '433–5945 МГц (за списком частот)'), s('prange', '−55…+30 dBm, автоатенюатор 30 dBm'), s('connector', 'не вказано'), s('supply', 'LiPo 3,7 В 400 мА·год, до 3 год; USB 5 В 1 А'), s('resolution', 'не вказано'), s('display', 'OLED 128 × 64, оновлення 100 Гц'), s('weight', '37,5 г'),
+    s('modes', 'CP, PEAK, MAX; мВт і dBm; дискретизація 1000 Гц', 'Режими'), s('pc', 'USB Type-C, графіки на ПК', 'Інтерфейс'), s('size', '59 × 26 × 16 мм, алюміній', 'Розміри'), s('temp', '−10…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'NEW BEE FLY RF Master — мініатюрний вимірювач потужності для FPV-передавачів: 433–5945 МГц, −55…+30 dBm з автоматичним атенюатором, режими CP, PEAK і MAX. Важить 37,5 г, має OLED-екран і акумулятор на 3 години, а через USB-C малює графіки на ПК.',
+    useCases: uses('Перевірка реальної потужності відеопередавачів 5,8 ГГц', 'Контроль передавачів керування 433, 868, 915 МГц і 2,4 ГГц', 'Польова перевірка перед вильотом'),
+    kit: 'Вимірювач RF Master. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Робочі частоти 433–5945 МГц. Тип роз’єму уточніть у менеджера. Для потужності понад 1 Вт використовуйте зовнішній атенюатор.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 30 грудня.' },
+      { question: 'Чим RF Master відрізняється від ALT V7?', answer: 'RF Master легший і має режими PEAK і MAX. V7 міряє до 10 ГГц і має роз’єм N.' },
+    ],
+  },
+})
+const n1201 = await prod({
+  title: 'Антенний аналізатор N1201SA, 140–2700 МГц', category: vnaCat.id, promId: 2179097774, price: 5300, availability: 'on_order', leadTimeDays: 14,
+  specs: [s('freq', '140–2700 МГц, крок 1 кГц'), s('dr', 'S11 0…−60 dB'), s('display', '2,4″ TFT 320 × 240'), s('battery', 'акумулятор 2000 мА·год'), s('points', 'не вказано'), s('ports', '1 × SMA-тато'),
+    s('meas', 'R, X, |Z| 0,1–1000, КСХ 1,000–65, S11', 'Вимірювання'), s('acc', '±5 ppm', 'Точність частоти'), s('power', 'менше 1,5 Вт', 'Споживання'), s('size', '120 × 86 × 30 мм', 'Розміри'), s('origin', 'Китай', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'N1201SA — однопортовий антенний аналізатор 140–2700 МГц з кроком 1 кГц. Показує КСХ, S11, активний і реактивний опір та модуль імпедансу на екрані 2,4″. Роз’єм SMA-тато, живлення від акумулятора, розміри 120 × 86 × 30 мм.',
+    useCases: uses('Налаштування антен 433, 868, 915 МГц і 2,4 ГГц', 'Перевірка кабелів і роз’ємів на КСХ', 'Швидка польова перевірка антен без ноутбука'),
+    kit: 'Аналізатор N1201SA. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Це однопортовий прилад: він міряє відбиття (КСХ, S11), але не проходження через фільтр чи підсилювач. Для 5,8 ГГц він не підходить. Ємність акумулятора 2000 мА·год.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 24 грудня.' },
+      { question: 'Чи можна виміряти антену 5,8 ГГц?', answer: 'Ні, діапазон до 2700 МГц. Для 5,8 ГГц потрібен VNA до 6 ГГц.' },
+    ],
+  },
+})
+const dvp730 = await prod({
+  title: 'Електроди для зварювальних апаратів DVP-730, DVP-720, DVP-750, KIWI', category: electrodeCat.id, promId: 1591848224, price: 1200, availability: 'in_stock',
+  specs: [s('compat', 'DVP 600, 720A, 720B, 730, 730A, 730B, 750, KIWI'), s('size', 'не вказано'), s('maker', 'DVP'), s('res', 'близько 1000 зварок', 'Ресурс')],
+  extra: {
+    shortAnswer: 'Змінні електроди для оптичних зварювальних апаратів DVP 600, 720A, 720B, 730, 730A, 730B, 750 і KIWI. Ресурс близько 1000 зварок. Заміна займає кілька хвилин і повертає стабільну дугу та низькі втрати на зварці.',
+    useCases: uses('Планова заміна після 1000 зварок', 'Ремонт апарату, коли дуга стала нестабільною', 'Запасна пара в сумку монтажника'),
+    kit: 'Електроди для DVP. Кількість у комплекті уточнюйте у менеджера.',
+    expertNote: note('Після заміни електродів обов’язково зробіть калібрування дуги в меню апарату. Електроди призначені для KIWI 6100: модель свого апарату перевірте перед замовленням.'),
+    faq: [
+      { question: 'Чи підійдуть для DVP-740?', answer: 'Ні, для DVP-740, DVP-760 і DVP-16 є окремі електроди.' },
+      { question: 'Скільки зварок витримують електроди?', answer: 'Близько 1000 зварок.' },
+    ],
+  },
+})
+const cl01 = await prod({
+  title: 'Оптичний сколювач CL-01, 16 позицій ножа, 50 000 сколів', category: fiberToolsCat.id, promId: 734900000, price: 7600, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('angle', '90° ± 0,5°'), s('len', '5–16 мм'), s('blade', '16 позицій, до 50 000 сколів'), s('container', 'не вказано'), s('coating', '250–900 мкм; волокно 125 мкм; стрічка до 12 волокон зі затискачами'), s('size', '58 × 55 × 48 мм, 340 г'),
+    s('ops', '6 операцій, вбудований ключ і лінійка', 'Робота')],
+  extra: {
+    shortAnswer: 'CL-01 — професійний сколювач за 6 операцій для одиночного волокна 125 мкм у покритті 250–900 мкм і стрічки до 12 волокон. Кут сколу 90° ± 0,5°, довжина 5–16 мм, ніж має 16 позицій і ресурс до 50 000 сколів. Розміри 58 × 55 × 48 мм, 340 г.',
+    useCases: uses('Магістральні та міські мережі, де потрібні стабільні низькі втрати', 'Зварка стрічкових кабелів до 12 волокон', 'Бригади з великим обсягом зварок'),
+    kit: 'Сколювач CL-01. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Модель трапляється під назвами CL-01 і Swift CI-01 Ilsintech (молодша в серії Swift). Уточніть маркування у менеджера, якщо для вас важливий саме бренд.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 31 грудня.' },
+      { question: 'Чи є ціна від 2 штук?', answer: 'Оптова ціна 7400 грн від 2 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const fc6sn = await prod({
+  title: 'Оптичний сколювач FC-6S без контейнера, 36 000 сколів', category: fiberToolsCat.id, promId: 946228832, price: 1200, availability: 'on_order', leadTimeDays: 15,
+  specs: [s('angle', 'похибка до 1°'), s('len', 'до 10 мм'), s('blade', '12 позицій, до 36 000 сколів'), s('container', 'ні'), s('coating', 'одиночне волокно, стрічка, FTTN'), s('size', 'близько 300 г')],
+  extra: {
+    warrantyMonths: 6,
+    shortAnswer: 'FC-6S без контейнера — недорогий сколювач для одиночного волокна, стрічки і FTTN. Довжина сколу до 10 мм, ніж з 12 позиціями і ресурсом до 36 000 сколів, вага близько 300 г. У комплекті шестигранний ключ, футляр і мірна планка.',
+    useCases: uses('Перший сколювач монтажника FTTH', 'Запасний сколювач у бригаду', 'Зварка з механічними з’єднувачами'),
+    kit: 'Сколювач FC-6S; шестигранний ключ; футляр; інструкція російською; мірна планка.',
+    expertNote: note('Без контейнера уламки волокна треба збирати окремо: вони небезпечні для очей і шкіри. Якщо потрібен контейнер, обирайте FC-6S з контейнером. Гарантія на FC-6S — 6 місяців.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 25 грудня.' },
+      { question: 'Чи є ціна від 2 штук?', answer: 'Оптова ціна 1150 грн від 2 шт. Уточніть у менеджера.' },
+    ],
+  },
+})
+const nim25 = await prod({
+  title: 'Набір інструментів НІМ-25 для монтажу оптичного кабелю, 28 позицій', category: fiberInstCat.id, promId: 1763458098, price: 14500, availability: 'in_stock',
+  specs: [s('type', 'набір для обробки оптичного кабелю і муфт'), s('range', 'стрипери Ø 0,65–2,6 мм, до 3 мм, 4/28, CFS-3; ножиці для кевлару; тросокуси'), s('material', 'металевий кейс'), s('size', 'не вказано')],
+  extra: {
+    shortAnswer: 'НІМ-25 — набір інструментів монтажника для обробки оптичного кабелю, муфт і аварійного ремонту в металевому кейсі. 28 позицій: ножівка, тросокуси, стрипери, ножиці для кевлару, рідина для гідрофобу 1 л, налобний ліхтар, рулетка, фаст-конектори та дрібниці. Гарантія 12 місяців.',
+    useCases: uses('Аварійно-відновлювальні роботи на оптичних лініях', 'Розбирання кабелю і підготовка до монтажу муфти', 'Укомплектування бригади зв’язку'),
+    kit: 'Ножівка по металу; тросокуси; кусачки; плоскогубці; 4 викрутки; рулетка 3 м; ніж для оболонки; стрипер Ø 0,65–2,6 мм; стрипер CFS-3; стрипер-прищіпка до 3 мм; стрипер 4/28; ножиці для кевлару; рідина для гідрофобу 1 л; пінцет; налобний ліхтар з акумулятором; безворсові серветки; дозатор спирту; набір для прочищення конекторів; лінійка 15 см; ізолента; захисні окуляри; коробка для дрібниць; маркер; фаст-конектор — 2 шт.; стяжки; паспорт.',
+    expertNote: note('У наборі немає сколювача і вимірювальних приладів. Для повного комплекту додайте сколювач і вимірювач потужності або візьміть НІОЗ-1М. Назва набору пишеться і НИМ-25, і НІМ-25: це один набір.'),
+    faq: [
+      { question: 'Чи є в наборі сколювач?', answer: 'Ні. НІМ-25 для обробки кабелю і муфт. Сколювач є в наборі НІОЗ-1М.' },
+      { question: 'Який кейс?', answer: 'Металевий.' },
+    ],
+  },
+})
+const mtp2000 = await prod({
+  title: 'Тесламетр МТП-2000, 0–2000 мТл, постійне і змінне поле, пікове значення', category: teslaCat.id, promId: 811483996, price: 19200, availability: 'in_stock',
+  specs: [s('range', 'DC і AC: 0,00–200,00 мТл і 0,0–2000,0 мТл'), s('res', '0,01 мТл (до 200 мТл), 0,1 мТл (до 2000 мТл)'), s('acc', 'не вказано'), s('probe', 'датчик Холла'), s('power', 'батарея 9 В'), s('size', '400 г'),
+    s('func', 'утримання піку, Гс/мТл, полярність N/S, калібрування нуля', 'Функції'), s('display', 'РК, 4½ розряди', 'Екран'), s('temp', '+5…+40 °C, 20–80 % вологості', 'Умови роботи')],
+  extra: {
+    shortAnswer: 'МТП-2000 — тесламетр для постійного і змінного магнітного поля з двома діапазонами: 0–200 мТл з роздільною здатністю 0,01 мТл і 0–2000 мТл з 0,1 мТл. Показує пікове значення і полярність N/S, перемикає мТл і Гс, має 4½-розрядний РК-екран. Живлення 9 В, 400 г.',
+    useCases: uses('Контроль постійних магнітів і магнітних систем', 'Вимірювання змінних полів трансформаторів і дроселів', 'Вхідний контроль магнітів на виробництві'),
+    kit: 'Тесламетр МТП-2000 з датчиком. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Розміри і точність приладу уточніть у менеджера. Якщо прилад потрібен для звітних вимірювань, уточніть наявність повірки.'),
+    faq: [
+      { question: 'Чи вимірює змінне поле?', answer: 'Так, і постійне, і змінне, в обох діапазонах.' },
+      { question: 'Чим відрізняється від TD8620?', answer: 'МТП-2000 вимірює і змінне поле та має роздільну здатність 0,01 мТл на нижньому діапазоні. TD8620 дешевший і міряє до 2400 мТл.' },
+    ],
+  },
+})
+const mtp200a = await prod({
+  title: 'Магнітометр МТП-200А, до 1999 мТл, з кейсом і блоком живлення', category: teslaCat.id, promId: 1524876904, price: 7900, availability: 'in_stock',
+  specs: [s('range', '199,9 мТл і 1999 мТл'), s('res', '0,1 мТл'), s('acc', '1,5 %'), s('probe', 'виносний датчик'), s('power', 'батарея або мережа 220 В через блок живлення'), s('size', '131 × 66 × 26 мм, 150 г'),
+    s('display', '3½ розряди', 'Екран'), s('temp', '−10…+40 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'МТП-200А — портативний магнітометр (тесламетр) з діапазонами 199,9 і 1999 мТл та точністю 1,5 %. Перевіряє залишкову намагніченість деталей, магнітні сепаратори і поля в повітряних зазорах від 1 мм. Важить 150 г, у комплекті металевий кейс і блок живлення 220 В.',
+    useCases: uses('Перевірка магнітних сепараторів у борошномельній, комбікормовій і зерновій промисловості', 'Контроль залишкової намагніченості деталей', 'Вимірювання поля трансформаторів і сердечників'),
+    kit: 'Магнітометр; датчик; металевий ударостійкий кейс; блок живлення 220 В; інструкція російською.',
+    expertNote: note('Роздільна здатність 0,1 мТл; для діапазону 1999 мТл уточніть її у менеджера. Для вимірювання в повітряному зазорі потрібно щонайменше 1 мм.'),
+    faq: [
+      { question: 'Чи можна працювати від мережі?', answer: 'Так, блок живлення 220 В є в комплекті.' },
+      { question: 'Чим відрізняється від МТП-2000?', answer: 'МТП-200А простіший і дешевший, з кейсом і блоком живлення. МТП-2000 має 4½ розряди, утримання піку і вимірює змінне поле.' },
+    ],
+  },
+})
+await payload.update({ collection: 'products', id: att40h.id, data: { related: [att100.id, att50h.id], accessories: [v7.id, load50.id] } as never })
+await payload.update({ collection: 'products', id: att30s.id, data: { related: [att2.id, att6.id], accessories: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: att20s.id, data: { related: [att30s.id, att50.id], accessories: [v7.id] } as never })
+await payload.update({ collection: 'products', id: att20n.id, data: { related: [att100.id, att40h.id], accessories: [v7.id, adNsma.id] } as never })
+await payload.update({ collection: 'products', id: att50h.id, data: { related: [att40h.id, att100.id], accessories: [v7.id] } as never })
+await payload.update({ collection: 'products', id: load50.id, data: { related: [cal50.id], accessories: [att20n.id] } as never })
+await payload.update({ collection: 'products', id: adNsma.id, data: { related: [adapters.id], accessories: [lite67.id] } as never })
+await payload.update({ collection: 'products', id: v7kit.id, data: { related: [v7.id, rfmaster.id], accessories: [att40h.id] } as never })
+await payload.update({ collection: 'products', id: cal75.id, data: { related: [cal50.id] } as never })
+await payload.update({ collection: 'products', id: cal50.id, data: { related: [cal75.id, load50.id], accessories: [lite67.id, libre.id] } as never })
+await payload.update({ collection: 'products', id: lite67.id, data: { related: [lite.id, libre.id, nano.id], accessories: [cal50.id, adNsma.id] } as never })
+await payload.update({ collection: 'products', id: libre.id, data: { related: [lite67.id, lite.id], accessories: [cal50.id] } as never })
+await payload.update({ collection: 'products', id: rfmaster.id, data: { related: [v7.id, v7kit.id], accessories: [att30s.id] } as never })
+await payload.update({ collection: 'products', id: n1201.id, data: { related: [nano28.id, nano.id] } as never })
+await payload.update({ collection: 'products', id: dvp730.id, data: { related: [dvp740.id, er10.id] } as never })
+await payload.update({ collection: 'products', id: cl01.id, data: { related: [hpc19n.id, fc31.id] } as never })
+await payload.update({ collection: 'products', id: fc6sn.id, data: { related: [fc6s.id, hpc19n.id] } as never })
+await payload.update({ collection: 'products', id: nim25.id, data: { related: [nioz.id, cfs3.id] } as never })
+await payload.update({ collection: 'products', id: mtp2000.id, data: { related: [td8620.id, mtp200a.id] } as never })
+await payload.update({ collection: 'products', id: mtp200a.id, data: { related: [mtp2000.id, td8620.id] } as never })
+
+// --- Партія 5: 20 товарів з AllTest (10.12.2026). Факти: /mnt/project-files/new-store/data/batch5-facts.md ---
+const emfCat = await cat('Вимірювачі електромагнітного поля', 'rf', 40,
+  'Вимірювач електромагнітного поля показує напруженість електричного і магнітного поля та щільність потоку енергії від антен, базових станцій, Wi-Fi і передавачів. Ним перевіряють робочі місця і житло на відповідність допустимим рівням. Дивіться на діапазон частот, тип датчика і одиниці вимірювання.',
+  [f('freq', 'Діапазон частот', CCF), f('erange', 'Електричне поле', CC), f('hrange', 'Магнітне поле', C), f('srange', 'Щільність потоку енергії', C), f('sensor', 'Датчик'), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const tdrCat = await cat('Кабельні рефлектометри', 'electrical', 69,
+  'Кабельний рефлектометр знаходить відстань до обриву, короткого замикання чи поганої ізоляції в металевому кабелі за відбитим імпульсом. Обирайте за максимальною дальністю, роздільною здатністю і методами вимірювання: для силових кабелів потрібні високовольтні методи.',
+  [f('range', 'Дальність', CCF), f('res', 'Роздільна здатність', CC), f('methods', 'Методи', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const microCat = await cat('Мікроомметри', 'electrical', 66,
+  'Мікроомметр вимірює дуже малі опори: контакти вимикачів, шини, зварні і болтові з’єднання, обмотки. Він працює за чотирипровідною схемою Кельвіна і подає великий тестовий струм. Порівнюйте мінімальну роздільну здатність, максимальний струм і точність.',
+  [f('range', 'Діапазон опору', CCF), f('current', 'Тестовий струм', CC), f('acc', 'Точність', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const heightCat = await cat('Вимірювачі висоти кабелю', 'electrical', 75,
+  'Ультразвуковий вимірювач висоти кабелю показує, на якій висоті над землею проходять дроти, без підйому на опору і без контакту з лінією. Ним перевіряють габарити ліній над дорогами і перед проїздом негабаритного вантажу.',
+  [f('range', 'Діапазон висоти', CCF), f('cables', 'Кількість кабелів', CC), f('acc', 'Точність', C), f('res', 'Роздільна здатність'), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const tachoCat = await cat('Тахометри', 'other', 80,
+  'Тахометр вимірює частоту обертання валів, шківів і вентиляторів. Оптичний режим працює на відстані за світловідбивною міткою, контактний — через насадку, а режим лінійної швидкості показує швидкість стрічки чи конвеєра.',
+  [f('photo', 'Оптичний режим', CCF), f('contact', 'Контактний режим', CC), f('surface', 'Лінійна швидкість', C), f('acc', 'Точність', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const sew = await brand('SEW', 'Тайвань')
+const rms = await brand('RMS')
+
+const att30h = await prod({
+  title: 'Атенюатор ALT 30 dB, 100 Вт, до 6 ГГц, N-тато / N-мама', category: attCat.id, brand: alt.id, promId: 2241587961, price: 11900, availability: 'in_stock',
+  specs: [s('att', '30'), s('pmax', '100'), s('freq', 'до 6 ГГц'), s('connector', 'N-тато / N-мама'), s('size', '150 × 80 × 60 мм'), s('origin', 'Китай', 'Країна виробництва'), s('opt', 'варіант 40 dB — уточнюйте при замовленні', 'Інші значення')],
+  extra: {
+    shortAnswer: 'ALT 30 dB на 100 Вт з роз’ємами N-тато / N-мама, працює до 6 ГГц, тож підходить і для 5,8 ГГц. Зменшує потужність у 1000 разів: 100 Вт (50 dBm) на вході дають 20 dBm на виході. Є варіант на 40 dB. Корпус з радіатором 150 × 80 × 60 мм.',
+    useCases: uses('Вимірювання підсилювачів 5,8 ГГц потужністю до 100 Вт', 'Стенд налаштування потужних підсилювачів 433 МГц–6 ГГц', 'Захист вимірювача потужності або аналізатора спектру'),
+    kit: 'Атенюатор ALT 30 dB, 100 Вт — 1 шт.',
+    expertNote: note('Ця модель буває на 30 dB або 40 dB: перед замовленням уточніть, яке загасання вам потрібне. Робочий діапазон до 6 ГГц.'),
+    faq: [
+      { question: 'Скільки dBm буде на виході при 50 Вт?', answer: '50 Вт це 47 dBm, мінус 30 dB дає 17 dBm.' },
+      { question: 'Чи підходить для 5,8 ГГц?', answer: 'Так, діапазон до 6 ГГц.' },
+    ],
+  },
+})
+const att50c = await prod({
+  title: 'Атенюатор ALT 50 dB, 100 Вт, N-тато / N-мама', category: attCat.id, brand: alt.id, promId: 2509665011, price: 11500, availability: 'in_stock',
+  specs: [s('att', '50'), s('pmax', '100'), s('freq', 'до 6 ГГц (вище — уточнюйте у менеджера)'), s('connector', 'N-тато / N-мама'), s('size', '150 × 80 × 60 мм'), s('origin', 'Китай', 'Країна виробництва'), s('opt', 'варіант 40 dB — уточнюйте при замовленні', 'Інші значення')],
+  extra: {
+    shortAnswer: 'ALT 50 dB на 100 Вт з роз’ємами N-тато / N-мама. Зменшує потужність у 100 000 разів: 100 Вт (50 dBm) на вході дають 0 dBm, тобто 1 мВт, на виході. Такий рівень можна подавати на вимірювач потужності і, з невеликим запасом, на аналізатор спектру.',
+    useCases: uses('Перевірка реальної потужності модулів РЕБ і підсилювачів до 100 Вт', 'Безпечне підключення потужного передавача до аналізатора спектру', 'Стенд з одним атенюатором замість ланцюжка'),
+    kit: 'Атенюатор ALT 50 dB, 100 Вт — 1 шт.',
+    expertNote: note('Загасання 50 dB, гарантований діапазон до 6 ГГц; є також варіанти на 30 і 40 dB. Перед замовленням уточніть загасання, а на частотах понад 6 ГГц виміряйте його на VNA.'),
+    faq: [
+      { question: 'Чи можна міряти tinySA після цього атенюатора?', answer: 'Так, при 100 Вт на вході на виході буде близько 0 dBm. Перевірте межу входу свого аналізатора.' },
+    ],
+  },
+})
+const att150 = await prod({
+  title: 'Атенюатор ALT 30 dB, 150 Вт, N-тато / N-мама', category: attCat.id, brand: alt.id, promId: 3157900438, price: 15300, availability: 'in_stock',
+  specs: [s('att', '30'), s('pmax', '150'), s('freq', 'до 6 ГГц (вище — уточнюйте у менеджера)'), s('connector', 'N-тато / N-мама'), s('size', 'не вказано'), s('origin', 'Китай', 'Країна виробництва'), s('opt', '40 або 50 dB — уточнюйте при замовленні', 'Інші значення')],
+  extra: {
+    shortAnswer: 'ALT 30 dB на 150 Вт з роз’ємами N-тато / N-мама — для найпотужніших підсилювачів і модулів. Зменшує потужність у 1000 разів: 150 Вт (51,8 dBm) на вході дають близько 21,8 dBm на виході. Можна замовити варіант на 40 або 50 dB.',
+    useCases: uses('Вимірювання підсилювачів і модулів РЕБ до 150 Вт', 'Перша ступінь загасання на потужному стенді', 'Перевірка передавачів 433 МГц–6 ГГц'),
+    kit: 'Атенюатор ALT 30 dB, 150 Вт — 1 шт.',
+    expertNote: note('Гарантовані значення: 150 Вт і до 6 ГГц. Після 30 dB від 150 Вт залишається близько 150 мВт: для вимірювача V7 це в межах, для аналізатора спектру додайте ще 20–30 dB.'),
+    faq: [
+      { question: 'Яке загасання обрати: 30, 40 чи 50 dB?', answer: 'Порахуйте: потужність джерела в dBm мінус загасання має бути нижче межі входу вашого приладу з запасом 10 dB.' },
+    ],
+  },
+})
+const xsa = await prod({
+  title: 'Аналізатор спектру OWON XSA-1015 TG, 9 кГц–1,5 ГГц, з генератором', category: saCat.id, brand: owon.id, promId: 1210850155, price: 62000, availability: 'on_order', leadTimeDays: 28,
+  specs: [s('freq', '9 кГц–1,5 ГГц'), s('maxin', '+20'), s('display', 'не вказано'), s('gen', 'слідкуючий генератор до 1,5 ГГц'), s('rbw', '100 Гц–1 МГц, крок 1-3-10'), s('battery', 'не вказано'),
+    s('danl', '−135 dBm у смузі 100 Гц', 'Рівень шуму (DANL)'), s('pn', '−80 dBc/Гц при відстройці 10 кГц', 'Фазовий шум'), s('vbw', '1 Гц–3 МГц', 'Смуга VBW'), s('det', 'Normal, Positive-peak, Negative-peak, Sample, RMS, Voltage Average, Quasi-peak', 'Детектори'), s('iface', 'USB-host, USB-device, LAN, VGA, навушники', 'Інтерфейси')],
+  extra: {
+    shortAnswer: 'OWON XSA-1015 TG — настільний аналізатор спектру від 9 кГц до 1,5 ГГц зі слідкуючим генератором. Рівень шуму −135 dBm у смузі 100 Гц, RBW від 100 Гц до 1 МГц, сім детекторів включно з квазіпіковим, інтерфейси USB, LAN і VGA. Для лабораторії, сервісу і передсертифікаційних вимірювань.',
+    useCases: uses('Перевірка спектру передавачів до 1,5 ГГц: гармоніки, паразитні складові', 'Вимірювання АЧХ фільтрів і підсилювачів за допомогою генератора', 'Передсертифікаційний пошук завад з квазіпіковим детектором'),
+    kit: 'Аналізатор XSA-1015 TG. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Діапазон до 1,5 ГГц не охоплює 2,4 і 5,8 ГГц. Для цих діапазонів дивіться HSA 1036TG до 3,6 ГГц або портативні аналізатори до 6 ГГц. Гарантія 12 місяців.'),
+    faq: [
+      { question: 'Навіщо слідкуючий генератор?', answer: 'Він подає сигнал, який іде синхронно з розгорткою. Так аналізатор будує АЧХ фільтра, кабелю або підсилювача.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 7 січня.' },
+    ],
+  },
+})
+const hsa16 = await prod({
+  title: 'Аналізатор спектру OWON HSA1016TG, 9 кГц–1,5 ГГц, з генератором', category: saCat.id, brand: owon.id, promId: 1210920019, price: 69000, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('freq', '9 кГц–1,5 ГГц'), s('maxin', '+20'), s('display', 'не вказано'), s('gen', 'так'), s('rbw', '100 Гц–1 МГц, крок 1-3-10'), s('battery', 'не вказано'),
+    s('danl', '−135 dBm у смузі 100 Гц', 'Рівень шуму (DANL)'), s('pn', '−80 dBc/Гц при відстройці 10 кГц', 'Фазовий шум'), s('det', 'Normal, Positive-peak, Negative-peak, Sample, RMS, Voltage Average, Quasi-peak', 'Детектори'), s('iface', 'USB-host, USB-device, LAN, навушники', 'Інтерфейси')],
+  extra: {
+    shortAnswer: 'OWON HSA1016TG — переносний аналізатор спектру з генератором. Рівень шуму −135 dBm у смузі 100 Гц, RBW від 100 Гц до 1 МГц, сім детекторів, збереження на USB-флешку і у внутрішню пам’ять, інтерфейси USB і LAN. Гарантований діапазон до 1,5 ГГц.',
+    useCases: uses('Виїзний сервіс радіостанцій і передавачів до 1,5 ГГц', 'Пошук завад на об’єкті', 'Вимірювання АЧХ фільтрів і антенних трактів з генератором'),
+    kit: 'Аналізатор HSA1016TG з генератором. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Гарантований діапазон 9 кГц–1,5 ГГц. Живлення від USB; чи є вбудований акумулятор, уточніть у менеджера.'),
+    faq: [
+      { question: 'Чим HSA1016TG відрізняється від XSA-1015 TG?', answer: 'Параметри вимірювання схожі. HSA1016TG — переносна модель, XSA-1015 TG — настільна з виходом VGA.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 4 січня.' },
+    ],
+  },
+})
+const hsa36 = await prod({
+  title: 'Аналізатор спектру HSA 1036TG, 9 кГц–3,6 ГГц, сенсорний екран 8″, GPS', category: saCat.id, promId: 1639673345, price: 115000, availability: 'on_order', leadTimeDays: 29,
+  specs: [s('freq', '9 кГц–3,6 ГГц'), s('display', '8″ сенсорний IPS'), s('gen', 'слідкуючий генератор до 3,6 ГГц'), s('rbw', 'від 10 Гц'), s('battery', 'Li-ion, 4–6 год роботи'),
+    s('pn', '−82 dBc/Гц на 1 ГГц при відстройці 10 кГц', 'Фазовий шум'), s('ampacc', 'менше 1,5 dB', 'Точність амплітуди'), s('gps', 'вбудований GPS', 'GPS'), s('emi', 'набір для передсертифікаційних вимірювань EMI', 'Опція')],
+  extra: {
+    shortAnswer: 'HSA 1036TG — переносний аналізатор спектру від 9 кГц до 3,6 ГГц з 8″ сенсорним екраном IPS, вбудованим GPS, слідкуючим генератором і акумулятором на 4–6 годин. Мінімальна RBW 10 Гц, фазовий шум −82 dBc/Гц, точність амплітуди краще 1,5 dB. Охоплює 2,4 ГГц.',
+    useCases: uses('Польові вимірювання і пошук завад до 3,6 ГГц з прив’язкою до координат', 'Перевірка базових станцій, ретрансляторів і Wi-Fi 2,4 ГГц', 'АЧХ фільтрів і антенних трактів за допомогою генератора'),
+    kit: 'Аналізатор HSA 1036TG. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Рівень власного шуму (DANL) і виробника уточнюйте у менеджера. Для 5,8 ГГц цей прилад не підходить.'),
+    faq: [
+      { question: 'Навіщо GPS в аналізаторі?', answer: 'Щоб прив’язувати вимірювання до місця: так легше скласти карту завад або покриття.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 8 січня.' },
+    ],
+  },
+})
+const att2592 = await prod({
+  title: 'Вимірювач електромагнітного поля АТТ-2592, 50 МГц–3,5 ГГц, ізотропний датчик', category: emfCat.id, promId: 1047156205, price: 8000, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('freq', '50 МГц–3,5 ГГц'), s('erange', '20 мВ/м–108 В/м, крок 0,1 мВ/м'), s('hrange', '53 мкА/м–286,4 мА/м, крок 0,1 мкА/м'), s('srange', 'до 30,93 Вт/м²'), s('sensor', 'ізотропний, 3 канали (X, Y, Z)'), s('power', 'батарея 9 В «Крона»'), s('size', '60 × 60 × 237 мм, 200 г'),
+    s('dr', '75 dB', 'Динамічний діапазон'), s('funcs', 'поточне, максимальне, середнє і максимальне середнє; сигнал перевищення; пам’ять на 99 вимірювань; підсвітка', 'Функції')],
+  extra: {
+    shortAnswer: 'АТТ-2592 — портативний вимірювач електромагнітного поля від 50 МГц до 3,5 ГГц з трикоординатним ізотропним датчиком. Показує напруженість електричного поля від 20 мВ/м до 108 В/м, магнітного від 53 мкА/м до 286,4 мА/м і щільність потоку енергії. Пам’ять на 99 вимірювань, звуковий сигнал перевищення, 200 г.',
+    useCases: uses('Перевірка рівнів поля біля базових станцій і антен', 'Контроль робочих місць біля передавачів і підсилювачів', 'Пошук джерел сильного поля в житлі й офісі'),
+    kit: 'Прилад; батарея; датчик; футляр для перенесення; посібник з експлуатації.',
+    expertNote: note('Ізотропний датчик міряє поле незалежно від того, як ви тримаєте прилад. Точність не нормована, тому для офіційних звітів потрібен повірений прилад. Діапазон до 3,5 ГГц не охоплює 5 ГГц Wi-Fi.'),
+    faq: [
+      { question: 'Чи вимірює Wi-Fi 2,4 ГГц?', answer: 'Так, діапазон від 50 МГц до 3,5 ГГц.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 4 січня.' },
+    ],
+  },
+})
+const cfl2 = await prod({
+  title: 'Кабельний рефлектометр CFL-2, до 2 км, роздільна здатність 1 м', category: tdrCat.id, promId: 812508726, price: 18000, availability: 'on_order', leadTimeDays: 19,
+  specs: [s('range', 'до 2 км'), s('res', '1 м'), s('methods', 'імпульсна рефлектометрія (TDR), мертва зона 0 м'), s('power', 'вбудовані Li-ion акумулятори, споживання 1 Вт'), s('size', '200 × 100 × 43 мм, 0,5 кг')],
+  extra: {
+    shortAnswer: 'CFL-2 — компактний кабельний рефлектометр для пошуку обривів і поганої ізоляції на відстані до 2 км з роздільною здатністю 1 м і без мертвої зони. Кольоровий екран, вбудовані акумулятори, 0,5 кг. Для кабелів зв’язку, сигнальних, комп’ютерних і силових ліній невеликої довжини.',
+    useCases: uses('Пошук обриву в кабелі зв’язку чи сигнальному кабелі', 'Локалізація пошкодження в мережі будинку або підприємства', 'Перевірка довжини кабелю на барабані'),
+    kit: 'Рефлектометр; 2 дроти із затискачами; інструкція; сумка; зарядний пристрій. Акумулятори вбудовані.',
+    expertNote: note('Перед вимірюванням введіть коефіцієнт укорочення (VOP) для свого кабелю: від нього залежить точність відстані. Пам’яті для збереження рефлектограм у приладі немає.'),
+    faq: [
+      { question: 'Чи підходить для оптики?', answer: 'Ні, CFL-2 для металевих кабелів. Для оптики потрібен оптичний рефлектометр OTDR.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 29 грудня.' },
+    ],
+  },
+})
+const iskra = await prod({
+  title: 'Рефлектометр ISKRA-4C для силових кабелів, до 36 км, високовольтні методи', category: tdrCat.id, promId: 2776742078, price: 30500, availability: 'on_order', leadTimeDays: 19,
+  specs: [s('range', '3 м–36 км'), s('res', '0,5 м'), s('methods', 'TDR, ICE, Decay, ARC'), s('power', 'акумулятор, зарядний пристрій у комплекті'), s('size', 'не вказано'),
+    s('hv', '3–60 кВ на 30 Ом, фронт до 0,15 мкс, тривалість 2 мкс', 'Високовольтний імпульс'), s('lv', 'не менше 5 В на 30 Ом, 0,05–10 мкс', 'Низьковольтний імпульс'), s('gain', '0–60 dB', 'Підсилення входу'), s('err', 'до 1 км: +15…+25 м; понад 1 км: +20…+40 м', 'Похибка (високовольтні методи)')],
+  extra: {
+    shortAnswer: 'ISKRA-4C — високовольтний осцилографічний рефлектометр для пошуку пошкоджень у силових кабельних лініях на відстані від 3 м до 36 км з роздільною здатністю 0,5 м. Працює методами TDR, ICE, Decay і ARC разом з високовольтною установкою до 60 кВ.',
+    useCases: uses('Пошук місця пошкодження силових кабелів 6–10 кВ', 'Запливаючі пробої, які не видно низьковольтним імпульсом', 'Робота електролабораторій і служб кабельних мереж'),
+    kit: 'Рефлектометр ISKRA-4C; комплект кабелів; зарядний пристрій; інструкція; програмне забезпечення.',
+    expertNote: note('Високовольтні методи працюють лише разом з випробувальною установкою і проводяться персоналом з відповідним допуском. Точність відстані сильно залежить від коефіцієнта укорочення, введеного в прилад.'),
+    faq: [
+      { question: 'Чим ISKRA-4C відрізняється від CFL-2?', answer: 'CFL-2 працює низьковольтним імпульсом до 2 км. ISKRA-4C має ще й високовольтні методи і дальність до 36 км для силових кабелів.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 29 грудня.' },
+    ],
+  },
+})
+const nf8601 = await prod({
+  title: 'Кабельний тестер NF-8601: довжина кабелю, PoE, Ping, трасування', category: tracerCat.id, promId: 1100425859, price: 6300, availability: 'on_order', leadTimeDays: 13,
+  specs: [s('freq', '225 Гц, двотональний'), s('depth', 'трасування до 2000 м'), s('vrange', 'тест PoE'), s('power', 'акумулятор'), s('size', 'не вказано'),
+    s('len', '1–2000 м, похибка 3 % ± 0,5 м', 'Довжина кабелю'), s('conn', 'RJ45 (CAT-5E, CAT-6E), RJ11, BNC, USB', 'Роз’єми'), s('screen', 'кольоровий 320 × 244, 7,1 см', 'Екран'), s('mem', 'MicroSD', 'Пам’ять')],
+  extra: {
+    shortAnswer: 'NF-8601 — кабельний тестер для мережевика: вимірює довжину кабелю від 1 до 2000 м, перевіряє розводку витої пари, коаксіалу, телефонних і USB-кабелів, тестує PoE і робить Ping у мережі. Трасувальний генератор 225 Гц, кольоровий екран, збереження результатів на MicroSD.',
+    useCases: uses('Перевірка і паспортизація СКС після монтажу', 'Пошук кабелю в пучку і на патч-панелі', 'Діагностика PoE-камер і точок доступу'),
+    kit: 'Тестер NF-8601. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Точність довжини залежить від калібрування під тип кабелю: прилад зберігає 9 коефіцієнтів. Відкалібруйте його на шматку відомої довжини того самого кабелю.'),
+    faq: [
+      { question: 'Чим NF-8601 відрізняється від NF-8601S?', answer: 'Обидва вимірюють довжину і тестують PoE. NF-8601 вміє Ping з налаштуваннями і зберігає результати на MicroSD, NF-8601S має бездротовий приймач і віддалений датчик у комплекті.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 23 грудня.' },
+    ],
+  },
+})
+const nf8601s = await prod({
+  title: 'Кабельний тестер NF-8601S з бездротовим приймачем, PoE, Ping', category: tracerCat.id, promId: 1100427911, price: 6200, availability: 'on_order', leadTimeDays: 14,
+  specs: [s('freq', 'не вказано'), s('depth', 'трасування бездротовим приймачем'), s('vrange', 'вимірювання напруги PoE'), s('power', 'Li-ion 3,7 В 1800 мА·год: тестер до 20 год, приймач до 50 год'), s('size', 'не вказано'),
+    s('conn', 'RJ45 (STP/UTP CAT-5E, CAT 6), RJ11, BNC', 'Роз’єми'), s('screen', '2,8″ кольоровий', 'Екран'), s('len', 'довжина до обриву або КЗ, точність близько 98 %', 'Довжина кабелю')],
+  extra: {
+    shortAnswer: 'NF-8601S — кабельний тестер з 2,8″ кольоровим екраном, бездротовим приймачем і віддаленим датчиком. Вимірює довжину до обриву чи замикання, перевіряє розводку, вимірює напругу PoE і робить Ping. Акумулятор 1800 мА·год: тестер працює до 20 годин, приймач до 50.',
+    useCases: uses('Монтаж і перевірка СКС в офісах', 'Пошук кабелю в стіні чи пучку бездротовим приймачем', 'Перевірка PoE на лінії до камери'),
+    kit: 'Тестер NF-8601S; бездротовий приймач; віддалений датчик; кабелі RJ45–RJ45, RJ11–RJ11, RJ11–«крокодили»; USB-зарядка; сумка; інструкція.',
+    expertNote: note('Для точного вимірювання довжини задайте тип кабелю і відкалібруйте прилад на відрізку відомої довжини. Частоту генератора уточнюйте у менеджера.'),
+    faq: [
+      { question: 'Скільки працює від одного заряду?', answer: 'Тестер до 20 годин, приймач до 50 годин.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 24 грудня.' },
+    ],
+  },
+})
+const nf868 = await prod({
+  title: 'Кабельний тестер NF-868: довжина до 2500 м, трасування, розводка', category: tracerCat.id, promId: 734988234, price: 3800, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('freq', '225 Гц, двотональний'), s('depth', 'трасування до 2000 м'), s('vrange', 'захист передавача 60 В AC / 42 В DC'), s('power', '2 батареї 9 В 6F22'), s('size', 'тестер 185 × 80 × 32 мм, приймач 218 × 46 × 29 мм; 583 г в упаковці'),
+    s('len', '1–2500 м, похибка 3 %', 'Довжина кабелю'), s('conn', 'RJ45 (CAT-5E, CAT-6E), RJ11, BNC, USB', 'Роз’єми'), s('screen', 'РК 128 × 64 з підсвіткою', 'Екран'), s('temp', '−10…+60 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'NF-868 — кабельний тестер і трасошукач: вимірює довжину кабелю від 1 до 2500 м з похибкою 3 %, перевіряє розводку витої пари, телефонних, коаксіальних і USB-кабелів, знаходить кабель у пучку на відстані до 2000 м. У комплекті приймач, віддалений датчик і навушники.',
+    useCases: uses('Пошук і маркування кабелів на патч-панелі', 'Вимірювання довжини кабелю в стіні чи на барабані', 'Перевірка розводки після обтискання конекторів'),
+    kit: 'Тестер NF-868; приймач NF-868R; віддалений датчик NF-868S; 2 батареї 9 В; кабелі RJ45–RJ45, RJ11–RJ11, RJ11–«крокодил»; навушники; чохол на пояс; інструкція.',
+    expertNote: note('Віддалений датчик NF-868S працює на відстані до 300 м. Для точного вимірювання довжини відкалібруйте тестер: він зберігає 7 коефіцієнтів для різних кабелів.'),
+    faq: [
+      { question: 'Навіщо навушники?', answer: 'Щоб чути сигнал приймача в шумному приміщенні або серверній.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 31 грудня.' },
+    ],
+  },
+})
+const nf806 = await prod({
+  title: 'Трасошукач і тестер кабелю NF-806, до 2000 м', category: tracerCat.id, promId: 1100254167, price: 2200, availability: 'on_order', leadTimeDays: 45,
+  specs: [s('freq', '200 Гц, двотональний'), s('depth', 'дальність сигналу до 2000 м'), s('vrange', 'полярність і рівень постійної напруги; захист 60 В AC / 42 В DC'), s('power', '2 батареї 9 В 6F22'), s('size', 'передавач 126 × 49 × 34 мм, 60 г; приймач 175 × 42 × 27 мм, 72 г')],
+  extra: {
+    shortAnswer: 'NF-806 — недорогий трасошукач і тестер витої пари: знаходить потрібний кабель у пучку, на патч-панелі чи в щиті, перевіряє розводку, обриви і замикання, визначає полярність і постійну напругу на телефонній лінії. Дальність сигналу до 2000 м, навушники і ліхтарик у комплекті.',
+    useCases: uses('Пошук кабелю на патч-панелі та в пучку', 'Ідентифікація телефонної пари в кросі', 'Перевірка витої пари після монтажу'),
+    kit: 'Приймач; передавач; 2 батареї 9 В; навушники; кабель RJ45; м’який чохол; інструкція.',
+    expertNote: note('Довжину кабелю NF-806 не вимірює: для цього потрібні NF-868 або NF-8601. Модель також трапляється під назвою NF-806B.'),
+    faq: [
+      { question: 'Чи вимірює довжину кабелю?', answer: 'Ні. Для вимірювання довжини дивіться NF-868 або NF-8601.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 24 січня.' },
+    ],
+  },
+})
+const la1012 = await prod({
+  title: 'Шукач прихованої проводки LA-1012, глибина до 2 м, 128 кГц', category: tracerCat.id, promId: 1524137341, price: 9500, availability: 'on_order', leadTimeDays: 28,
+  specs: [s('freq', '128 кГц'), s('depth', 'до 2 м (один полюс), до 0,5 м (два полюси), до 0,4 м (режим напруги)'), s('vrange', '12–400 В, 0–60 Гц; CAT III 300 В'), s('power', 'батарея 9 В «Крона» у передавачі і приймачі'), s('size', 'передавач 130 × 69 × 32 мм, 130 г; приймач 192 × 61 × 37 мм, 180 г')],
+  extra: {
+    shortAnswer: 'LA-1012 — шукач прихованої проводки і комунікацій: знаходить кабелі в стінах на глибині до 2 м, обриви і замикання, підземні кабелі, металеві труби і теплу підлогу. Працює на частоті 128 кГц з лініями під напругою до 400 В і без напруги. У приймача підсвітка і ліхтарик.',
+    useCases: uses('Пошук прихованої проводки і розподільчих коробок під штукатуркою', 'Пошук обриву в теплій підлозі', 'Трасування підземного кабелю і металевих труб'),
+    kit: 'Передавач; приймач; інструкція російською; сумка; 2 затискачі «крокодил»; 2 з’єднувальні дроти; 2 щупи.',
+    expertNote: note('Найбільша глибина досягається в однополюсній схемі. У режимі пошуку напруги без передавача глибина лише до 0,4 м.'),
+    faq: [
+      { question: 'Чи можна шукати автомат у щиті?', answer: 'Так, передавач підключають до розетки, а приймачем перевіряють автомати в щиті.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 7 січня.' },
+    ],
+  },
+})
+const cv5 = await prod({
+  title: 'Мікроомметр CV-5, 1 мкОм–200 Ом, струм до 5 А, чотирипровідна схема', category: microCat.id, brand: rms.id, promId: 2381416064, price: 12500, availability: 'in_stock',
+  specs: [s('range', '1 мкОм–200 Ом, 5 діапазонів'), s('current', 'до 5 А (5 А на 1 мОм, 21 мА на 200 Ом)'), s('acc', '±0,1 % від показу ±10 одиниць на діапазоні 1 мОм'), s('power', 'Li-ion 3,7 В 7000 мА·год'), s('size', '159 × 100 × 66 мм, 460 г'),
+    s('mem', '200 записів', 'Пам’ять'), s('safety', 'IEC 61010-1, CAT III 600 В', 'Безпека'), s('temp', '−10…+40 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'CV-5 — портативний мікроомметр з чотирипровідною схемою Кельвіна: від 1 мкОм до 200 Ом у п’яти діапазонах, тестовий струм до 5 А, точність ±0,1 % на діапазоні 1 мОм. Акумулятор 7000 мА·год, пам’ять на 200 вимірювань, 460 г. Для контактів, шин і з’єднань.',
+    useCases: uses('Перевірка опору контактів вимикачів і роз’єднувачів', 'Контроль болтових і зварних з’єднань шин', 'Вимірювання опору обмоток і кабельних жил'),
+    kit: 'Мікроомметр CV-5; комплект вимірювальних проводів 0,8 м; зарядний пристрій.',
+    expertNote: note('Не підключайте прилад до ланцюгів під напругою. Точність нормовано лише для діапазону 1 мОм; для інших діапазонів уточнюйте у менеджера. Інтерфейсу для ПК немає.'),
+    faq: [
+      { question: 'Навіщо чотирипровідна схема?', answer: 'Струм і напругу подають окремими проводами, тому опір проводів і контактів щупів не потрапляє в результат.' },
+    ],
+  },
+})
+const cv50 = await prod({
+  title: 'Мікроомметр CV-50, 1 мкОм–10 кОм, струм до 50 А', category: microCat.id, promId: 1038236309, price: 70000, availability: 'in_stock',
+  specs: [s('range', '1 мкОм–10 кОм'), s('current', '500 мА, 5 А, 50 А'), s('acc', '0,3 %'), s('power', 'мережевий адаптер або вбудовані акумулятори'), s('size', '28 × 24 × 13 см, 3,7 кг'), s('temp', '0…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'CV-50 — мікроомметр з тестовим струмом до 50 А для вимірювання опору від 1 мкОм до 10 кОм з точністю 0,3 %. Працює від мережі або вбудованих акумуляторів. У комплекті вимірювальні проводи 5 м із затискачами. Для контактів високовольтних вимикачів і силових шин.',
+    useCases: uses('Опір головних контактів вимикачів на підстанціях', 'Контроль шинних з’єднань і струмопроводів', 'Вимірювання опору обмоток трансформаторів і двигунів'),
+    kit: 'Мікроомметр CV-50; вимірювальні проводи 5 м із затискачами — 2 шт.; сумка для проводів; вбудовані акумулятори; інструкція. Свідоцтво про калібрування — за додаткову вартість.',
+    expertNote: note('Струм 50 А потрібен там, де стандарти вимагають вимірювати контакти великим струмом. На індуктивних об’єктах, як-от обмотки, вимірювання триває довше. Інтерфейсу для ПК немає.'),
+    faq: [
+      { question: 'Чим CV-50 відрізняється від CV-5?', answer: 'CV-50 дає струм до 50 А і міряє до 10 кОм. CV-5 компактніший, з струмом до 5 А і діапазоном до 200 Ом.' },
+    ],
+  },
+})
+const sew2803 = await prod({
+  title: 'Мегаомметр SEW 2803 IN, 0,5–5 кВ, до 250 ГОм', category: insCat.id, brand: sew.id, promId: 1590596700, price: 28500, availability: 'on_order', leadTimeDays: 20,
+  specs: [s('utest', '0,5; 1; 2,5; 5 кВ DC'), s('rrange', 'до 250 ГОм'), s('accuracy', '±3 % до 50 ГОм; ±5 % від 50 до 250 ГОм'), s('itest', 'не вказано'), s('mem', 'не вказано'),
+    s('screen', 'РК 2 рядки × 16 символів, гістограма напруги', 'Екран'), s('power', '8 × AA 1,5 В', 'Живлення'), s('size', '170 × 120 × 95 мм, близько 930 г', 'Розміри і вага'), s('safety', 'EN 61010-1, EN 61326-1', 'Стандарти')],
+  extra: {
+    shortAnswer: 'SEW 2803 IN — цифровий мегаомметр з чотирма випробувальними напругами 0,5, 1, 2,5 і 5 кВ та діапазоном до 250 ГОм. Автовибір діапазону, графік наростання і спаду напруги, таймер до 99,9 с, попередження про зовнішню напругу. Живлення від 8 батарей AA, 930 г.',
+    useCases: uses('Випробування ізоляції кабелів 6–10 кВ', 'Перевірка двигунів, генераторів і трансформаторів', 'Приймально-здавальні випробування електроустановок'),
+    kit: 'Мегаомметр у вбудованому кейсі; вимірювальні проводи в окремому кейсі. Повну комплектацію уточнюйте у менеджера.',
+    expertNote: note('Перед вимірюванням переконайтеся, що об’єкт знеструмлений і розряджений; після випробування дайте приладу розрядити ємність кабелю. Верхню межу кожного діапазону опору уточнюйте у менеджера.'),
+    faq: [
+      { question: 'Яку напругу обрати для кабелю 10 кВ?', answer: 'Зазвичай 2,5 кВ, але орієнтуйтеся на норми, які діють для вашого обладнання.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 30 грудня.' },
+    ],
+  },
+})
+const sew4310 = await prod({
+  title: 'Мегаомметр SEW 4310 IN, до 10 кВ, до 2 ТОм, CAT IV 600 В', category: insCat.id, brand: sew.id, promId: 1060956566, price: 45000, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('utest', '1; 2,5; 5; 10 кВ'), s('rrange', '100 ГОм (1 кВ), 200 ГОм (2,5 кВ), 500 ГОм (5 кВ), 2 ТОм (10 кВ)'), s('accuracy', '±(5 % + 5 од.)'), s('itest', 'струм КЗ до 5 мА'), s('mem', 'не вказано'),
+    s('pidar', 'PI і DAR', 'Індекси'), s('volt', '30–600 В AC/DC, ±(2 % + 3 од.)', 'Вимірювання напруги'), s('power', '8 × C 1,5 В + CR2032', 'Живлення'), s('size', '250 × 190 × 127 мм, 2120 г', 'Розміри і вага'), s('safety', 'IEC/EN 61010-1 CAT IV 600 В', 'Безпека')],
+  extra: {
+    shortAnswer: 'SEW 4310 IN — високовольтний мегаомметр з випробувальною напругою 1, 2,5, 5 і 10 кВ та діапазоном до 2 ТОм. Рахує коефіцієнти PI і DAR, вимірює напругу 30–600 В, струм короткого замикання до 5 мА, CAT IV 600 В. Гарантія 12 місяців.',
+    useCases: uses('Випробування ізоляції силових кабелів і трансформаторів високої напруги', 'Оцінка зволоження ізоляції за PI і DAR', 'Обслуговування генераторів і великих двигунів'),
+    kit: 'Інструкція; тестові дроти; затискачі «крокодил»; кейс для перенесення; батареї; плечовий ремінь.',
+    expertNote: note('Напругу 10 кВ подавайте лише на обладнання, розраховане на неї, і лише при знеструмленому та розрядженому об’єкті. Модель також трапляється під назвою «4310 IN П».'),
+    faq: [
+      { question: 'Що таке PI і DAR?', answer: 'Відношення опору ізоляції через різний час випробування. Вони показують зволоження і старіння ізоляції краще, ніж одне значення опору.' },
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 4 січня.' },
+    ],
+  },
+})
+const ar600 = await prod({
+  title: 'Ультразвуковий вимірювач висоти кабелю AR-600E, до 23 м, 6 кабелів', category: heightCat.id, promId: 1332414978, price: 14500, availability: 'in_stock',
+  specs: [s('range', '3–23 м (кабель 25 мм), 3–15 м (12 мм), 3–12 м (5,5 мм), 3–10 м (2,5 мм); по горизонталі 3–18 м'), s('cables', 'до 6 одночасно, режими найнижчих і найвищих'), s('acc', '0,5 % ± 2 од.'), s('res', '5 мм до 10 м, 10 мм понад 10 м'), s('power', 'батарея 9 В 6F22'), s('size', '75 × 72 × 200 мм, 205 г'),
+    s('gap', 'від 150 мм', 'Мін. відстань між дротами'), s('temp', '−10…+40 °C з автокомпенсацією', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'AR-600E — ультразвуковий вимірювач висоти кабелю: показує висоту до 6 дротів одночасно від землі до 23 м без підйому на опору. Точність 0,5 % ± 2 одиниці, роздільна здатність 5 мм до 10 м. Також міряє відстань по горизонталі до 18 м. 205 г, живлення 9 В.',
+    useCases: uses('Перевірка габаритів ліній над дорогами і проїздами', 'Підготовка маршруту для негабаритного вантажу', 'Обстеження ліній зв’язку і електропередачі енергетиками і комунальниками'),
+    kit: 'Вимірювач AR-600E; допоміжний адаптер; чорний чохол; кейс для перенесення.',
+    expertNote: note('Дальність залежить від товщини кабелю: тонкий дріт 2,5 мм прилад бачить до 10 м, кабель 25 мм — до 23 м. Між дротами має бути не менше 150 мм, інакше прилад може не розрізнити їх.'),
+    faq: [
+      { question: 'Чи треба торкатися кабелю?', answer: 'Ні, прилад міряє знизу ультразвуком.' },
+    ],
+  },
+})
+const dt2236 = await prod({
+  title: 'Тахометр DT-2236B, оптичний і контактний, до 99 999 об/хв', category: tachoCat.id, promId: 925520519, price: 1750, availability: 'on_order', leadTimeDays: 20,
+  specs: [s('photo', '2,5–99 999 об/хв, відстань 50–500 мм'), s('contact', '0,5–19 999 об/хв'), s('surface', '0,05–1999,9 м/хв'), s('acc', '±(0,05 % + 1 од.)'), s('power', '3 × AAA 1,5 В'), s('size', '184 × 76 × 30 мм, 175 г'),
+    s('mem', 'мінімум, максимум, останнє значення', 'Пам’ять'), s('origin', 'Тайвань', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'DT-2236B — універсальний тахометр: оптичний режим від 2,5 до 99 999 об/хв на відстані 50–500 мм, контактний від 0,5 до 19 999 об/хв і лінійна швидкість від 0,05 до 1999,9 м/хв. Точність ±(0,05 % + 1 од.), пам’ять мінімуму, максимуму і останнього значення. Зроблено в Тайвані.',
+    useCases: uses('Частота обертання двигунів, вентиляторів і шківів', 'Швидкість стрічки конвеєра', 'Налаштування приводів після ремонту'),
+    kit: 'Тахометр DT-2236B. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Для оптичного режиму наклейте на вал світловідбивну мітку. Перед контактним вимірюванням переконайтеся, що насадка надійно тримається і не зісковзне з вала.'),
+    faq: [
+      { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 30 грудня.' },
+    ],
+  },
+})
+await payload.update({ collection: 'products', id: att30h.id, data: { related: [att40h.id, att100.id], accessories: [v7.id] } as never })
+await payload.update({ collection: 'products', id: att50c.id, data: { related: [att50h.id, att40h.id], accessories: [v7.id] } as never })
+await payload.update({ collection: 'products', id: att150.id, data: { related: [att50h.id, att30h.id], accessories: [v7.id, att30s.id] } as never })
+await payload.update({ collection: 'products', id: xsa.id, data: { related: [hsa16.id, hsa36.id], accessories: [att30s.id] } as never })
+await payload.update({ collection: 'products', id: hsa16.id, data: { related: [xsa.id, hsa36.id], accessories: [att30s.id] } as never })
+await payload.update({ collection: 'products', id: hsa36.id, data: { related: [hsa16.id, tiny.id], accessories: [att30s.id] } as never })
+await payload.update({ collection: 'products', id: att2592.id, data: { related: [tiny.id] } as never })
+await payload.update({ collection: 'products', id: cfl2.id, data: { related: [iskra.id, nf868.id] } as never })
+await payload.update({ collection: 'products', id: iskra.id, data: { related: [cfl2.id] } as never })
+await payload.update({ collection: 'products', id: nf8601.id, data: { related: [nf8601s.id, nf868.id, nf300.id] } as never })
+await payload.update({ collection: 'products', id: nf8601s.id, data: { related: [nf8601.id, nf868.id] } as never })
+await payload.update({ collection: 'products', id: nf868.id, data: { related: [nf8601.id, nf806.id] } as never })
+await payload.update({ collection: 'products', id: nf806.id, data: { related: [nf868.id, nf300.id] } as never })
+await payload.update({ collection: 'products', id: la1012.id, data: { related: [nf826.id, alt380.id] } as never })
+await payload.update({ collection: 'products', id: cv5.id, data: { related: [cv50.id] } as never })
+await payload.update({ collection: 'products', id: cv50.id, data: { related: [cv5.id] } as never })
+await payload.update({ collection: 'products', id: sew2803.id, data: { related: [sew4310.id, gm3125.id] } as never })
+await payload.update({ collection: 'products', id: sew4310.id, data: { related: [sew2803.id, gm3125.id] } as never })
+
+// --- Партія 6: 30 товарів з AllTest (10.12.2026). Факти: /mnt/project-files/new-store/data/batch6-facts.md ---
+const wattCat = await cat('Ватметри і лічильники енергії', 'electrical', 71,
+  'Щитові ватметри і лічильники показують напругу, струм, потужність, коефіцієнт потужності і спожиту енергію в мережі. Однофазні моделі ставлять на DIN-рейку, трифазні мультиметри мережі — у панель 96 × 96 мм. Порівнюйте кількість фаз, діапазон струму, точність і інтерфейс.',
+  [f('phase', 'Мережа', CCF), f('volt', 'Напруга', CC), f('amp', 'Струм', CC), f('acc', 'Точність', C), f('iface', 'Інтерфейс і пам’ять'), f('mount', 'Монтаж'), f('size', 'Розміри і вага')])
+const hvtCat = await cat('Високовольтне випробувальне обладнання', 'electrical', 74,
+  'Пробійні установки подають на ізоляцію підвищену змінну напругу і показують струм витоку, а високопотенційні вимірювачі міряють струм у колі під напругою до 140 кВ. Це обладнання електролабораторій і служб, які випробовують кабелі, обмотки, ізолятори і засоби захисту.',
+  [f('volt', 'Напруга', CCF), f('amp', 'Струм', CC), f('acc', 'Похибка', C), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const vibCat = await cat('Віброметри', 'other', 82,
+  'Віброметр вимірює віброприскорення, віброшвидкість і віброзміщення обертового обладнання. За рівнем вібрації і спектром знаходять дисбаланс, розцентрування, знос підшипників і ослаблення кріплень до того, як машина зламається.',
+  [f('acc', 'Віброприскорення', CCF), f('vel', 'Віброшвидкість', CC), f('disp', 'Віброзміщення', C), f('freq', 'Частотний діапазон', C), f('err', 'Похибка'), f('power', 'Живлення'), f('size', 'Вага')])
+const roughCat = await cat('Профілометри', 'other', 84,
+  'Профілометр (вимірювач шорсткості) проводить алмазною голкою по поверхні і рахує параметри шорсткості Ra, Rz та інші. Ним контролюють якість обробки деталей на виробництві, у ВТК і лабораторіях.',
+  [f('params', 'Параметри', CCF), f('ra', 'Діапазон Ra', CC), f('rz', 'Діапазон Rz', C), f('acc', 'Точність', C), f('probe', 'Датчик'), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const trCat = await cat('Прилади для випробування трансформаторів', 'electrical', 77,
+  'Ці прилади вимірюють втрати і струм неробочого ходу та короткого замикання, коефіцієнт трансформації, групу з’єднання обмоток і їхній опір постійному струму. Ними користуються електролабораторії під час приймання, ремонту і планових випробувань силових трансформаторів.',
+  [f('amp', 'Струм', CCF), f('volt', 'Напруга', CC), f('acc', 'Похибка', C), f('funcs', 'Функції'), f('power', 'Живлення'), f('size', 'Розміри і вага')])
+const labMeterCat = await cat('Лабораторні амперметри і вольтметри', 'electrical', 78,
+  'Лабораторні стрілочні амперметри і вольтметри високого класу точності служать зразковими приладами: ними перевіряють і калібрують щитові та робочі прилади, вимірюють струм і напругу в лабораторних схемах змінного і постійного струму.',
+  [f('range', 'Межі вимірювання', CCF), f('cls', 'Клас точності', CC), f('freq', 'Частота', C), f('kind', 'Рід струму'), f('size', 'Розміри і вага')])
+const landtek = await brand('LANDTEK', 'Китай')
+const bvpTimerSpecs = (v: string, i: string, p: string, cons: string, res: string, size: string) => [s('v', v), s('i', i), s('p', p), s('res', res), s('display', 'два цифрові індикатори, світлова індикація режиму CV/CC'), s('size', size),
+  s('timer', '1 с – 9 год 59 хв', 'Таймер/секундомір'), s('counter', 'А·год, А·хв, Вт·год; накопичувальний і денний', 'Лічильники'), s('end', 'продовжити струм, знизити до 10 % або вимкнути', 'Дія після таймера'), s('cons', cons, 'Споживання'), s('mains', '198–242 В, 50 Гц', 'Живлення від мережі'), s('mode', 'цілодобово на повній потужності', 'Режим роботи')]
+const bvpRsSpecs = (v: string, i: string) => [s('v', v), s('i', i), s('p', '900 Вт'), s('ripple', 'не більше 33 мВ (ефективне значення, навантаження 90 %)'), s('res', '0,1 В; 0,1 А'), s('iface', 'RS-232 (COM-порт ПК)'), s('display', 'цифрова індикація, світлова індикація режиму'), s('size', '225 × 115 × 235 мм, 2,8 кг'),
+  s('mains', '198–242 В, 50 Гц', 'Живлення від мережі'), s('cons', 'не більше 1000 Вт', 'Споживання'), s('mode', 'цілодобово', 'Режим роботи'), s('temp', '+5…+40 °C', 'Робоча температура')]
+const bvpFaq = (v: string) => [{ question: 'Чи можна керувати з комп’ютера?', answer: `Так, ${v} має порт RS-232: напругу і струм задають з ПК через COM-порт або USB-перехідник.` }]
+const bvprs15 = await prod({
+  title: 'Джерело живлення BVP 15 В, 60 А, 900 Вт, з RS-232', category: psuCat.id, promId: 577165888, price: 20000, availability: 'in_stock',
+  specs: bvpRsSpecs('1,0–15,0 В', '0,6–60,0 А'),
+  extra: {
+    shortAnswer: 'BVP 15 В 60 А RS-232 — джерело живлення на 900 Вт з керуванням з комп’ютера: напруга 1–15 В, струм 0,6–60 А з кроком 0,1, автоматичне перемикання стабілізації напруги і струму. Пульсації не більше 33 мВ, ККД не менше 85 %, металевий корпус 2,8 кг, робота цілодобово.',
+    useCases: uses('Живлення потужного обладнання 12 В на стенді', 'Автоматизовані випробування за програмою з ПК', 'Заряд акумуляторів 12 В стабільним струмом', 'Гальваніка з великим струмом'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Вихідна потужність 900 Вт, ККД не менше 85 %, споживання не більше 1000 Вт. Закладайте мережеву лінію з запасом.'),
+    faq: bvpFaq('BVP 15 В 60 А'),
+  },
+})
+const bvprs30 = await prod({
+  title: 'Джерело живлення BVP 30 В, 30 А, 900 Вт, з RS-232', category: psuCat.id, promId: 577218787, price: 21200, availability: 'in_stock',
+  specs: bvpRsSpecs('1,0–30,0 В', '0,3–30,0 А'),
+  extra: {
+    shortAnswer: 'BVP 30 В 30 А RS-232 — джерело живлення на 900 Вт з портом RS-232 для керування з комп’ютера: напруга 1–30 В, струм 0,3–30 А, крок 0,1. Автоматичне перемикання стабілізації напруги і струму, пульсації не більше 33 мВ, ККД не менше 85 %, 2,8 кг, цілодобова робота.',
+    useCases: uses('Живлення обладнання 24 В і 12 В', 'Програмовані випробування блоків і модулів', 'Заряд акумуляторів 24 В', 'Електрохімічні процеси'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Це та сама потужність, що й у моделі 15 В 60 А, але з удвічі вищою напругою і вдвічі меншим струмом. Для 24-вольтового обладнання беріть саме цю модель.'),
+    faq: bvpFaq('BVP 30 В 30 А'),
+  },
+})
+const bvprs60 = await prod({
+  title: 'Джерело живлення BVP 60 В, 15 А, 900 Вт, з RS-232', category: psuCat.id, promId: 579674820, price: 21200, availability: 'in_stock',
+  specs: [...bvpRsSpecs('1,0–60,0 В', '0,15–15,0 А'), s('prot', 'від короткого замикання і перевантаження', 'Захист')],
+  extra: {
+    shortAnswer: 'BVP 60 В 15 А RS-232 — імпульсне джерело живлення на 900 Вт з керуванням з ПК: напруга 1–60 В, струм 0,15–15 А, крок 0,1, захист від короткого замикання і перевантаження. Пульсації не більше 33 мВ, ККД не менше 85 %, 2,8 кг, цілодобова робота.',
+    useCases: uses('Живлення обладнання 48 В', 'Випробування DC/DC-перетворювачів і контролерів', 'Заряд батарей 36–48 В', 'Автоматизовані стенди з керуванням з ПК'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Модель на 60 В закриває 48-вольтові системи: телеком, акумуляторні збірки, електротранспорт. Перед підключенням батареї встановіть обмеження струму.'),
+    faq: bvpFaq('BVP 60 В 15 А'),
+  },
+})
+const bvp60 = await prod({
+  title: 'Джерело живлення BVP 60 В, 15 А, 900 Вт', category: psuCat.id, promId: 579688808, price: 20000, availability: 'in_stock',
+  specs: [s('v', '1,0–60,0 В'), s('i', '0,15–15,0 А'), s('p', '900 Вт'), s('ripple', '33 мВ (ефективне значення, 0,9 Imax)'), s('res', 'індикація 0,05 В до 10 В, 0,1 В вище'), s('display', 'два цифрові індикатори: вольтметр і амперметр'), s('size', '225 × 115 × 235 мм, 2,8 кг'),
+    s('stab', '1,5 % Uвих + 1 од. молодшого розряду', 'Похибка стабілізації'), s('reg', 'резистори «грубо» і «плавно»', 'Регулювання'), s('prot', 'від короткого замикання і перевантаження', 'Захист'), s('mains', '198–242 В, 50 Гц', 'Живлення від мережі'), s('cons', 'не більше 1000 Вт', 'Споживання'), s('mode', 'цілодобово', 'Режим роботи'), s('origin', 'Україна', 'Країна виробництва')],
+  extra: {
+    shortAnswer: 'BVP 60 В 15 А — імпульсне джерело живлення на 900 Вт українського виробництва: напруга 1–60 В, струм 0,15–15 А, грубе і плавне регулювання, два цифрові індикатори. Захист від короткого замикання і перевантаження, пульсації 33 мВ, ККД не менше 85 %, 2,8 кг, цілодобова робота.',
+    useCases: uses('Живлення обладнання 48 В', 'Заряд батарей 36–48 В', 'Ремонт і перевірка блоків живлення', 'Тривалі випробування на стенді'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Для BVP 60 В 15 А діють 900 Вт і 2,8 кг; «до 1500 Вт і до 4 кг» — це дані старшої моделі ряду.'),
+    faq: [{ question: 'Чим відрізняється від версії з RS-232?', answer: 'Ця модель регулюється ручками на панелі. Версія з RS-232 дає ще й керування з комп’ютера.' }],
+  },
+})
+const bvpt1515 = await prod({
+  title: 'Джерело живлення BVP 15 В, 15 А, з таймером і лічильником ампер-годин', category: psuCat.id, promId: 579698823, price: 12300, availability: 'in_stock',
+  specs: bvpTimerSpecs('0,5–15,7 В', '0,15–15,7 А', '225 Вт', 'не більше 250 Вт', '0,01 В і 0,01 А до 10; 0,1 вище', '225 × 115 × 235 мм, 2,3 кг'),
+  extra: {
+    shortAnswer: 'BVP 15 В 15 А timer/ampere — джерело живлення на 225 Вт для малих гальванічних ванн: напруга 0,5–15,7 В, струм 0,15–15,7 А, таймер від 1 с до 9 год 59 хв і лічильники ампер-годин, ампер-хвилин і ват-годин. Після таймера може продовжити, знизити струм до 10 % або вимкнутися.',
+    useCases: uses('Гальванічне покриття в малих ваннах', 'Анодування і електрополірування дрібних деталей', 'Заряд акумуляторів з контролем отриманих ампер-годин', 'Тривалі процеси за таймером'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('У гальваніці товщину покриття задає кількість електрики, тобто ампер-години. Лічильник у режимі дозатора відраховує задану кількість і подає звуковий сигнал.'),
+    faq: [{ question: 'Яка потужність?', answer: '225 Вт. Значення «до 900 Вт» стосується старших моделей ряду.' }],
+  },
+})
+const bvpt1530 = await prod({
+  title: 'Джерело живлення BVP 15 В, 30 А, з таймером і лічильником ампер-годин', category: psuCat.id, promId: 579699950, price: 18000, availability: 'in_stock',
+  specs: bvpTimerSpecs('0,5–15,7 В', '0,3–31,5 А', '450 Вт', 'не більше 500 Вт', '0,01 В до 10 В, 0,1 В вище; 0,05 А до 10 А, 0,1 А вище', '225 × 115 × 235 мм, 2,6 кг'),
+  extra: {
+    shortAnswer: 'BVP 15 В 30 А timer/ampere — гальванічне джерело живлення на 450 Вт: напруга 0,5–15,7 В, струм 0,3–31,5 А, таймер від 1 с до 9 год 59 хв, накопичувальний і денний лічильники ампер-годин і ват-годин, режим дозатора зі звуковим сигналом. Цілодобова робота, 2,6 кг.',
+    useCases: uses('Нікелювання, цинкування, міднення в ваннах середнього об’єму', 'Анодування алюмінію', 'Електрохімічна обробка за дозою ампер-годин', 'Заряд акумуляторів 12 В з обліком енергії'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Для цієї моделі: 450 Вт і споживання не більше 500 Вт. Значення «до 900 Вт» стосується моделей 15 В 60 А і 30 В 30 А.'),
+    faq: [{ question: 'Що таке денний лічильник?', answer: 'Лічильник, який обнуляють щодня або перед кожною партією. Його можна запустити як дозатор: він відраховує задані ампер-години до нуля і сигналить.' }],
+  },
+})
+const bvpt1560 = await prod({
+  title: 'Джерело живлення BVP 15 В, 60 А, з таймером і лічильником ампер-годин', category: psuCat.id, promId: 579715555, price: 23000, availability: 'in_stock',
+  specs: bvpTimerSpecs('0,5–15,7 В', '0,6–60 А', '900 Вт', 'не більше 1000 Вт', '0,01 В до 10 В, 0,1 В вище; 0,1 А', '225 × 115 × 235 мм, 2,8 кг'),
+  extra: {
+    shortAnswer: 'BVP 15 В 60 А timer/ampere — гальванічне джерело живлення на 900 Вт: напруга 0,5–15,7 В, струм до 60 А, таймер від 1 с до 9 год 59 хв, лічильники ампер-годин і ват-годин, три режими завершення. Для великих ванн і процесів з великим струмом, цілодобова робота, 2,8 кг.',
+    useCases: uses('Гальванічні лінії з великими ваннами', 'Хромування і нікелювання великих деталей', 'Електролітичне очищення', 'Заряд акумуляторних батарей 12 В великої ємності'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Гарантований струм 60 А.'),
+    faq: [{ question: 'Чи можна залишити процес на ніч?', answer: 'Так, джерело розраховане на цілодобову роботу на повній потужності, а таймер вимкне чи знизить струм у заданий час.' }],
+  },
+})
+const bvpt3030 = await prod({
+  title: 'Джерело живлення BVP 30 В, 30 А, з таймером і лічильником ампер-годин', category: psuCat.id, promId: 579717243, price: 24000, availability: 'in_stock',
+  specs: bvpTimerSpecs('0,5–31,5 В', '0,3–31,5 А', '900 Вт', 'не більше 1000 Вт', '0,01 В до 10 В, 0,1 В вище; 0,05 А до 10 А, 0,1 А вище', '225 × 115 × 235 мм, 2,8 кг'),
+  extra: {
+    shortAnswer: 'BVP 30 В 30 А timer/ampere — гальванічне джерело живлення на 900 Вт з напругою до 31,5 В і струмом до 31,5 А, таймером від 1 с до 9 год 59 хв і лічильниками ампер-годин та ват-годин. Підходить для процесів, яким потрібна напруга понад 15 В, наприклад анодування.',
+    useCases: uses('Анодування алюмінію, де потрібні 15–30 В', 'Гальваніка з довгими підвідними кабелями', 'Заряд батарей 24 В з обліком ампер-годин', 'Електрополірування нержавійки'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Максимальна потужність 900 Вт, тож одночасно 31,5 В і 31,5 А отримати не можна: при 30 В доступно близько 30 А.'),
+    faq: [{ question: 'Навіщо 30 В у гальваніці?', answer: 'Анодування і деякі інші процеси потребують напруги понад 15 В. Також вища напруга компенсує падіння на довгих кабелях.' }],
+  },
+})
+const bvpt3050 = await prod({
+  title: 'Джерело живлення BVP 30 В, 50 А, 1500 Вт з таймером і лічильником', category: psuCat.id, promId: 579721549, price: 37800, availability: 'in_stock',
+  specs: bvpTimerSpecs('0,5–31,5 В', '0,5–52,5 А', '1500 Вт', 'не більше 1800 Вт', '0,01 В до 10 В, 0,1 В вище; 0,1 А', '275 × 115 × 260 мм, 4 кг'),
+  extra: {
+    shortAnswer: 'BVP 30 В 50 А timer/ampere — найпотужніше гальванічне джерело ряду: 1500 Вт, напруга до 31,5 В, струм до 52,5 А, таймер від 1 с до 9 год 59 хв, лічильники ампер-годин і ват-годин, режим дозатора. Корпус 275 × 115 × 260 мм, 4 кг, цілодобова робота.',
+    useCases: uses('Анодування і гальваніка великих партій', 'Електрохімічна обробка з великим струмом при напрузі понад 15 В', 'Заряд тягових батарей 24 В', 'Лабораторні електролізери'),
+    kit: 'Джерело живлення. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Межі 31,5 В і 52,5 А разом дали б понад 1500 Вт, тому одночасно вони недоступні: обмеження задає потужність 1500 Вт.'),
+    faq: [{ question: 'Яка лінія живлення потрібна?', answer: 'Споживання до 1800 Вт, тобто близько 8 А від мережі 230 В. Розетка і лінія мають бути розраховані на такий струм.' }],
+  },
+})
+const bvprev = await prod({
+  title: 'Реверсивний блок BVP Reverse 30 В, 120 А для гальваніки', category: psuCat.id, promId: 579727230, price: 21200, availability: 'in_stock',
+  specs: [s('v', 'до 30 В'), s('i', 'до 120 А'), s('timer', '0,01–999 с', 'Таймери прямого і зворотного струму'), s('display', 'цифрова індикація таймерів прямого і зворотного струму'), s('size', '225 × 115 × 235 мм, 2,6 кг, металевий корпус'),
+    s('drop', 'не більше 1 В при 100 % навантаження', 'Падіння напруги'), s('timers', 'два, послідовно: прямий і реверсний струм, 0,01–999 с кожен', 'Таймери'), s('switch', 'автоматичне або ручне', 'Перемикання полярності'), s('cool', 'примусове повітряне', 'Охолодження'), s('prot', 'від перепадів вхідної напруги і перегріву', 'Захист'), s('cons', 'не більше 10 Вт від 198–242 В', 'Власне споживання')],
+  extra: {
+    shortAnswer: 'BVP Reverse 30 В 120 А — блок реверсу струму для гальваніки: ставиться між джерелом живлення і ванною і по черзі подає прямий і зворотний струм. Два послідовні таймери від 0,01 до 999 с, автоматичне або ручне перемикання, струм до 120 А, падіння напруги не більше 1 В, металевий корпус 2,6 кг.',
+    useCases: uses('Реверсивне гальванічне осадження для рівнішого покриття', 'Електрополірування з реверсом', 'Зняття покриттів і очищення', 'Лабораторні електрохімічні дослідження'),
+    kit: 'Блок реверсу. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Це не джерело живлення: блок працює лише разом з окремим джерелом, наприклад BVP 15 В 60 А. Вихідна потужність визначається джерелом, з яким працює блок.'),
+    faq: [{ question: 'Чи працює без джерела живлення?', answer: 'Ні. Блок перемикає полярність струму від зовнішнього джерела на 30 В і до 120 А.' }],
+  },
+})
+const prova123 = await prod({
+  title: 'Калібратор сигналів Prova-123: 4–20 мА, мВ, В, термопари, частота', category: calCat.id, brand: prova.id, promId: 579742411, price: 18000, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('igen', '4–20 мА (навантаження до 1 кОм, живлення петлі 24 В)'), s('ugen', '0…100,00 мВ; 0…1,0000 В; 0…10,000 В'), s('acc', 'базова похибка 0,025 %'), s('meas', 'термопари K, J, E, T (°C і °F); частота 1–62 500 Гц'), s('loop', '24 В'), s('power', 'не вказано'), s('size', 'не вказано')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'Prova-123 — портативний багатофункціональний калібратор з Тайваню: струмова петля 4–20 мА з живленням 24 В, напруга 0–100 мВ, 0–1 В і 0–10 В, термопари K, J, E, T у °C і °F, частота 1–62 500 Гц. Базова похибка 0,025 %, гарантія 12 місяців.',
+    useCases: uses('Перевірка датчиків і перетворювачів 4–20 мА', 'Імітація термопар K, J, E, T на вході вторинних приладів', 'Перевірка частотних входів лічильників і контролерів', 'Налаштування каналів ПЛК'),
+    kit: 'Калібратор Prova-123. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Окрема точність для термопар і частоти, розміри і живлення не нормовані в наших даних. Якщо вам потрібні ці дані для протоколу, запитайте у менеджера паспорт приладу.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 9 січня.' }],
+  },
+})
+const prova133 = await prod({
+  title: 'Документувальний калібратор Prova-133: 11 типів термопар, 4–20 мА, до 20 кГц', category: calCat.id, brand: prova.id, promId: 579826987, price: 58000, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('igen', '5 мкА…24 мА; 4…20 мА ±(0,03 % + 3 од.)'), s('ugen', '−10…70 мВ (0,05 мВ); 0,005…15 В (0,001 В до 10 В, ±(0,03 % + 5 од.))'), s('acc', 'від ±(0,03 % + 3 од.)'), s('meas', 'DC −3…15 В; струм −4…24 мА; термопари; мВ'), s('loop', 'не вказано'), s('power', 'Li-ion 11,1 В 1600 мА·год; адаптер 220/15 В'), s('size', '214 × 98,7 × 56 мм, 650 г'),
+    s('tc', 'K, J, E, T, R, S, N, L, U, B, C', 'Термопари'), s('freq', '0,3 Гц…20 кГц', 'Генератор частоти'), s('wave', 'синус і меандр 0,1–20 В, зміщення −5…5 В', 'Форми сигналу'), s('pulse', '3 мкс…999,9 мс', 'Одиночний імпульс'), s('duty', '0–100 %, крок 1 %', 'Шпаруватість')],
+  extra: {
+    shortAnswer: 'Prova-133 — документувальний калібратор-реєстратор: генерує і вимірює струм до 24 мА, напругу до 15 В і мілівольти, імітує 11 типів термопар, видає частоту від 0,3 Гц до 20 кГц, синус, меандр і одиночні імпульси від 3 мкс. Точність по струму ±(0,03 % + 3 од.), акумулятор 11,1 В, 650 г, USB і ПЗ.',
+    useCases: uses('Повірка і калібрування каналів КВПіА з документуванням результатів', 'Імітація термопар 11 типів, включно з R, S і B', 'Перевірка частотних і імпульсних входів', 'Сервіс систем автоматизації на об’єкті'),
+    kit: 'Калібратор Prova-133; кейс; мережевий адаптер; 2 затискачі «крокодил»; 2 щупи; 2 дроти; термопара; USB-кабель; інструкція; диск з ПЗ. Український сертифікат калібрування — опціонально.',
+    expertNote: note('Діапазон імпульсів від 3 мкс до 999,9 мс. Перед замовленням уточніть, чи потрібне свідоцтво про калібрування.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 9 січня.' }],
+  },
+})
+const pm2021 = await prod({
+  title: 'Щитовий мультиметр мережі PM2021, 96 × 96, три фази, RS485 Modbus', category: wattCat.id, promId: 1473332583, price: 4500, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('phase', '3PH3W і 3PH4W (три фази, 3 або 4 дроти)'), s('volt', '0–600 В AC на фазу, до 720 В між фазами'), s('amp', '5 А'), s('acc', '0,5 %'), s('iface', 'RS485, Modbus RTU, 2400–19 200 біт/с'), s('mount', 'панель 96 × 96 мм, IP20'), s('size', '81 × 81 × 30 мм, 259 г'),
+    s('supply', '95–265 В AC / 110–260 В DC, до 3,5 ВА', 'Живлення'), s('display', 'LCD 3,8″, оновлення 500 мс', 'Екран'), s('temp', '−25…+60 °C, до 3000 м', 'Умови роботи')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'PM2021 — цифровий щитовий мультиметр мережі 96 × 96 мм для трифазних схем 3PH3W і 3PH4W: напруга до 600 В на фазу, точність 0,5 %, екран 3,8″, RS485 з Modbus RTU для диспетчеризації. Живлення 95–265 В AC або 110–260 В DC, IP20, гарантія 12 місяців.',
+    useCases: uses('Облік і контроль параметрів мережі в щитах', 'Передача даних у SCADA або ПЛК по Modbus RTU', 'Заміна стрілочних амперметрів і вольтметрів у панелях', 'Моніторинг навантаження обладнання'),
+    kit: 'Прилад PM2021. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Є три модифікації PM2021 (C, V, R) з різними входами струму і точністю. Перед замовленням уточніть у менеджера, яку саме ви отримаєте і чи потрібні трансформатори струму.'),
+    faq: [{ question: 'Чи передає дані в систему диспетчеризації?', answer: 'Так, через RS485 за протоколом Modbus RTU зі швидкістю 2400–19 200 біт/с.' }],
+  },
+})
+const hpm443 = await prod({
+  title: 'Щитовий вимірювач-реєстратор потужності НРМ 4.43P з записом на SD', category: wattCat.id, promId: 1473335197, price: 7800, availability: 'in_stock',
+  specs: [s('phase', 'три фази, струм по фазах і нейтралі'), s('volt', '80–400 В (або 100–500 В), 0,1 В, 0,2 %'), s('amp', 'через кліщі/пояси Роговського 100–6000 А (опціонально)'), s('acc', 'напруга 0,2 %; активна енергія клас 0,5S; реактивна клас 2'), s('iface', 'карта micro SD 1 ГБ, запис 1–9999 с, близько 2 років при 1 хв'), s('mount', 'панель 96 × 96 мм, IP20; можливе переносне використання'), s('size', '96 × 96 × 99 мм, 350 г'),
+    s('supply', 'AC/DC 85–265 В, 3,5 Вт', 'Живлення'), s('display', '3,5″, 320 × 480', 'Екран'), s('meas', 'P, Q, S, PF, частота 45–65 Гц, THD, небаланс, фазові кути, енергія', 'Вимірювання'), s('temp', '−25…+55 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'НРМ 4.43P — щитовий трифазний вимірювач-реєстратор 96 × 96 мм: напруга до 400 В з точністю 0,2 %, струм через пояси Роговського до 6000 А, активна, реактивна і повна потужність, коефіцієнт потужності, THD, небаланс, енергія класу 0,5S. Записує дані на micro SD до двох років.',
+    useCases: uses('Аналіз навантаження підприємства перед модернізацією', 'Пошук перекосу фаз і гармонік', 'Облік енергії на окремих лініях', 'Тимчасовий запис параметрів у переносному варіанті'),
+    kit: 'Вимірювач НРМ 4.43P. Пояси Роговського (3 шт.) — опціонально, за окрему плату.',
+    expertNote: note('Пояси Роговського в ціну не входять. Обирайте їх під максимальний струм лінії: 100, 600, 1000, 3000 або 6000 А.'),
+    faq: [{ question: 'Скільки даних поміщається на карту?', answer: 'При інтервалі запису 1 хвилина карта 1 ГБ вміщує записи приблизно за 2 роки.' }],
+  },
+})
+const d522066 = await prod({
+  title: 'Ватметр-лічильник D52-2066 на DIN-рейку, до 100 А, 30 кВт', category: wattCat.id, promId: 1741814250, price: 850, availability: 'in_stock',
+  specs: [s('phase', 'одна фаза, 50 Гц'), s('volt', '40,0–300,0 В'), s('amp', '0–100,0 А, 0,01 А'), s('acc', '1 % ± 2 знаки'), s('iface', 'немає; лічильник енергії 0–99 999 кВт·год'), s('mount', 'DIN-рейка'), s('size', '54 × 80 × 64 мм'),
+    s('pw', '0–30 000 Вт', 'Потужність'), s('pf', '0,00–1,00', 'Коефіцієнт потужності'), s('freq', '45–65 Гц', 'Частота'), s('rate', '2 вимірювання на секунду', 'Швидкість')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'D52-2066 — однофазний цифровий ватметр-лічильник на DIN-рейку: напруга 40–300 В, струм до 100 А, потужність до 30 кВт, коефіцієнт потужності, частота і спожита енергія до 99 999 кВт·год. Точність 1 % ± 2 знаки, оновлення двічі на секунду, гарантія 12 місяців.',
+    useCases: uses('Контроль споживання окремої лінії в щиті', 'Облік енергії обладнання, майстерні, орендаря', 'Перевірка навантаження генератора чи стабілізатора', 'Переносний ватметр з вилкою і розеткою'),
+    kit: 'Ватметр-лічильник D52-2066; інструкція і схема підключення; коробка. Вилка і розетка для переносного варіанта — за доплату.',
+    expertNote: note('Прилад не є комерційним лічильником для розрахунків з енергопостачальником. Він показує реальне споживання для власного контролю.'),
+    faq: [{ question: 'Чим відрізняється від D52-2048?', answer: 'D52-2066 починає міряти з 40 В, D52-2048 з 80 В. Інші параметри близькі: до 100 А і 30 кВт.' }],
+  },
+})
+const d522048 = await prod({
+  title: 'Ватметр-лічильник D52-2048 на DIN-рейку, 80–300 В, до 100 А', category: wattCat.id, promId: 1748970615, price: 900, availability: 'in_stock',
+  specs: [s('phase', 'одна фаза'), s('volt', '80,0–300,0 В'), s('amp', '0–100,0 А, 0,01 А'), s('acc', '1 % ± 2 знаки'), s('iface', 'немає'), s('mount', 'DIN-рейка'), s('size', '54 × 80 × 64 мм'),
+    s('pw', '0–30 000 Вт/ВА, 0,1 Вт до 9999,9 Вт', 'Потужність'), s('pf', '0,00–1,00', 'Коефіцієнт потужності'), s('freq', '45–65 Гц', 'Частота'), s('rate', '2 вимірювання на секунду', 'Швидкість')],
+  extra: {
+    warrantyMonths: 12,
+    shortAnswer: 'D52-2048 — однофазний цифровий ватметр на DIN-рейку: напруга 80–300 В, струм до 100 А з роздільною здатністю 0,01 А, потужність до 30 кВт з кроком 0,1 Вт до 9999,9 Вт, коефіцієнт потужності і частота. Точність 1 % ± 2 знаки, гарантія 12 місяців.',
+    useCases: uses('Контроль навантаження лінії в квартирному чи офісному щиті', 'Перевірка споживання котла, бойлера, кондиціонера', 'Стенд для перевірки побутової техніки', 'Переносний ватметр з вилкою і розеткою'),
+    kit: 'Ватметр-лічильник D52-2048; інструкція і схема підключення; коробка. Вилка і розетка — за доплату.',
+    expertNote: note('Прилад показує реальне споживання для власного контролю і не замінює комерційний лічильник. Підключайте його за схемою з комплекту, при знятій напрузі.'),
+    faq: [{ question: 'Чи можна зробити переносним?', answer: 'Так, за доплату ставлять вилку і розетку, і прилад вмикається між мережею і навантаженням.' }],
+  },
+})
+const hvp40dm = await prod({
+  title: 'Кіловольтметр HVP40DM, до 40 кВ DC, цифровий, переносний', category: kvCat.id, promId: 1006884555, price: 15000, availability: 'on_order', leadTimeDays: 15,
+  specs: [s('vdc', 'до 40 кВ, діапазони 400 В / 4 кВ / 40 кВ, роздільна здатність 0,1 В'), s('vac', 'не вимірює'), s('ratio', 'вбудований індикатор, ділення не потрібне'), s('acc', '±(1 % + 2 од.)'), s('rin', 'понад 2000 МОм, струм до 20 мкА, до 0,8 Вт'), s('size', 'Ø80 × 420 мм, 0,36 кг'),
+    s('pol', 'позитивна і негативна', 'Полярність'), s('peak', '400 мс', 'Утримання піку'), s('power', 'батарея 9 В «Крона», автовимкнення 30 хв', 'Живлення'), s('gnd', '90 см', 'Провід заземлення')],
+  extra: {
+    shortAnswer: 'HVP40DM — переносний цифровий кіловольтметр постійної напруги до 40 кВ з вбудованим 4-розрядним РК-індикатором: діапазони 400 В, 4 кВ і 40 кВ, похибка ±(1 % + 2 од.), вхідний опір понад 2000 МОм, обидві полярності, утримання піку. Живлення від батареї 9 В, 0,36 кг.',
+    useCases: uses('Вимірювання напруги на виході випробувальних установок постійного струму', 'Перевірка високовольтних джерел і помножувачів', 'Контроль напруги в рентгенівській і лазерній техніці', 'Високовольтний пробник для осцилографа'),
+    kit: 'Кіловольтметр HVP40DM; провід заземлення 90 см. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Гарантована роздільна здатність 0,1 В. Прилад вимірює лише постійну напругу.'),
+    faq: [{ question: 'Чим відрізняється від HVP-40?', answer: 'HVP-40 — дільник 1:1000, його читають мультиметром. HVP40DM має власний цифровий індикатор і показує кіловольти напряму.' }, { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 25 грудня.' }],
+  },
+})
+const ar3126 = await prod({
+  title: 'Мегаомметр AR-3126, 500–5000 В, до 1000 ГОм, PI і DAR, USB', category: insCat.id, promId: 581709309, price: 14000, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('utest', '500; 1000; 2500; 5000 В'), s('rrange', '0–1000 ГОм, роздільна здатність 0,1 МОм'), s('accuracy', '5 %'), s('itest', 'не вказано'), s('mem', 'USB-інтерфейс'),
+    s('volt', 'AC і DC 30–600 В, 1 В, 2 %', 'Вимірювання напруги'), s('pi', 'коефіцієнти поляризації PI і абсорбції DAR', 'Функції'), s('temp', '0…+40 °C', 'Робоча температура'), s('size', '150 × 215 × 95 мм, 1 кг', 'Розміри і вага')],
+  extra: {
+    shortAnswer: 'AR-3126 — цифровий мегаомметр з випробувальною напругою 500, 1000, 2500 і 5000 В і діапазоном до 1000 ГОм: рахує коефіцієнти PI і DAR, вимірює змінну і постійну напругу 30–600 В, має USB для передачі даних. Точність 5 %, вага близько 1 кг, кейс у комплекті.',
+    useCases: uses('Випробування ізоляції кабелів 6–10 кВ', 'Перевірка обмоток двигунів і трансформаторів', 'Оцінка зволоження ізоляції за PI і DAR', 'Протоколи з передачею даних на ПК'),
+    kit: 'Мегаомметр AR-3126; вимірювальні дроти (червоний, чорний, зелений) і 2 затискачі «крокодил»; кейс; USB-кабель.',
+    expertNote: note('Від AR-3125 модель відрізняється USB-інтерфейсом і функціями PI та DAR.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 31 грудня.' }],
+  },
+})
+const vib107 = await prod({
+  title: 'Віброметр-спектроаналізатор 107В, 10–10 000 Гц, 800 ліній', category: vibCat.id, promId: 581651128, price: 35000, availability: 'in_stock',
+  specs: [s('acc', '0,01–400 м/с²'), s('vel', '0,1–200 мм/с'), s('disp', '1–5000 мкм'), s('freq', 'спектр 10–10 000 Гц, 800 ліній, ФНЧ 100–10 000 Гц крок 100 Гц'), s('err', '5 %'), s('power', 'NiMH 3,6 В, не менше 8 год; мережевий блок'), s('size', '0,7 кг комплект'),
+    s('sensor', 'акселерометр, магнітне кріплення', 'Датчик'), s('win', 'Ханнінг; експоненціальне усереднення', 'Обробка'), s('display', 'графічний ЖКІ 64 × 98, низькотемпературний', 'Екран'), s('out', 'спектр (лін./лог.), СКЗ у смузі, пік, розмах', 'Результати')],
+  extra: {
+    shortAnswer: 'Віброметр 107В — портативний прилад для вібродіагностики: вимірює віброприскорення 0,01–400 м/с², віброшвидкість 0,1–200 мм/с і віброзміщення 1–5000 мкм, будує спектр 10–10 000 Гц на 800 ліній. Похибка 5 %, акумулятор не менше 8 годин, комплект 0,7 кг.',
+    useCases: uses('Контроль вібрації насосів, вентиляторів і двигунів', 'Пошук дисбалансу і розцентрування за спектром', 'Оцінка стану підшипників', 'Приймання обладнання після ремонту'),
+    kit: 'Цифровий вимірювальний блок; акселерометр; кабель; кріпильний магніт; зарядний пристрій; посібник з експлуатації (російською).',
+    expertNote: note('Віброшвидкість у мм/с порівнюють з нормами для класу машини, а спектр показує причину. Ставте датчик на магніті в одну й ту саму точку при кожному вимірюванні.'),
+    faq: [{ question: 'Чи показує спектр?', answer: 'Так, спектр 10–10 000 Гц на 800 ліній у лінійному або логарифмічному масштабі.' }],
+  },
+})
+const alt45 = await prod({
+  title: 'Мікроомметр ALT-45, 1 мкОм–5000 Ом, струм до 50 А, 0,3 %', category: microCat.id, promId: 581710907, price: 58000, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('range', '1 мкОм…50 мОм (50 А); 0,1–500 мОм (5 А); 5 мОм–5 Ом (0,5 А); 50 мОм–5000 Ом'), s('current', '0,5; 5; 50 А'), s('acc', '0,3 %'), s('power', 'акумулятори 6 В 3,2 А·год × 2'), s('size', '28 × 24 × 12,5 см, 3 кг без проводів'),
+    s('time', 'близько 3 с; є режим для індуктивних кіл', 'Час вимірювання'), s('scheme', 'чотирипровідна', 'Схема'), s('temp', '−10…+40 °C, до 80 %', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'ALT-45 — автономний мікроомметр з тестовими струмами 0,5, 5 і 50 А: вимірює від 1 мкОм до 5000 Ом за чотирипровідною схемою з точністю 0,3 %, роздільна здатність 1 мкОм, вимірювання близько 3 с. Живлення від двох акумуляторів 6 В, 3 кг.',
+    useCases: uses('Контакти високовольтних вимикачів і роз’єднувачів', 'Шинні з’єднання і струмопроводи', 'Обмотки і трансформатори струму', 'Зварні з’єднання і кабельні наконечники'),
+    kit: 'Мікроомметр ALT-45; вимірювальні дроти; інструкція. Сертифікат калібрування — опціонально.',
+    expertNote: note('Діапазони для різних струмів перекриваються. Для контактів беріть 50 А, для обмоток менший струм і режим для індуктивних кіл.'),
+    faq: [{ question: 'Чи працює без мережі?', answer: 'Так, від двох вбудованих акумуляторів 6 В.' }, { question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 9 січня.' }],
+  },
+})
+const sot3 = await prod({
+  title: 'Омметр СОТ-3 для опору обмоток трансформаторів, 1 мОм–2000 Ом', category: microCat.id, promId: 1038236576, price: 48000, availability: 'on_order', leadTimeDays: 25,
+  specs: [s('range', '1 мОм–2000 Ом'), s('current', 'до 1 А, напруга до 48 В'), s('acc', '0,002·Rx + 1 од.'), s('power', 'мережа 220 В'), s('size', '28 × 24 × 12,5 см, 3,7 кг'),
+    s('scheme', 'чотирипровідна, метод амперметра-вольтметра', 'Схема'), s('modes', 'форсований і звичайний', 'Режими'), s('display', 'ЖКІ: опір, струм і напруга одночасно', 'Екран'), s('temp', '−20…+55 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'СОТ-3 — омметр для вимірювання опору обмоток силових трансформаторів до 35 кВ (110 кВ) постійним струмом: діапазон 1 мОм–2000 Ом, струм до 1 А, напруга до 48 В, похибка 0,002·Rx + 1 од., форсований і звичайний режими. У комплекті дроти 8 м і сертифікат калібрування.',
+    useCases: uses('Опір обмоток силових трансформаторів при прийманні і ремонті', 'Перевірка перемикачів відгалужень', 'Опір обмоток двигунів і генераторів', 'Пошук обриву паралельних провідників обмотки'),
+    kit: 'Вимірювач СОТ-3; вимірювальні дроти 8 м; інструкція; сертифікат метрологічного калібрування.',
+    expertNote: note('Обмотка трансформатора — велика індуктивність, тому струм встановлюється не одразу. Дочекайтеся стабільного показу і не від’єднуйте проводи, поки обмотка не розрядиться.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 4 січня.' }],
+  },
+})
+const sm852 = await prod({
+  title: 'Тестер чергування фаз SM-852B, 60–600 В, 20–400 Гц', category: phaseCat.id, promId: 823388687, price: 990, availability: 'on_order', leadTimeDays: 15,
+  specs: [s('method', 'три дроти із затискачами, кабель 65 см'), s('volt', '60–600 В AC, 20–400 Гц'), s('cat', 'не вказано'), s('power', 'від мережі, що перевіряється'), s('size', '82 × 60 × 24 мм, 152 г'), s('ind', 'світлодіоди і зумер', 'Індикація')],
+  extra: {
+    shortAnswer: 'SM-852B — компактний контактний тестер чергування фаз для трифазних мереж 60–600 В частотою 20–400 Гц: показує порядок фаз і наявність кожної фази світлодіодами і звуком. Кабель 65 см, корпус ABS, 152 г, сумка в комплекті.',
+    useCases: uses('Перевірка порядку фаз перед підключенням двигуна чи насоса', 'Пошук обриву фази', 'Перевірка генераторів і мереж 400 Гц', 'Монтаж трифазних розеток і щитів'),
+    kit: 'Тестер SM-852B; сумка для перенесення; посібник англійською.',
+    expertNote: note('Контактний тестер підключають до оголених клем, тож працюйте в діелектричних рукавицях. Категорія безпеки не заявлена; для роботи без зняття ізоляції є безконтактний DYXZ-01.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 25 грудня.' }],
+  },
+})
+const srt6210 = await prod({
+  title: 'Профілометр LANDTEK SRT-6210, Ra 0,005–16 мкм, Ra Rz Rq Rt', category: roughCat.id, brand: landtek.id, promId: 3272583682, price: 53500, availability: 'in_stock',
+  specs: [s('params', 'Ra, Rq, Rz, Rt'), s('ra', 'Ra, Rq 0,005–16,00 мкм'), s('rz', 'Rz, Rt 0,020–160,0 мкм'), s('acc', '±10 %, повторюваність до 6 %'), s('probe', 'індуктивний, алмазна голка R 5 мкм, 90°, 4 мН, хід 17,5 мм'), s('power', 'вбудований Li-ion'), s('size', '140 × 52 × 48 мм, 420 г'),
+    s('cut', '0,25; 0,8; 2,5 мм', 'Довжина відсічки'), s('filt', 'RC, PC-RC, GAUSS, D-P', 'Фільтри'), s('eval', '1–5 базових довжин', 'Довжина оцінювання'), s('mem', '7 груп результатів', 'Пам’ять'), s('temp', '0…+50 °C', 'Робоча температура')],
+  extra: {
+    shortAnswer: 'LANDTEK SRT-6210 — портативний профілометр для вимірювання шорсткості поверхні: Ra і Rq від 0,005 до 16 мкм, Rz і Rt до 160 мкм, точність ±10 %, алмазна голка радіусом 5 мкм, фільтри RC, PC-RC, GAUSS і D-P. Вбудований акумулятор, 420 г, еталонний зразок шорсткості в комплекті.',
+    useCases: uses('Контроль шорсткості після точіння, фрезерування, шліфування', 'Вхідний контроль деталей у ВТК', 'Перевірка поверхонь перед нанесенням покриття', 'Лабораторні вимірювання шорсткості'),
+    kit: 'Профілометр SRT-6210; датчик SRP-100; еталонний зразок шорсткості SSP-100; викрутка; кейс; посібник.',
+    expertNote: note('Перед серією вимірювань перевіряйте прилад на зразку SSP-100 з комплекту. Довжину відсічки обирайте за очікуваною шорсткістю: для гладких поверхонь 0,25 мм, для типових 0,8 мм.'),
+    faq: [{ question: 'Чи можна міряти на похилих і внутрішніх поверхнях?', answer: 'Датчик має ходити паралельно поверхні. Для отворів і пазів уточнюйте у менеджера можливість додаткових датчиків.' }],
+  },
+})
+const rd140 = await prod({
+  title: 'Вимірювач високої напруги РД-140: AC до 100 кВ, DC до 140 кВ', category: kvCat.id, promId: 580658838, price: 34500, availability: 'on_order', leadTimeDays: 45,
+  specs: [s('vdc', '10–140 кВ, пульсації до 1 %'), s('vac', '10–100 кВ, 50 Гц, несинусоїдальність до 8 %'), s('ratio', 'високовольтний блок РД140-БВ і вимірювальний блок'), s('acc', 'залежить від виконання (стандартна або підвищена точність)'), s('rin', 'не вказано'), s('size', 'не вказано'),
+    s('env', '+10…+35 °C, до 80 %, 84–106,7 кПа', 'Умови роботи'), s('cal', 'раз на 12 місяців', 'Періодичність повірки'), s('staff', 'допуск до електроустановок понад 1000 В', 'Персонал')],
+  extra: {
+    shortAnswer: 'РД-140 — вимірювач високої напруги для випробувальних лабораторій: змінна напруга 50 Гц від 10 до 100 кВ і постійна від 10 до 140 кВ. Складається з високовольтного блока РД140-БВ і вимірювального блока, повірка раз на 12 місяців. Є виконання стандартної і підвищеної точності.',
+    useCases: uses('Контроль випробувальної напруги на установках АВ і ВВ', 'Випробування кабелів, ізоляторів і засобів захисту', 'Електролабораторії енергопідприємств', 'Повірка кіловольтметрів випробувальних установок'),
+    kit: 'Вимірювач РД-140. Комплектацію і виконання уточнюйте у менеджера.',
+    expertNote: note('Прилад буває у виконаннях стандартної, підвищеної точності і малогабаритному. Від цього залежить похибка, тож уточніть перед замовленням.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 24 січня.' }],
+  },
+})
+const itv140 = await prod({
+  title: 'Вимірювач струму високопотенційний ІТВ-140Р, до 140 кВ, радіоканал', category: hvtCat.id, promId: 580661216, price: 27000, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('volt', 'коло під потенціалом до 140 кВ'), s('amp', '0,01–30 мА, DC і AC (3 модифікації)'), s('ranges', '0,010–3,000 мА (‑3); 0,030–9,000 мА (‑9); 0,10–30,00 мА (‑30)', 'Діапазони за модифікаціями'), s('acc', '0,01·Ix + 5 од.'), s('res', '0,001 мА', 'Дискретність'), s('power', 'Ni-MH AA 1,2 В 2,1 А·год, не менше 8 год'), s('size', 'БВ Ø170 × 100 мм, 1 кг; індикатор 95 × 190 × 40 мм, 0,5 кг'),
+    s('radio', '845–945 МГц, 16 каналів, 1 мВт, 5–10 м', 'Радіоканал'), s('band', '0–1000 Гц', 'Смуга на змінному струмі'), s('rin', '232 / 78 / 23 Ом', 'Вхідний опір'), s('rate', '2 вимірювання на секунду', 'Швидкодія'), s('life', '10 років', 'Термін служби')],
+  extra: {
+    shortAnswer: 'ІТВ-140Р — вимірювач постійного і змінного струму в колах під потенціалом до 140 кВ: високопотенційний блок передає результат на індикатор по радіоканалу, без гальванічного зв’язку. Модифікації на 3, 9 і 30 мА, дискретність 0,001 мА, 2 вимірювання на секунду, акумулятори не менше 8 годин.',
+    useCases: uses('Вимірювання струму витоку при випробуванні ізоляції', 'Випробування кабелів підвищеною напругою', 'Робота з установками АВ і ВВ до 140 кВ', 'Випробування засобів захисту'),
+    kit: 'Високопотенційний блок ІТВ-140Р-БВ; індикаторний модуль. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Прилад має модифікації на ‑3, ‑9 і ‑30 мА. Обирайте за очікуваним струмом витоку і уточніть у менеджера перед замовленням.'),
+    faq: [{ question: 'Навіщо радіоканал?', answer: 'Вимірювальний блок перебуває під високою напругою. Радіоканал передає результат на індикатор у руках оператора без електричного зв’язку з високовольтним колом.' }],
+  },
+})
+const upu6 = await prod({
+  title: 'Установка пробійна універсальна УПУ-6, до 6 кВ, 100 мА', category: hvtCat.id, promId: 580653849, price: 65000, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('volt', 'змінна 50 Гц, межі 1; 3; 6 кВ, похибка до 3 %'), s('amp', 'до 100 мА, похибка до 3 %, захист 105 ± 5 мА'), s('acc', '3 % (напруга і струм)'), s('power', '220 ± 20 В, 50 ± 1 Гц, до 650 ВА'), s('size', '480 × 200 × 350 мм, до 25 кг'),
+    s('cont', '8 год на максимальній потужності', 'Безперервна робота'), s('env', '+5…+40 °C, у приміщенні або під навісом', 'Умови роботи'), s('life', '6 років', 'Середній термін служби')],
+  extra: {
+    shortAnswer: 'УПУ-6 — пробійна установка для випробування ізоляції електрообладнання і матеріалів змінною напругою 50 Гц до 6 кВ з межами 1, 3 і 6 кВ: струм до 100 мА, струмовий захист 105 ± 5 мА, похибка напруги і струму до 3 %. Живлення 220 В, споживання до 650 ВА, до 8 годин безперервно.',
+    useCases: uses('Випробування ізоляції двигунів і апаратів до 1 кВ', 'Перевірка діелектричних рукавиць, бот і інструменту', 'Випробування ізоляційних матеріалів на пробій', 'Електролабораторії підприємств'),
+    kit: 'Установка УПУ-6. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Межі вихідної напруги 1, 3 і 6 кВ. Працювати з установкою може лише персонал з допуском понад 1000 В.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 9 січня.' }],
+  },
+})
+const k5403 = await prod({
+  title: 'Прилад К540-3 для вимірювання параметрів трансформаторів', category: trCat.id, promId: 579827981, price: 103000, availability: 'on_order', leadTimeDays: 30,
+  specs: [s('amp', '3 канали, межі 0,1; 1; 5 А, похибка 0,5 %'), s('volt', '2 триканальні вимірювачі, 5–400 В, похибка 0,2 %'), s('acc', 'потужність 0,5 %; опір 0,5 %; частота ±0,25 Гц'), s('funcs', 'струм і втрати ХХ і КЗ, коефіцієнт трансформації, група з’єднання, полярність, опір обмоток'), s('power', '220 В, 50 Гц'), s('size', 'не вказано'),
+    s('pw', '1–2000 Вт на канал', 'Активна потужність'), s('res', '0,00005–1999 Ом', 'Опір постійному струму'), s('freq', '45–55 Гц', 'Частота'), s('rin', 'не менше 400 кОм; падіння на струмових до 75 мВ', 'Входи'), s('life', 'не менше 8 років, напрацювання 10 000 год', 'Ресурс')],
+  extra: {
+    shortAnswer: 'К540-3 — прилад для електромагнітних випробувань силових трансформаторів усіх схем і груп з’єднання: вимірює струм і втрати неробочого ходу та короткого замикання, коефіцієнт трансформації, групу з’єднання і полярність, опір обмоток від 0,00005 до 1999 Ом. Похибка напруги 0,2 %, струму і потужності 0,5 %.',
+    useCases: uses('Приймально-здавальні випробування трансформаторів', 'Випробування після капітального ремонту', 'Планові вимірювання в електролабораторіях', 'Перевірка групи з’єднання перед паралельною роботою'),
+    kit: 'Прилад К540-3. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Для вимірювань при трифазному збудженні К540-3 працює разом з блоком ПБНІ-3. Методики відповідають ГОСТ 3484.1-88.'),
+    faq: [{ question: 'Коли відправка?', answer: 'Товар під замовлення, відправка з 9 січня.' }],
+  },
+})
+const pbni3 = await prod({
+  title: 'Переносний блок низьковольтних вимірювань ПБНІ-3 для К540-3', category: trCat.id, promId: 579829024, price: 36000, availability: 'on_order', leadTimeDays: 21,
+  specs: [s('amp', 'трифазне збудження до 30 А; однофазне до 1 А'), s('volt', '0–400 В'), s('acc', 'визначається приладом К540 / К540-3'), s('funcs', 'джерело збудження для вимірювань ХХ, КЗ, коефіцієнта трансформації і групи з’єднання'), s('power', 'не вказано'), s('size', '390 × 310 × 180 мм, до 13 кг'),
+    s('ct', '25', 'Коефіцієнт вбудованих ТС'), s('life', '10 років', 'Термін служби')],
+  extra: {
+    shortAnswer: 'ПБНІ-3 — переносний блок, який разом з К540 або К540-3 подає на трансформатор трифазну напругу від 0 до 400 В при струмах до 30 А або однофазне знижене збудження до 400 В і 1 А. Так вимірюють втрати неробочого ходу і короткого замикання, коефіцієнт трансформації і групу з’єднання. 13 кг.',
+    useCases: uses('Вимірювання втрат ХХ при зниженій напрузі', 'Вимірювання втрат і напруги КЗ', 'Визначення групи з’єднання обмоток', 'Комплект електролабораторії з К540-3'),
+    kit: 'Блок ПБНІ-3. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Діапазони: 0–400 В, до 30 А при трифазному і до 1 А при однофазному збудженні.'),
+    faq: [{ question: 'Чи працює без К540-3?', answer: 'Блок є джерелом збудження і комутації, а вимірює прилад К540 або К540-3. Окремо він не використовується.' }],
+  },
+})
+const d5100 = await prod({
+  title: 'Амперметр лабораторний Д5100, клас 0,1, 2,5 і 5 А', category: labMeterCat.id, promId: 593826429, price: 8700, availability: 'in_stock',
+  specs: [s('range', '2,5 і 5 А'), s('cls', '0,1'), s('freq', 'для серії Д5099–Д5101: 45–500 Гц нормальна, понад 500 до 1500 Гц робоча'), s('kind', 'змінний і постійний струм'), s('size', '205 × 290 × 135 мм, до 4,3 кг'), s('analog', 'Д50543, Д50542, Д50541', 'Аналоги')],
+  extra: {
+    shortAnswer: 'Д5100 — лабораторний електродинамічний амперметр класу точності 0,1 з межами 2,5 і 5 А для кіл змінного і постійного струму. Використовується як зразковий прилад для повірки щитових і робочих амперметрів. Розміри 205 × 290 × 135 мм, маса до 4,3 кг.',
+    useCases: uses('Повірка щитових і переносних амперметрів', 'Точні вимірювання струму в лабораторних схемах', 'Калібрування трансформаторів струму з вторинним струмом 5 А', 'Навчальні лабораторії'),
+    kit: 'Амперметр Д5100. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Частотний діапазон наведено для серії Д5099–Д5101 загалом. Якщо ви міряєте на частотах понад 50 Гц, уточніть його для Д5100.'),
+    faq: [{ question: 'Чим відрізняється від Д5101?', answer: 'Межами: Д5100 має 2,5 і 5 А, Д5101 — 5 і 10 А. Клас точності однаковий, 0,1.' }],
+  },
+})
+const d5101 = await prod({
+  title: 'Амперметр лабораторний Д5101, клас 0,1, 5 і 10 А', category: labMeterCat.id, promId: 593827208, price: 8700, availability: 'in_stock',
+  specs: [s('range', '5 і 10 А'), s('cls', '0,1'), s('freq', 'для серії Д5099–Д5101: 45–500 Гц нормальна, понад 500 до 1500 Гц робоча'), s('kind', 'змінний і постійний струм'), s('size', '205 × 290 × 135 мм, до 4,3 кг'), s('analog', 'Д50543, Д50542, Д50541', 'Аналоги')],
+  extra: {
+    shortAnswer: 'Д5101 — лабораторний амперметр класу 0,1 з межами 5 і 10 А для змінного і постійного струму. Його використовують як зразковий прилад для повірки менш точних амперметрів і для точних вимірювань у лабораторних схемах. 205 × 290 × 135 мм, до 4,3 кг.',
+    useCases: uses('Повірка амперметрів з межею до 10 А', 'Точні вимірювання струму навантаження на стенді', 'Перевірка струмових кіл реле і лічильників', 'Метрологічні лабораторії'),
+    kit: 'Амперметр Д5101. Комплектацію уточнюйте у менеджера.',
+    expertNote: note('Частотний діапазон наведено для серії в цілому. Для вимірювань на підвищених частотах уточніть його для Д5101 у менеджера.'),
+    faq: [{ question: 'Чим відрізняється від Д5100?', answer: 'Д5101 має межі 5 і 10 А, Д5100 — 2,5 і 5 А. Клас точності обох 0,1.' }],
+  },
+})
+await payload.update({ collection: 'products', id: bvprs15.id, data: { related: [bvp1560.id, bvprs30.id] } as never })
+await payload.update({ collection: 'products', id: bvprs30.id, data: { related: [bvp.id, bvprs60.id] } as never })
+await payload.update({ collection: 'products', id: bvprs60.id, data: { related: [bvp60.id, bvprs30.id] } as never })
+await payload.update({ collection: 'products', id: bvp60.id, data: { related: [bvprs60.id, bvp.id] } as never })
+await payload.update({ collection: 'products', id: bvpt1515.id, data: { related: [bvpt1530.id, bvprev.id] } as never })
+await payload.update({ collection: 'products', id: bvpt1530.id, data: { related: [bvpt1515.id, bvpt1560.id], accessories: [bvprev.id] } as never })
+await payload.update({ collection: 'products', id: bvpt1560.id, data: { related: [bvpt1530.id, bvpt3050.id], accessories: [bvprev.id] } as never })
+await payload.update({ collection: 'products', id: bvpt3030.id, data: { related: [bvpt3050.id, bvpt1530.id], accessories: [bvprev.id] } as never })
+await payload.update({ collection: 'products', id: bvpt3050.id, data: { related: [bvpt3030.id, bvpt1560.id], accessories: [bvprev.id] } as never })
+await payload.update({ collection: 'products', id: bvprev.id, data: { related: [bvpt1560.id, bvpt3030.id] } as never })
+await payload.update({ collection: 'products', id: prova123.id, data: { related: [prova100.id, cv422.id] } as never })
+await payload.update({ collection: 'products', id: prova133.id, data: { related: [cv422.id, prova123.id] } as never })
+await payload.update({ collection: 'products', id: pm2021.id, data: { related: [hpm443.id, d522048.id] } as never })
+await payload.update({ collection: 'products', id: hpm443.id, data: { related: [pm2021.id] } as never })
+await payload.update({ collection: 'products', id: d522066.id, data: { related: [d522048.id, pm2021.id] } as never })
+await payload.update({ collection: 'products', id: d522048.id, data: { related: [d522066.id, pm2021.id] } as never })
+await payload.update({ collection: 'products', id: hvp40dm.id, data: { related: [hvp40.id, rd140.id] } as never })
+await payload.update({ collection: 'products', id: ar3126.id, data: { related: [ar3125.id, gm3125.id] } as never })
+await payload.update({ collection: 'products', id: alt45.id, data: { related: [cv50.id, cv5.id] } as never })
+await payload.update({ collection: 'products', id: sot3.id, data: { related: [alt45.id, k5403.id] } as never })
+await payload.update({ collection: 'products', id: sm852.id, data: { related: [dyxz.id] } as never })
+await payload.update({ collection: 'products', id: rd140.id, data: { related: [hvp40dm.id, itv140.id] } as never })
+await payload.update({ collection: 'products', id: itv140.id, data: { related: [upu6.id, rd140.id] } as never })
+await payload.update({ collection: 'products', id: upu6.id, data: { related: [itv140.id, ar3126.id] } as never })
+await payload.update({ collection: 'products', id: k5403.id, data: { related: [pbni3.id, sot3.id], accessories: [pbni3.id] } as never })
+await payload.update({ collection: 'products', id: pbni3.id, data: { related: [k5403.id] } as never })
+await payload.update({ collection: 'products', id: d5100.id, data: { related: [d5101.id] } as never })
+await payload.update({ collection: 'products', id: d5101.id, data: { related: [d5100.id] } as never })
+void vib107; void srt6210
+
+// Довгі описи з scripts/content/*: застосовуються за promId, FAQ додаються до наявних без повторів.
+const h3 = (text: string) => ({ type: 'heading', tag: 'h3', format: '', indent: 0, direction: 'ltr', version: 1, children: [txt(text)] })
+const parseBody = (body: string) => {
+  const out: unknown[] = []
+  for (const block of body.trim().split(/\n\s*\n/)) {
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
+    let buf: string[] = []
+    let kind: 'p' | 'ul' | 'ol' = 'p'
+    const flush = () => {
+      if (!buf.length) return
+      out.push(kind === 'ul' ? ul(...buf) : kind === 'ol' ? ol(...buf) : para(buf.join(' ')))
+      buf = []
+    }
+    for (const l of lines) {
+      if (l.startsWith('### ')) { flush(); out.push(h3(l.slice(4))); continue }
+      if (l.startsWith('## ')) { flush(); out.push(h2(l.slice(3))); continue }
+      const k = l.startsWith('- ') ? 'ul' : /^\d+\.\s/.test(l) ? 'ol' : 'p'
+      if (k !== kind) { flush(); kind = k }
+      buf.push(k === 'ul' ? l.slice(2) : k === 'ol' ? l.replace(/^\d+\.\s/, '') : l)
+    }
+    flush()
+  }
+  return out
+}
+// Питання FAQ, що повторюють уже наявне іншими словами («Чим відрізняється від Д5100?» і «Чим Д5101 відрізняється від Д5100?»), не додаємо:
+// лишаємо одне, з довшою відповіддю. Слова з назви товару і службові слова не враховуються.
+const STOP = new Set(['чи', 'як', 'з', 'із', 'зі', 'для', 'до', 'від', 'на', 'у', 'в', 'і', 'й', 'та', 'а', 'це', 'цей', 'ця', 'прилад', 'приладом', 'приладу', 'набір'])
+const qStems = (q: string, skip: Set<string>) => new Set(q.toLowerCase().replace(/[’'ʼ]/g, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w && !STOP.has(w) && !skip.has(w)).map((w) => w.slice(0, 5)))
+const addFaq = (faq: { question: string; answer: string }[], question: string, answer: string, title = '') => {
+  const skip = new Set(title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && /\d|^[a-z]/.test(w)))
+  const a = qStems(question, skip)
+  const i = faq.findIndex((x) => { if (x.question === question) return true; const b = qStems(x.question, skip); if (!a.size || !b.size) return false; const [s, l] = a.size <= b.size ? [a, b] : [b, a]; return [...s].every((w) => l.has(w)) })
+  if (i < 0) { faq.push({ question, answer }); return }
+  if (answer.length > faq[i].answer.length) { console.log('FAQ dup:', faq[i].question, '→', question); faq[i] = { question, answer } } else console.log('FAQ dup:', question, '(лишаємо', faq[i].question + ')')
+}
+const applyContent = async (map: Record<number, Content>) => {
+  for (const [pid, c] of Object.entries(map)) {
+    const found = await payload.find({ collection: 'products', where: { 'source.promId': { equals: Number(pid) } }, limit: 1, depth: 0 })
+    const p = found.docs[0] as unknown as { id: number; title: string; faq?: { question: string; answer: string }[] } | undefined
+    if (!p) { console.warn('content: no product', pid); continue }
+    const faq = [...(p.faq ?? []).map(({ question, answer }) => ({ question, answer }))]
+    for (const [question, answer] of c.faq ?? []) addFaq(faq, question, answer, p.title)
+    await payload.update({ collection: 'products', id: p.id, data: { description: doc(...parseBody(c.body.replace(/^## Характеристики\s*$/gm, '## Характеристики простими словами').replace(/^## Для яких задач\s*$/gm, '## Типові задачі детальніше'))), faq } as never })
+  }
+}
+// Два тексти одного товару зливаються по розділах: однаковий заголовок «## …» не повторюється, його абзаци йдуть під першим.
+const joinBodies = (a: string, b: string) => {
+  const split = (t: string) => t.split(/\n(?=## )/).map((x) => x.trim()).filter(Boolean)
+  const out = split(a)
+  for (const sec of split(b)) {
+    const h = sec.startsWith('## ') ? sec.split('\n')[0].trim() : null
+    const i = h ? out.findIndex((x) => x.split('\n')[0].trim() === h) : -1
+    if (i >= 0) out[i] = `${out[i]}\n\n${sec.split('\n').slice(1).join('\n').trim()}`
+    else out.push(sec)
+  }
+  return out.join('\n\n')
+}
+const merge = (a: Record<number, Content>, b: Record<number, Content>) => {
+  const out: Record<number, Content> = { ...a }
+  for (const [k, v] of Object.entries(b)) {
+    const base = out[Number(k)]
+    out[Number(k)] = base ? { body: joinBodies(base.body ?? '', v.body ?? ''), faq: [...(base.faq ?? []), ...(v.faq ?? [])] } : v
+  }
+  return out
+}
+await applyContent([FIBER, EL, LAB, NEW_RF, NEW_EL, RF_MORE, FIBER_MORE, MORE_FAQ, MORE2, MORE3, NEW_MORE, NEW_MORE2, B3_RF, B3_FIBER, B3_EL, B3_MORE_FIBER, B3_MORE_OTHER, B4_ATT, B4_RF, B4_OTHER, B4_MORE, B4_MORE2, B5_RF, B5_EL, B5_MORE, B6_A, B6_B, B6_MORE, B6_MORE2, B6_MORE3].reduce(merge, RF))
+// Тексти розділів: «як обрати», задача → модель, FAQ (доповнюють наявні питання).
+for (const [title, c] of Object.entries({ ...CATS, ...CATS3, ...CATS4, ...CATS5, ...CATS6 })) {
+  const found = await payload.find({ collection: 'categories', where: { title: { equals: title } }, limit: 1, depth: 0 })
+  const cat0 = found.docs[0] as unknown as { id: number; faq?: { question: string; answer: string }[] } | undefined
+  if (!cat0) { console.warn('category text: no category', title); continue }
+  const faq = (cat0.faq ?? []).map(({ question, answer }) => ({ question, answer }))
+  for (const [question, answer] of [...(c.faq ?? []), ...(CATS_FAQ[title] ?? [])]) addFaq(faq, question, answer)
+  if (!faq.some((x) => x.question === invoiceFaq.question)) faq.push(invoiceFaq)
+  await payload.update({ collection: 'categories', id: cat0.id, data: { body: doc(...parseBody(c.body)), faq } as never })
+}
+// Розширені описи для SEO і GEO (4–5 тис. символів на картку). Характеристики не змінюються: факти лише зі сторінок AllTest і документації виробника.
+await payload.update({
+  collection: 'products', id: v7.id,
+  data: {
+    description: doc(
+      h2('Для чого потрібен ALT RF Power Meter V7'),
+      para('Вимірювач показує реальну потужність радіосигналу в dBm і ватах на частотах від 1 МГц до 10 ГГц. Його беруть, щоб перевірити, скільки насправді видає відеопередавач, підсилювач або радіомодуль, а не скільки написано на коробці. У недорогих модулів заявлені й реальні вати часто розходяться, і побачити це можна тільки приладом.'),
+      para('Корпус фрезерований з алюмінію, вага менше 100 г, є вбудований акумулятор і екран 1,3″. Прилад працює автономно, без ноутбука, тому його носять у сумці з інструментом і міряють прямо на позиції, у майстерні або на стенді.'),
+      h2('Що і як він вимірює'),
+      para('Вхід N-type, 50 Ом. Без зовнішнього атенюатора прилад приймає сигнал від −60 до +30 dBm, тобто від одного нановата до 1 Вт. Найкраща лінійність у діапазоні від 0 до −40 dBm, тому потужний сигнал варто опускати атенюатором саме туди. Показ з кроком 0,1 dB.'),
+      para('Усередині є цифровий атенюатор від 0 до 31,75 dB. Для зовнішнього атенюатора в приладі задається поправка: якщо ввести 30 dB, екран одразу покаже потужність передавача, а не те, що дійшло до входу. Так через атенюатори міряють передавачі на 10, 20, 50 і 100 Вт.'),
+      h2('Як виміряти потужність передавача'),
+      ol(
+        'Перерахуйте очікувану потужність у dBm: 1 Вт це 30 dBm, 4 Вт це 36 dBm, 10 Вт це 40 dBm.',
+        'Якщо виходить більше 30 dBm, поставте атенюатор. Для 4–8 Вт підходить 30 dB на 50 Вт: на вхід прийде 6–9 dBm, у зону найкращої лінійності.',
+        'Задайте в приладі частоту сигналу і поправку на атенюатор.',
+        'Підключіть передавач через атенюатор коротким кабелем, увімкніть передачу і зніміть показ.',
+        'Для точного результату врахуйте втрати кабелю і перехідників: на 5,8 ГГц навіть короткий тонкий кабель забирає відчутну частку децибела.',
+      ),
+      h2('Робота з комп’ютером'),
+      para('Через USB Type-C прилад заряджається і передає дані на ПК зі швидкістю до 500 кбіт/с. Програма будує графік потужності, сама знаходить максимум і мінімум, зберігає до 500 точок і експортує їх. Два маркери MARK дозволяють виміряти тривалість імпульсу модульованого сигналу.'),
+      para('Для вбудовування в тестовий стенд є послідовний порт TTL на 4-контактному авіаційному роз’ємі з режимами одиночного і безперервного читання. Так V7 стає датчиком потужності в автоматичній перевірці модулів.'),
+      h2('V7 чи інший прилад'),
+      para('ALT RF Power Meter V10 має вбудований аналізатор спектру, але працює лише до 4,4 ГГц. Для 5,8 ГГц і вище потрібен саме V7. Surecom SW-102 вмикається в тракт рації і показує потужність до 120 Вт та КСХ без атенюатора, але лише в діапазоні 125–520 МГц.'),
+      para('tinySA Ultra показує спектр до 6 ГГц і допомагає знайти завади та гармоніки, проте приймає на вхід лише до +10 dBm. Для швидкого «скільки ват видає передавач» зручніший V7, для «що саме в ефірі» аналізатор.'),
+      h2('Обмеження і типові помилки'),
+      ul(
+        'Не подавайте на вхід більше +30 dBm (1 Вт) без атенюатора: перевантаження пошкодить вхідний каскад.',
+        'Атенюатор має бути розрахований і на потужність, і на частоту. Модель до 4 ГГц не підходить для 5,8 ГГц, навіть якщо витримує потрібні вати.',
+        'КСХ сам прилад не показує. Його рахують за прямою і відбитою потужністю, які знімають через спрямований відгалужувач.',
+        'Робоча температура від −10 до +50 °C. Узимку тримайте прилад у теплі до вимірювання.',
+      ),
+    ),
+    faq: [
+      { question: 'Чи можна виміряти підсилювач на 4–8 Вт?', answer: 'Так, але тільки через атенюатор. Напряму вимірювач приймає до +30 dBm (1 Вт). З атенюатором 30 dB / 50 Вт до показу додають 30 dB або задають цю поправку в приладі.' },
+      { question: 'Чи підходить для відеопередавачів 5,8 ГГц?', answer: 'Так, V7 працює до 10 ГГц. Передавач до 1 Вт підключайте напряму, потужніший через атенюатор, розрахований на 5,8 ГГц.' },
+      { question: 'Який роз’єм на вході?', answer: 'N-type (штекер), 50 Ом. Для кабелів з SMA потрібен перехідник N–SMA.' },
+      { question: 'Чи показує прилад КСХ?', answer: 'Не напряму. КСХ рахують за прямою і відбитою потужністю, виміряними через спрямований відгалужувач.' },
+      { question: 'Чи працює без комп’ютера?', answer: 'Так. Є екран і вбудований акумулятор. Комп’ютер потрібен лише для графіків, журналу вимірювань і експорту.' },
+      { question: 'Як заряджати?', answer: 'Від USB Type-C 5 В, струм заряду 300 мА. Кабель є в комплекті.' },
+    ],
+  } as never,
+})
 await payload.create({
   collection: 'articles', draft: false,
   data: {
@@ -90,8 +2926,8 @@ await payload.create({
     shortAnswer: 'Для більшості задач з одномодовим волокном потрібен OTDR з довжинами хвиль 1310 і 1550 нм. Далі дивіться на динамічний діапазон (від нього залежить, яку довжину лінії видно) і мертві зони (від них залежить, чи побачите близькі події, наприклад конектори в кросі).',
     body: doc(
       h2('Довжини хвиль'), para('1310 і 1550 нм покривають більшість робіт з одномодовим волокном: 1550 нм краще показує вигини кабелю, 1310 нм точніше на коротких ділянках. 1625 нм потрібна, коли треба тестувати лінію під трафіком.'),
-      h2('Динамічний діапазон'), para('Показує, яке загасання прилад може «пробити». Чим він більший, тим довшу лінію або більше сплітерів видно на рефлектограмі.'),
-      h2('Мертві зони'), para('Відстань після події, на якій прилад «сліпне». Якщо у вас багато коротких патч-кордів і конекторів поруч, обирайте прилад з меншою мертвою зоною.'),
+      h2('Динамічний діапазон'), para('Показує, яке загасання прилад може «пробити». Чим він більший, тим довшу лінію або більше сплітерів видно на рефлектограмі. Наприклад, у OTDR 980 Pro це 24/22 dB.'),
+      h2('Мертві зони'), para('Відстань після події, на якій прилад «сліпне». Якщо у вас багато коротких патч-кордів і конекторів поруч, обирайте прилад з меншою мертвою зоною або підключайтеся через котушку нормалізації.'),
     ),
     comparison: {
       caption: 'Що обрати під задачу',
@@ -107,7 +2943,101 @@ await payload.create({
     faq: [{ question: 'Чи потрібен OTDR, якщо є оптичний тестер?', answer: 'Тестер показує загальне загасання. OTDR показує, де саме проблема і на якій відстані.' }],
   } as never,
 })
-await payload.create({ collection: 'articles', draft: false, data: { _status: 'published', title: 'Вимірювач потужності ВЧ: на що дивитися', author: expert.id, reviewedAt: now, readingMinutes: 6, kind: 'guide', shortAnswer: 'Частотний діапазон, межа вхідної потужності, атенюатор і точність: чотири речі, які визначають, чи підійде прилад під ваш передавач.', recommended: [v7.id] } as never })
-await payload.create({ collection: 'articles', draft: false, data: { _status: 'published', title: 'NanoVNA-F V3 чи LiteVNA: що взяти', author: expert.id, reviewedAt: now, readingMinutes: 5, kind: 'comparison', shortAnswer: 'Таблиця характеристик і для яких задач підходить кожен з двох популярних компактних VNA.', recommended: [nano.id] } as never })
-console.log('showcase seeded')
+await payload.create({
+  collection: 'articles', draft: false,
+  data: {
+    _status: 'published', title: 'Вимірювач потужності ВЧ: як не спалити вхід', author: expert.id, reviewedAt: now, readingMinutes: 6, kind: 'guide',
+    shortAnswer: 'Перед вимірюванням переведіть потужність передавача в dBm і порівняйте з межею входу вимірювача. Якщо сигнал сильніший, поставте атенюатор: його загасання віднімається від сигналу на вході і додається до показу. Атенюатор має витримувати потужність передавача і працювати на його частоті.',
+    body: doc(
+      h2('Вати і dBm'), para('0 dBm це 1 мВт. Кожні +10 dB це у 10 разів більше: 20 dBm = 100 мВт, 30 dBm = 1 Вт, 40 dBm = 10 Вт. Підсилювач на 4 Вт видає 36 dBm, на 5 Вт 37 dBm, на 8 Вт 39 dBm.'),
+      h2('Межа входу'), para('Портативний вимірювач ALT V7 приймає до +30 dBm (1 Вт), аналізатор спектру tinySA Ultra до +10 dBm. Усе, що вище, подається тільки через атенюатор.'),
+      h2('Частота атенюатора'), para('Атенюатор, розрахований до 4 ГГц, не підходить для 5,8 ГГц, навіть якщо витримує потрібні вати. Перевіряйте обидва параметри.'),
+    ),
+    comparison: {
+      caption: 'Який атенюатор поставити перед вимірювачем з межею +30 dBm',
+      columns: [{ label: 'Передавач' }, { label: 'Потужність, dBm' }, { label: 'Атенюатор' }, { label: 'На вході, dBm' }],
+      rows: [
+        { cells: [{ value: '1 Вт' }, { value: '30' }, { value: '15 dB для запасу' }, { value: '15' }] },
+        { cells: [{ value: '4 Вт' }, { value: '36' }, { value: '30 dB' }, { value: '6' }] },
+        { cells: [{ value: '8 Вт' }, { value: '39' }, { value: '30 dB' }, { value: '9' }] },
+        { cells: [{ value: '50 Вт' }, { value: '47' }, { value: '30 dB / 50 Вт' }, { value: '17' }] },
+      ],
+    },
+    recommended: [v7.id, att50.id, att2.id],
+    faq: [{ question: 'Чому показ треба збільшити?', answer: 'Вимірювач бачить сигнал уже після атенюатора. Щоб отримати потужність передавача, додайте загасання атенюатора до показу.' }],
+  } as never,
+})
+await payload.create({
+  collection: 'articles', draft: false,
+  data: {
+    _status: 'published', title: 'NanoVNA-F V3 чи LiteVNA 64: що взяти', author: expert.id, reviewedAt: now, readingMinutes: 5, kind: 'comparison',
+    shortAnswer: 'NanoVNA-F V3 краще для щоденної роботи в полі: металевий корпус, сенсорний екран 4,3″, акумулятор до 5 годин, і він є на складі. LiteVNA 64 дешевша на 5 400 грн і працює від 50 кГц до 6,3 ГГц, але зараз під замовлення.',
+    body: doc(
+      h2('Коли брати NanoVNA-F V3'), para('Якщо прилад потрібен зараз, працюєте в полі й цінуєте великий екран та автономність. Динамічний діапазон 65 dB (S21) вистачає для перевірки фільтрів.'),
+      h2('Коли брати LiteVNA 64'), para('Якщо бюджет важливіший за строки, а також коли потрібні вимірювання нижче 1 МГц: LiteVNA починає з 50 кГц.'),
+    ),
+    comparison: {
+      caption: 'NanoVNA-F V3 і LiteVNA 64',
+      columns: [{ label: 'Параметр' }, { label: 'NanoVNA-F V3' }, { label: 'LiteVNA 64' }],
+      rows: [
+        { cells: [{ value: 'Діапазон частот' }, { value: '1 МГц–6 ГГц' }, { value: '50 кГц–6,3 ГГц' }] },
+        { cells: [{ value: 'Динамічний діапазон' }, { value: 'S21 65 dB, S11 50 dB' }, { value: 'не вказано виробником' }] },
+        { cells: [{ value: 'Екран' }, { value: '4,3″ IPS, сенсорний' }, { value: 'не вказано виробником' }] },
+        { cells: [{ value: 'Акумулятор' }, { value: '4500 мА·год, до 5 год' }, { value: 'є' }] },
+        { cells: [{ value: 'Калібрувальний набір' }, { value: 'є' }, { value: 'є' }] },
+        { cells: [{ value: 'Ціна' }, { value: '13 500 грн' }, { value: '8 100 грн' }] },
+        { cells: [{ value: 'Наявність' }, { value: 'на складі' }, { value: 'під замовлення' }] },
+      ],
+    },
+    recommended: [nano.id, lite.id],
+  } as never,
+})
+await payload.create({
+  collection: 'articles', draft: false,
+  data: {
+    _status: 'published', title: 'Як обрати мультиметр: CAT, True RMS і межі вимірювання', author: expert.id, reviewedAt: now, readingMinutes: 6, kind: 'guide',
+    shortAnswer: 'Для щитів і проводки в будинку беріть мультиметр з категорією безпеки не нижче CAT III 600 В, для вводу в будинок і промисловості CAT IV. Для частотних перетворювачів, LED-драйверів та імпульсних блоків потрібен True RMS. Для дому, авто й електроніки вистачить недорогого True RMS-приладу.',
+    body: doc(
+      h2('Категорія безпеки'), para('Категорія (CAT II, III, IV) показує, яку імпульсну перенапругу витримає прилад без небезпеки для людини. CAT III — розподільчі щити і стаціонарна проводка будівлі. CAT IV — ввід, лічильник, повітряні лінії. Цифра після категорії — напруга, до якої вона діє.'),
+      h2('True RMS'), para('Звичайний мультиметр правильно показує тільки чисту синусоїду. На виході частотного перетворювача, в імпульсних блоках живлення і LED-драйверах форма спотворена, і без True RMS похибка може сягати десятків відсотків.'),
+      h2('Межі й функції'), para('Для електрика важливі напруга до 1000 В і струм до 10 А. Для електроніки корисні ємність, частота, температура. Для промисловості — провідність, шпаруватість і швидке оновлення показу.'),
+    ),
+    comparison: {
+      caption: 'Мультиметри в каталозі',
+      columns: [{ label: 'Модель' }, { label: 'Категорія безпеки' }, { label: 'True RMS' }, { label: 'Для чого' }, { label: 'Ціна' }],
+      rows: [
+        { cells: [{ value: 'Owon OW18A' }, { value: 'не вказано' }, { value: 'так' }, { value: 'дім, авто, електроніка' }, { value: '1 400 грн' }] },
+        { cells: [{ value: 'Fluke 15B MAX' }, { value: 'CAT III 600 В' }, { value: 'ні' }, { value: 'щити, проводка, сервіс' }, { value: '6 500 грн' }] },
+        { cells: [{ value: 'Fluke 87V' }, { value: 'CAT III 1000 В, CAT IV 600 В' }, { value: 'так' }, { value: 'промисловість, частотники' }, { value: '27 500 грн' }] },
+      ],
+    },
+    recommended: [f15.id, f87.id, ow18.id],
+    faq: [{ question: 'Чи можна мультиметром CAT II міряти в щиті?', answer: 'Не варто. Для розподільчих щитів потрібна щонайменше CAT III на відповідну напругу.' }],
+  } as never,
+})
+await payload.create({
+  collection: 'articles', draft: false,
+  data: {
+    _status: 'published', title: 'SKL-6C чи HPC 19C: який сколювач взяти', author: expert.id, reviewedAt: now, readingMinutes: 4, kind: 'comparison',
+    shortAnswer: 'Обидва сколювачі дають кут сколу 90° ± 0,5° і ресурс ножа до 48 000 сколів. HPC 19C має контейнер для обрізків волокна і 12 місяців гарантії, SKL-6C дешевший на 1 100 грн, легший, але без контейнера і з гарантією 3 місяці.',
+    body: doc(
+      h2('Коли брати HPC 19C'), para('Для щоденного монтажу в квартирах і офісах: обрізки волокна збираються в контейнер і не залишаються в приміщенні клієнта. Довша гарантія важлива для основного інструменту бригади.'),
+      h2('Коли брати SKL-6C'), para('Як запасний або другий сколювач у сумку, коли важливі ціна і вага. Обрізки доведеться збирати вручну.'),
+    ),
+    comparison: {
+      caption: 'SKL-6C і HPC 19C',
+      columns: [{ label: 'Параметр' }, { label: 'SKL-6C' }, { label: 'HPC 19C' }],
+      rows: [
+        { cells: [{ value: 'Кут сколу' }, { value: '90° ± 0,5°' }, { value: '90° ± 0,5°' }] },
+        { cells: [{ value: 'Ресурс ножа' }, { value: 'до 48 000' }, { value: 'до 48 000, 16 позицій' }] },
+        { cells: [{ value: 'Контейнер для сколів' }, { value: 'ні' }, { value: 'так' }] },
+        { cells: [{ value: 'Вага' }, { value: '200 г' }, { value: '230 г' }] },
+        { cells: [{ value: 'Гарантія' }, { value: '3 місяці' }, { value: '12 місяців' }] },
+        { cells: [{ value: 'Ціна' }, { value: '1 300 грн' }, { value: '2 400 грн' }] },
+      ],
+    },
+    recommended: [hpc19.id, skl6.id],
+  } as never,
+})
+console.log('showcase seeded: 166 real AllTest products')
 process.exit(0)

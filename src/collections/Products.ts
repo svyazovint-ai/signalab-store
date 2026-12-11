@@ -99,7 +99,7 @@ export const Products: CollectionConfig = {
           ],
         },
         {
-          label: 'Звʼязки',
+          label: 'Зв’язки',
           fields: [
             { name: 'accessories', label: 'Знадобиться разом', type: 'relationship', relationTo: 'products', hasMany: true },
             { name: 'related', label: 'Схожі товари', type: 'relationship', relationTo: 'products', hasMany: true },

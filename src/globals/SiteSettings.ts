@@ -16,6 +16,21 @@ export const SiteSettings: GlobalConfig = {
         { name: 'email', label: 'Email', type: 'email' },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        { name: 'viber', label: 'Viber (посилання viber://chat?number=...)', type: 'text' },
+        { name: 'telegram', label: 'Telegram (посилання https://t.me/...)', type: 'text' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'facebook', label: 'Facebook (https://facebook.com/...)', type: 'text' },
+        { name: 'instagram', label: 'Instagram (https://instagram.com/...)', type: 'text' },
+        { name: 'youtube', label: 'YouTube (https://youtube.com/@...)', type: 'text' },
+      ],
+    },
     { name: 'orderNotifyEmails', label: 'Куди надсилати заявки', type: 'array', fields: [{ name: 'email', type: 'email', required: true }] },
     { name: 'address', label: 'Адреса складу', type: 'text', localized: true },
     { name: 'workHours', label: 'Графік', type: 'text', localized: true, defaultValue: 'Пн–Пт 9:00–18:00' },
@@ -29,7 +44,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'code', label: 'ІПН / ЄДРПОУ', type: 'text' },
         { name: 'iban', label: 'IBAN', type: 'text' },
         { name: 'bank', label: 'Банк', type: 'text' },
-        { name: 'vatPayer', label: 'Платник ПДВ', type: 'checkbox', defaultValue: true },
+        { name: 'vatPayer', label: 'Платник ПДВ', type: 'checkbox', defaultValue: false },
       ],
     },
     { name: 'social', label: 'Соцмережі', type: 'array', fields: [{ name: 'url', type: 'text', required: true }] },

@@ -33,6 +33,7 @@ export const Media: CollectionConfig = {
     imageSizes: [
       { name: 'thumb', width: 320, height: 320, fit: 'inside', formatOptions: { format: 'webp' } },
       { name: 'card', width: 640, height: 480, fit: 'inside', formatOptions: { format: 'webp' } },
+      { name: 'medium', width: 1080, height: 1080, fit: 'inside', formatOptions: { format: 'webp' } },
       { name: 'large', width: 1600, fit: 'inside', formatOptions: { format: 'webp' } },
     ],
   },
