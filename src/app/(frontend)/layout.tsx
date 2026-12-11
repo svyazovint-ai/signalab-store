@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import './styles.css'
 import { Header } from '@/components/Header'
@@ -23,8 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${name} — вимірювальні прилади для ВЧ, оптики та електрики`, template: `%s | ${name}` },
     description: s.tagline || 'Вимірювальні прилади зі складу в Україні: ВЧ-вимірювачі, VNA, OTDR, мультиметри, тепловізори. Підбір інженером, рахунок для ТОВ і ФОП, Нова Пошта.',
     openGraph: { siteName: name, locale: 'uk_UA', type: 'website' },
+    // Підтвердження Search Console і Bing Webmaster: лише власні акаунти Signalab (див. docs/zapusk.md).
+    verification: {
+      ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+      ...(process.env.BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } } : {}),
+    },
   }
 }
+
+// GA4 лише власний ресурс Signalab (окремий Google-акаунт, не той, що в AllTest чи momm).
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings()
@@ -45,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             ...(s.phone ? { telephone: s.phone } : {}),
             ...(s.email ? { email: s.email } : {}),
             logo: `${SITE_URL}/icon.svg`,
+            ...(s.city ? { address: { '@type': 'PostalAddress', addressLocality: s.city, addressCountry: 'UA' } } : {}),
             ...([s.facebook, s.instagram, s.youtube].filter(Boolean).length ? { sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean) } : {}),
             areaServed: 'UA',
             currenciesAccepted: 'UAH',
@@ -61,6 +71,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
           }}
         />
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');`}</Script>
+          </>
+        )}
       </body>
     </html>
   )

@@ -4,8 +4,8 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 
 export const revalidate = 600
 export const metadata: Metadata = {
-  title: 'Контакти і реквізити',
-  description: 'Телефон, Viber, Telegram, email, графік роботи і реквізити магазину. Підбір приладу інженером.',
+  title: 'Контакти',
+  description: 'Телефон, Viber, Telegram, email, графік роботи магазину. Підбір приладу інженером.',
   alternates: { canonical: '/kontakty' },
 }
 
@@ -34,14 +34,12 @@ export default async function ContactsPage() {
           <p className="muted small">Підбір приладу і перевірка сумісності безкоштовні. Напишіть модель вашого обладнання або фото роз’ємів.</p>
         </section>
         <section className="form-card">
-          <h2>Реквізити</h2>
+          <h2>Відправка і реквізити</h2>
           <dl className="info-list">
-            {s.legal?.name && <><dt>Продавець</dt><dd>{s.legal.name}</dd></>}
-            {s.legal?.code && <><dt>ІПН / ЄДРПОУ</dt><dd className="mono">{s.legal.code}</dd></>}
+            {s.city && <><dt>Відправка</dt><dd>{s.city}, Новою Поштою</dd></>}
             <dt>ПДВ</dt><dd>{s.legal?.vatPayer ? 'Платник ПДВ, рахунок і видаткова накладна з ПДВ' : 'Не є платником ПДВ, ціни вказані без ПДВ'}</dd>
-            {s.address && <><dt>Склад</dt><dd>{s.address}</dd></>}
           </dl>
-          <p className="muted small">Рахунок формується автоматично після заявки і приходить на email у PDF.</p>
+          <p className="muted small">Рахунок формується автоматично після заявки і приходить на email у PDF. Дані продавця: <a className="link" href="/prodavets">Продавець і реквізити</a>.</p>
         </section>
       </div>
     </>

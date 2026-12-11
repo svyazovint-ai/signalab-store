@@ -1455,11 +1455,19 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * На сайті показуємо лише місто. Точну адресу складу публічно не вказуємо.
+   */
+  city?: string | null;
   address?: string | null;
   workHours?: string | null;
+  /**
+   * Показуються лише на сторінці «Продавець і реквізити» та в PDF-рахунку. Не в шапці, футері чи розмітці.
+   */
   legal?: {
     name?: string | null;
     code?: string | null;
+    registrationPlace?: string | null;
     iban?: string | null;
     bank?: string | null;
     vatPayer?: boolean | null;
@@ -1493,6 +1501,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         email?: T;
         id?: T;
       };
+  city?: T;
   address?: T;
   workHours?: T;
   legal?:
@@ -1500,6 +1509,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         name?: T;
         code?: T;
+        registrationPlace?: T;
         iban?: T;
         bank?: T;
         vatPayer?: T;

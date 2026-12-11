@@ -12,7 +12,7 @@ export async function GET() {
     if (ps.length) lines.push(`## ${c.title}`, ...ps.map(productLine), '')
   }
   lines.push('## Гайди з вибору', ...articles.map((a) => `- [${a.title}](${SITE_URL}/guides/${a.slug}): ${metaDescription(a.shortAnswer, 200) ?? ''}`), '')
-  lines.push('## Покупцям', `- [Доставка і оплата](${SITE_URL}/dostavka-i-oplata)`, `- [Гарантія і повернення](${SITE_URL}/harantiia)`, `- [Контакти і реквізити](${SITE_URL}/kontakty)`, '')
+  lines.push('## Покупцям', `- [Доставка і оплата](${SITE_URL}/dostavka-i-oplata)`, `- [Гарантія і повернення](${SITE_URL}/harantiia)`, `- [Контакти](${SITE_URL}/kontakty)`, '')
   lines.push('## Optional', `- [Повні дані всіх товарів](${SITE_URL}/llms-full.txt): характеристики, комплектація, поради інженера і часті питання в одному файлі.`)
   return md(lines.join('\n'))
 }
