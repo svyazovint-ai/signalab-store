@@ -153,7 +153,7 @@ export default async function HomePage() {
                   <g transform="rotate(-6 100 100)">
                     <rect x="52" y="30" width="104" height="140" rx="6" fill="#fff" stroke="#deded8" />
                     <rect x="64" y="44" width="34" height="16" rx="3" fill="#0f1113" />
-                    <text x="81" y="56" textAnchor="middle" fontSize="10" fill="var(--pv-sig, #c6ff00)" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
+                    <text x="81" y="56" textAnchor="middle" fontSize="10" fill="var(--pv-sig, #c8f031)" style={{ fontFamily: 'var(--mono)' }}>PDF</text>
                     {[72, 84, 96].map((y) => <rect key={y} x="64" y={y} width={y === 96 ? 50 : 80} height="5" rx="2" fill="#e4e4de" />)}
                     <path d="M64 114H144M64 130H144" stroke="#deded8" />
                     <text x="64" y="125" fontSize="9" fill="#5b6066" style={{ fontFamily: 'var(--mono)' }}>Без ПДВ</text>

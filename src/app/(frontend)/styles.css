@@ -1,3 +1,4 @@
+/* Обрана тема B «Даташит» перефарбована в бренд «Пик спектра» 11.12.2026: кобальт #1d3fe0, темно-синій #0b1233, лайм #c8f031 на екранах приладів. */
 /* Signalab — напрям A «Сигнал»: світлий каталог, графітові панелі приладу, лайм лише як фон під чорним текстом. */
 :root {
   --bg: #f4f4f1;
@@ -787,16 +788,16 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 
 /* ===== Варіанти дизайну: B «Даташит» і C «Нічна лабораторія» (той самий код, інші токени) ===== */
 [data-theme="b"] {
-  --bg: #f6f7f8; --surface: #ffffff; --ink: #111417; --ink-2: #2c3238; --muted: #566069; --line: #d5dadf; --line-2: #8a949c; --zebra: #f9fafb;
-  --panel: #ffffff; --panel-2: #f6f7f8; --panel-line: #d5dadf; --panel-ink: #111417; --panel-mut: #566069; --panel-hi: #111417;
-  --signal: #0e7490; --signal-hover: #0b5f75; --on-signal: #ffffff; --link: #0e7490; --pv-sig: #22d3ee;
-  --banner-bg: #111417; --banner-spec-bg: #181c20; --thumb-bg: #eef1f3;
-  --head-btn-bg: #111417; --head-btn-ink: #ffffff; --field-bg: #f6f7f8; --field-line: #d5dadf; --field-ink: #111417; --field-ph: #566069;
+  --bg: #f4f6fb; --surface: #ffffff; --ink: #0b1233; --ink-2: #2f3654; --muted: #586079; --line: #d9deea; --line-2: #858ca6; --zebra: #f8f9fc;
+  --panel: #ffffff; --panel-2: #f4f6fb; --panel-line: #d9deea; --panel-ink: #0b1233; --panel-mut: #586079; --panel-hi: #0b1233;
+  --signal: #1d3fe0; --signal-hover: #1733c4; --on-signal: #ffffff; --link: #1d3fe0; --pv-sig: #c8f031;
+  --banner-bg: #0b1233; --banner-spec-bg: #131c48; --thumb-bg: #eef1f7;
+  --head-btn-bg: #0b1233; --head-btn-ink: #ffffff; --field-bg: #f4f6fb; --field-line: #d9deea; --field-ink: #0b1233; --field-ph: #586079;
   --r: 0px; --font: var(--font-plex), system-ui, sans-serif; --mono: var(--font-plex-mono), ui-monospace, monospace;
 }
-[data-theme="b"] .site-header { border-bottom: 2px solid #111417; }
-[data-theme="b"] .banner { --panel-ink: #e7e9ea; --panel-mut: #9aa4ad; --panel-line: #2b3137; --panel-hi: #ffffff; --signal: #22d3ee; --on-signal: #111417; }
-[data-theme="b"] .site-footer { --panel: #111417; --panel-2: #181c20; --panel-line: #2b3137; --panel-ink: #e7e9ea; --panel-mut: #9aa4ad; --panel-hi: #ffffff; background: #111417; }
+[data-theme="b"] .site-header { border-bottom: 2px solid #0b1233; }
+[data-theme="b"] .banner { --panel-ink: #e6e9f5; --panel-mut: #a3abcb; --panel-line: #26305f; --panel-hi: #ffffff; --signal: #c8f031; --on-signal: #0b1233; }
+[data-theme="b"] .site-footer { --panel: #0b1233; --panel-2: #131c48; --panel-line: #26305f; --panel-ink: #e6e9f5; --panel-mut: #a3abcb; --panel-hi: #ffffff; background: #0b1233; }
 [data-theme="b"] .keyspecs small, [data-theme="b"] .banner-specs dt, [data-theme="b"] .eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 [data-theme="b"] .btn, [data-theme="b"] .pcard, [data-theme="b"] .promo, [data-theme="b"] .banner, [data-theme="b"] .cat-pic, [data-theme="b"] .buybox { border-radius: 0; }
 
@@ -875,11 +876,11 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 /* 12. Один колір основних кнопок: бірюзовий скрізь, і на темному банері теж */
 [data-theme="b"] .btn-ink { background: var(--signal); color: var(--on-signal); }
 [data-theme="b"] .btn-ink:hover { background: var(--signal-hover); }
-[data-theme="b"] .banner { --signal: #0e7490; --signal-hover: #0b5f75; --on-signal: #ffffff; }
+[data-theme="b"] .banner { --signal: #1d3fe0; --signal-hover: #1733c4; --on-signal: #ffffff; }
 /* 13. Без капсу: підписи звичайним регістром; моноширинний лише для значень */
 [data-theme="b"] .keyspecs small, [data-theme="b"] .banner-specs dt, [data-theme="b"] .eyebrow { text-transform: none; letter-spacing: 0; font-size: 13px; font-family: var(--font); }
 /* 14. Єдиний яскравий акцент — екрани приладів: мітка банера і точки каруселі спокійні */
-[data-theme="b"] .banner-tag { background: transparent; color: #c9d1d7; border: 1px solid #3a424a; font-family: var(--font); font-size: 13px; }
+[data-theme="b"] .banner-tag { background: transparent; color: #c9d0ea; border: 1px solid #34407a; font-family: var(--font); font-size: 13px; }
 [data-theme="b"] .car-dots button[aria-current] span { background: #ffffff; }
 [data-theme="b"] .banner .status-in_stock { color: #4ade80; }
 /* 7. Підписи від 12 px, основний текст 15–16 px */
@@ -983,3 +984,16 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 @media (max-width: 860px) { .gallery .thumbs { grid-template-columns: repeat(6, minmax(0, 56px)); } }
 /* Партія 6: довгі значення в таблиці розділу не мають стискатися у вузьку колонку */
 @media (min-width: 701px) { .ptable td.v, .ptable td.v.keep { min-width: 132px; max-width: 240px; font-size: 13px; line-height: 1.45; white-space: normal; } .ptable td.model { min-width: 220px; max-width: 320px; } }
+
+/* Логотип і соцмережі (бренд «Пик спектра», 11.12.2026) */
+.logo-svg { --logo-box: #1d3fe0; --logo-acc: #c8f031; --logo-dot: #1d3fe0; }
+.site-footer .logo-svg { --logo-dot: #c8f031; }
+.logo .logo-svg { display: block; height: 30px; width: auto; color: var(--panel-hi); }
+.site-footer .logo .logo-svg { height: 28px; }
+@media (max-width: 640px) { .logo .logo-svg { height: 26px; } }
+.social { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.social-h { color: var(--panel-hi); font-size: 14px; font-weight: 600; }
+.site-footer .social ul { flex-direction: row; gap: 8px; }
+.social li > a, .social li > .soon { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--panel-line); color: var(--panel-ink); }
+.social li > a:hover { background: var(--logo-acc, #c8f031); border-color: #c8f031; color: #0b1233 !important; }
+.social li > .soon { opacity: .8; cursor: default; }

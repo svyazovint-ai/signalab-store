@@ -29,7 +29,7 @@ export const visualKind = (title: string): Kind => {
 
 
 const SCREEN = '#0a0b0c'
-const SIG = 'var(--pv-sig, #c6ff00)'
+const SIG = 'var(--pv-sig, #c8f031)'
 const mono = { fontFamily: 'var(--mono), ui-monospace, monospace' }
 
 const Sma = ({ x, y, r = 0, m }: { x: number; y: number; r?: number; m: string }) => (
@@ -318,7 +318,7 @@ export function ProductVisual({ title, className, label, tone = 'light', kind, f
       <defs>
         <radialGradient id={`${id}-bg`} cx="50%" cy="42%" r="70%">
           <stop offset="0" stopColor={dark ? '#23282d' : '#ffffff'} />
-          <stop offset="1" stopColor={dark ? '#0e1012' : '#e9e9e4'} />
+          <stop offset="1" stopColor={dark ? '#0b1233' : '#e7eaf3'} />
         </radialGradient>
         <linearGradient id={`${id}-b`} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#353a40" />
