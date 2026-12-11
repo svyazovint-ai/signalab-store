@@ -21,7 +21,7 @@ export function Social({ s }: { s: Partial<Pick<SiteSetting, 'facebook' | 'insta
               {url ? (
                 <a href={url} rel="me noopener" target="_blank" aria-label={n.label}>{icon}</a>
               ) : (
-                <span className="soon" title={`${n.label}: скоро`} aria-label={`${n.label}: скоро`}>{icon}</span>
+                <span className="soon" title={`${n.label}: скоро`}>{icon}<span className="sr-only">{n.label}: скоро</span></span>
               )}
             </li>
           )

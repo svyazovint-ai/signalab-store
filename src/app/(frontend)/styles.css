@@ -19,7 +19,7 @@
   --on-signal: #0f1113;
   --on-ink: #ffffff;
   --panel-hi: #ffffff;
-  --thumb-bg: var(--thumb-bg);
+  --thumb-bg: #f1f1ee;
   --banner-bg: radial-gradient(120% 140% at 85% 30%, #20252a 0%, #0e1012 58%);
   --banner-spec-bg: rgba(14, 16, 18, .92);
   --head-btn-bg: #ffffff;
@@ -980,7 +980,7 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 .gallery .thumbs .g-th { cursor: pointer; padding: 0; overflow: hidden; }
 .gallery .thumbs .g-th img { width: 100%; height: 100%; object-fit: contain; }
 .gallery .g-r0:checked ~ .thumbs .g-t0, .gallery .g-r1:checked ~ .thumbs .g-t1, .gallery .g-r2:checked ~ .thumbs .g-t2, .gallery .g-r3:checked ~ .thumbs .g-t3, .gallery .g-r4:checked ~ .thumbs .g-t4, .gallery .g-r5:checked ~ .thumbs .g-t5 { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.gallery .g-r0:focus-visible ~ .thumbs .g-t0, .gallery .g-r1:focus-visible ~ .thumbs .g-t1, .gallery .g-r2:focus-visible ~ .thumbs .g-t2, .gallery .g-r3:focus-visible ~ .thumbs .g-t3, .gallery .g-r4:focus-visible ~ .thumbs .g-t4, .gallery .g-r5:focus-visible ~ .thumbs .g-t5 { outline: 2px solid var(--accent, #0f766e); outline-offset: 2px; }
+.gallery .g-r0:focus-visible ~ .thumbs .g-t0, .gallery .g-r1:focus-visible ~ .thumbs .g-t1, .gallery .g-r2:focus-visible ~ .thumbs .g-t2, .gallery .g-r3:focus-visible ~ .thumbs .g-t3, .gallery .g-r4:focus-visible ~ .thumbs .g-t4, .gallery .g-r5:focus-visible ~ .thumbs .g-t5 { outline: 2px solid var(--signal); outline-offset: 2px; }
 @media (max-width: 860px) { .gallery .thumbs { grid-template-columns: repeat(6, minmax(0, 56px)); } }
 /* Партія 6: довгі значення в таблиці розділу не мають стискатися у вузьку колонку */
 @media (min-width: 701px) { .ptable td.v, .ptable td.v.keep { min-width: 132px; max-width: 240px; font-size: 13px; line-height: 1.45; white-space: normal; } .ptable td.model { min-width: 220px; max-width: 320px; } }
@@ -997,3 +997,55 @@ ol.uses li::before { counter-increment: n; content: counter(n) "."; }
 .social li > a, .social li > .soon { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--panel-line); color: var(--panel-ink); }
 .social li > a:hover { background: var(--logo-acc, #c8f031); border-color: #c8f031; color: #0b1233 !important; }
 .social li > .soon { opacity: .8; cursor: default; }
+
+/* Аудит перед презентацією (11.12.2026) */
+/* Банер: фото більше не налазить на назву і кнопки, стоїть на білому полі з відступом від панелі каруселі */
+@media (min-width: 901px) {
+  .banner { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); }
+  .banner-copy { padding-right: 8px; }
+  .banner h2, .banner .h2 { overflow-wrap: anywhere; }
+  .banner-visual, .banner-visual:is(a) { margin: 28px 28px 76px 20px; align-self: stretch; background: #ffffff; padding: 18px; min-height: 0; }
+  .banner-visual img { display: block; }
+}
+@media (max-width: 900px) {
+  .banner-visual { background: #ffffff; padding: 8px; }
+  .banner-track > .banner .banner-copy, .banner .banner-copy { padding-top: 18px; }
+}
+/* Каталог у шапці: не виходить за край екрана на телефоні і планшеті, довгий список прокручується */
+@media (max-width: 1100px) {
+  .catalog-menu { position: static; }
+  .site-header > .wrap, .site-header .wrap:first-child { position: relative; }
+  .mega { left: var(--gutter); right: var(--gutter); width: auto; top: calc(100% + 4px); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 640px) {
+  .mega { left: 8px; right: 8px; padding: 16px; grid-template-columns: minmax(0, 1fr); }
+}
+/* Таблиця розділу: кнопка «У кошик» вміщається без горизонтальної прокрутки від 1024 px */
+@media (min-width: 701px) {
+  .ptable td.v, .ptable td.v.keep { min-width: 86px; }
+  .ptable td.model { min-width: 190px; }
+  .ptable td.stock .status { white-space: normal; align-items: flex-start; line-height: 1.3; }
+  .ptable td.stock .status::before { margin-top: 4px; }
+  .ptable td.stock { min-width: 112px; }
+}
+@media (min-width: 701px) and (max-width: 1180px) {
+  .ptable th, .ptable td { padding-inline: 8px; }
+  .ptable td.act .btn { padding-inline: 12px; }
+  .ptable td.model { min-width: 160px; }
+  .ptable td.v, .ptable td.v.keep { max-width: 150px; overflow-wrap: anywhere; }
+}
+/* FAQ: знак «+» по центру рядка */
+.faq summary { align-items: center; }
+/* Підвал на телефоні: «Каталог» і «Покупцям» у дві колонки, менше прокрутки */
+@media (max-width: 640px) {
+  .site-footer .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .site-footer .grid > :first-child, .site-footer .grid > :last-child { grid-column: 1 / -1; }
+  .site-footer li a { min-height: 40px; }
+}
+/* Головна на телефоні: у кожній групі видно 6 розділів і посилання «Усі N розділів», а не 44 рядки поспіль */
+.cat-group li.cat-more { display: none; }
+@media (max-width: 700px) {
+  .cat-group li:nth-child(n+7):not(.cat-more) { display: none; }
+  .cat-group li.cat-more { display: block; }
+  .cat-group li.cat-more a { display: flex; align-items: center; min-height: 44px; padding: 6px 14px; color: var(--link); font-weight: 600; font-size: 14px; }
+}

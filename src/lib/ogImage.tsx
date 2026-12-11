@@ -12,7 +12,8 @@ const MONO = 'MonoL, MonoC'
 const font = (f: string) => readFile(join(process.cwd(), 'assets/fonts', f))
 
 export async function ogImage(o: { kicker: string; title: string; price?: string; status?: string; inStock?: boolean; specs?: { label: string; value: string }[]; footer?: string }) {
-  const [l4, c4, l6, c6, ml, mc] = await Promise.all([
+  const [icon, l4, c4, l6, c6, ml, mc] = await Promise.all([
+    readFile(join(process.cwd(), 'assets/brand/icon.svg')),
     font('ibm-plex-sans-latin-400-normal.woff'), font('ibm-plex-sans-cyrillic-400-normal.woff'),
     font('ibm-plex-sans-latin-600-normal.woff'), font('ibm-plex-sans-cyrillic-600-normal.woff'),
     font('ibm-plex-mono-latin-500-normal.woff'), font('ibm-plex-mono-cyrillic-500-normal.woff'),
@@ -26,8 +27,9 @@ export async function ogImage(o: { kicker: string; title: string; price?: string
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#ffffff', fontFamily: SANS, color: ink, borderTop: `14px solid ${teal}` }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '40px 64px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ width: 44, height: 44, background: teal, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 26, fontFamily: BOLD, fontWeight: 600 }}>S</div>
-            <div style={{ fontSize: 30, fontFamily: BOLD, fontWeight: 600 }}>Signalab</div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- next/og малює лише звичайний img */}
+            <img src={`data:image/svg+xml;base64,${icon.toString('base64')}`} width={48} height={48} alt="" />
+            <div style={{ fontSize: 32, fontFamily: BOLD, fontWeight: 600 }}>signalab</div>
           </div>
           <div style={{ fontSize: 24, color: muted }}>{o.kicker}</div>
         </div>
