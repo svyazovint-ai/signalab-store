@@ -9,6 +9,8 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // pdfkit читає свої файли шрифтів з диска, тому не бандлимо його.
   serverExternalPackages: ['pdfkit'],
+  // Своя сторінка 404 українською для будь-якої неіснуючої адреси (див. app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   images: {
     localPatterns: [
       {

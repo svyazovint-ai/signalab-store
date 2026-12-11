@@ -2824,21 +2824,44 @@ const parseBody = (body: string) => {
   }
   return out
 }
+// Питання FAQ, що повторюють уже наявне іншими словами («Чим відрізняється від Д5100?» і «Чим Д5101 відрізняється від Д5100?»), не додаємо:
+// лишаємо одне, з довшою відповіддю. Слова з назви товару і службові слова не враховуються.
+const STOP = new Set(['чи', 'як', 'з', 'із', 'зі', 'для', 'до', 'від', 'на', 'у', 'в', 'і', 'й', 'та', 'а', 'це', 'цей', 'ця', 'прилад', 'приладом', 'приладу', 'набір'])
+const qStems = (q: string, skip: Set<string>) => new Set(q.toLowerCase().replace(/[’'ʼ]/g, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w && !STOP.has(w) && !skip.has(w)).map((w) => w.slice(0, 5)))
+const addFaq = (faq: { question: string; answer: string }[], question: string, answer: string, title = '') => {
+  const skip = new Set(title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && /\d|^[a-z]/.test(w)))
+  const a = qStems(question, skip)
+  const i = faq.findIndex((x) => { if (x.question === question) return true; const b = qStems(x.question, skip); if (!a.size || !b.size) return false; const [s, l] = a.size <= b.size ? [a, b] : [b, a]; return [...s].every((w) => l.has(w)) })
+  if (i < 0) { faq.push({ question, answer }); return }
+  if (answer.length > faq[i].answer.length) { console.log('FAQ dup:', faq[i].question, '→', question); faq[i] = { question, answer } } else console.log('FAQ dup:', question, '(лишаємо', faq[i].question + ')')
+}
 const applyContent = async (map: Record<number, Content>) => {
   for (const [pid, c] of Object.entries(map)) {
     const found = await payload.find({ collection: 'products', where: { 'source.promId': { equals: Number(pid) } }, limit: 1, depth: 0 })
-    const p = found.docs[0] as unknown as { id: number; faq?: { question: string; answer: string }[] } | undefined
+    const p = found.docs[0] as unknown as { id: number; title: string; faq?: { question: string; answer: string }[] } | undefined
     if (!p) { console.warn('content: no product', pid); continue }
     const faq = [...(p.faq ?? []).map(({ question, answer }) => ({ question, answer }))]
-    for (const [question, answer] of c.faq ?? []) if (!faq.some((x) => x.question === question)) faq.push({ question, answer })
-    await payload.update({ collection: 'products', id: p.id, data: { description: doc(...parseBody(c.body)), faq } as never })
+    for (const [question, answer] of c.faq ?? []) addFaq(faq, question, answer, p.title)
+    await payload.update({ collection: 'products', id: p.id, data: { description: doc(...parseBody(c.body.replace(/^## Характеристики\s*$/gm, '## Характеристики простими словами').replace(/^## Для яких задач\s*$/gm, '## Типові задачі детальніше'))), faq } as never })
   }
+}
+// Два тексти одного товару зливаються по розділах: однаковий заголовок «## …» не повторюється, його абзаци йдуть під першим.
+const joinBodies = (a: string, b: string) => {
+  const split = (t: string) => t.split(/\n(?=## )/).map((x) => x.trim()).filter(Boolean)
+  const out = split(a)
+  for (const sec of split(b)) {
+    const h = sec.startsWith('## ') ? sec.split('\n')[0].trim() : null
+    const i = h ? out.findIndex((x) => x.split('\n')[0].trim() === h) : -1
+    if (i >= 0) out[i] = `${out[i]}\n\n${sec.split('\n').slice(1).join('\n').trim()}`
+    else out.push(sec)
+  }
+  return out.join('\n\n')
 }
 const merge = (a: Record<number, Content>, b: Record<number, Content>) => {
   const out: Record<number, Content> = { ...a }
   for (const [k, v] of Object.entries(b)) {
     const base = out[Number(k)]
-    out[Number(k)] = base ? { body: [base.body, v.body].filter(Boolean).join('\n\n'), faq: [...(base.faq ?? []), ...(v.faq ?? [])] } : v
+    out[Number(k)] = base ? { body: joinBodies(base.body ?? '', v.body ?? ''), faq: [...(base.faq ?? []), ...(v.faq ?? [])] } : v
   }
   return out
 }
@@ -2849,7 +2872,7 @@ for (const [title, c] of Object.entries({ ...CATS, ...CATS3, ...CATS4, ...CATS5,
   const cat0 = found.docs[0] as unknown as { id: number; faq?: { question: string; answer: string }[] } | undefined
   if (!cat0) { console.warn('category text: no category', title); continue }
   const faq = (cat0.faq ?? []).map(({ question, answer }) => ({ question, answer }))
-  for (const [question, answer] of [...(c.faq ?? []), ...(CATS_FAQ[title] ?? [])]) if (!faq.some((x) => x.question === question)) faq.push({ question, answer })
+  for (const [question, answer] of [...(c.faq ?? []), ...(CATS_FAQ[title] ?? [])]) addFaq(faq, question, answer)
   if (!faq.some((x) => x.question === invoiceFaq.question)) faq.push(invoiceFaq)
   await payload.update({ collection: 'categories', id: cat0.id, data: { body: doc(...parseBody(c.body)), faq } as never })
 }

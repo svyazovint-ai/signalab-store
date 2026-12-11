@@ -2,6 +2,9 @@ import Link from 'next/link'
 import type { Category, Product } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import { getCatalog, modelsWord, VERTICALS } from '@/lib/catalog'
+
+/** «розділ», «розділи», «розділів» за числом. */
+const sectionsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'розділ' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'розділи' : 'розділів')
 import { availabilityLabel, formatPrice } from '@/lib/format'
 import { firstImage, mediaUrl } from '@/lib/media'
 import { ProductCard, specValue } from '@/components/ProductCard'
@@ -183,6 +186,7 @@ export default async function HomePage() {
                       </Link>
                     </li>
                   ))}
+                  {list.length > 6 && <li className="cat-more"><Link href={`/catalog#${v.id}`}>Усі {list.length} {sectionsWord(list.length)} →</Link></li>}
                 </ul>
               </div>
             )
