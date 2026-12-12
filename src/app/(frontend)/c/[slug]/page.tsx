@@ -58,6 +58,10 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   }
 }
 
+/** Скільки суміжних розділів показати на десктопі до кнопки «Ще N розділів». */
+const SUBCATS_LIMIT = 9
+const sections = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'розділ' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'розділи' : 'розділів'}`
+
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { slug } = await params
   const sp = await searchParams
@@ -141,11 +145,17 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           {cat.intro && <p className="lead">{firstSentence(cat.intro)}</p>}
           {nav.length > 1 && (
             <nav className="subcats" aria-label="Суміжні категорії">
-              {nav.map((c) => (
-                <Link key={c.id} href={`/c/${c.slug}`} aria-current={c.id === cat.id ? 'page' : undefined}>
+              {nav.length > SUBCATS_LIMIT + 1 && <input type="checkbox" id="subcats-more" className="sr-only" aria-label="Показати всі суміжні розділи" />}
+              {nav.map((c, i) => (
+                <Link key={c.id} href={`/c/${c.slug}`} aria-current={c.id === cat.id ? 'page' : undefined} className={nav.length > SUBCATS_LIMIT + 1 && i >= SUBCATS_LIMIT && c.id !== cat.id ? 'extra' : undefined}>
                   {c.title} <span>{c.count}</span>
                 </Link>
               ))}
+              {nav.length > SUBCATS_LIMIT + 1 && (
+                <label htmlFor="subcats-more" className="more" aria-hidden="true">
+                  Ще {sections(nav.filter((c, i) => i >= SUBCATS_LIMIT && c.id !== cat.id).length)}
+                </label>
+              )}
             </nav>
           )}
         </div>
