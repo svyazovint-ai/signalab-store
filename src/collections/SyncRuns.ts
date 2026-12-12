@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isStaff } from '../access'
 
-/** Журнал запусків синхронізації з Prom. */
+/** Журнал запусків синхронізації (Prom і «Таблиця товарів»). */
 export const SyncRuns: CollectionConfig = {
   slug: 'sync-runs',
   labels: { singular: 'Синхронізація', plural: 'Журнал синхронізації' },
@@ -17,6 +17,7 @@ export const SyncRuns: CollectionConfig = {
       options: [
         { label: 'Ціни і наявність', value: 'prices' },
         { label: 'Імпорт нових товарів', value: 'import' },
+        { label: 'Таблиця товарів (ціни, вкл/викл)', value: 'sheet' },
       ],
     },
     {
