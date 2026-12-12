@@ -13,7 +13,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'row',
       fields: [
         { name: 'phone', label: 'Телефон', type: 'text' },
-        { name: 'email', label: 'Email', type: 'email' },
+        { name: 'email', label: 'Email', type: 'email', defaultValue: 'signalabua@gmail.com' },
       ],
     },
     {

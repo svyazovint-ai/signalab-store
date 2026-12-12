@@ -9,7 +9,7 @@ if (exists.totalDocs) {
   console.log('already seeded')
   process.exit(0)
 }
-await payload.updateGlobal({ slug: 'site-settings', data: { siteName: 'Signalab', phone: '+380 00 000 00 00', email: 'hello@example.com', workHours: 'Пн–Пт 9:00–18:00' } })
+await payload.updateGlobal({ slug: 'site-settings', data: { siteName: 'Signalab', phone: '+380 00 000 00 00', email: 'signalabua@gmail.com', workHours: 'Пн–Пт 9:00–18:00' } })
 const expert = await payload.create({ collection: 'authors', data: { name: 'Демо Експерт', jobTitle: 'Інженер' } })
 const rf = await payload.create({
   collection: 'categories',

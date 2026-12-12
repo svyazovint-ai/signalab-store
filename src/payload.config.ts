@@ -26,7 +26,7 @@ import { isAdmin } from './access'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || (process.env.NODE_ENV === 'production' ? 'https://signalab.com.ua' : 'http://localhost:3000')
 
 const urlFor: Record<string, (slug: string) => string> = {
   products: (s) => `/p/${s}`,
