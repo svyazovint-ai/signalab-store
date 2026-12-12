@@ -138,7 +138,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {a === 'in_stock' ? (
                 <p className="ship-note"><b>Відправимо сьогодні</b>, якщо замовите до 16:00. Доставка Новою Поштою 1–2 дні.</p>
               ) : a === 'on_order' ? (
-                <p className="ship-note wait"><b>Під замовлення{p.leadTimeDays ? ` за ${p.leadTimeDays} днів` : ''}.</b> Точний термін підтвердить менеджер до оплати.</p>
+                <p className="ship-note wait"><b>Дату відправки підтвердимо до оплати.</b> Менеджер зв’яжеться після заявки і назве точний термін.</p>
               ) : (
                 <p className="ship-note wait">Зараз немає. <a href="/kontakty#inzhener" className="link">Напишіть нам</a>, і ми повідомимо про надходження або запропонуємо аналог.</p>
               )}

@@ -234,7 +234,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                         const vals = colDefs.map((d) => p.specs?.find((s) => s.key === d.key)?.valueText)
                         const keep = vals.findIndex(Boolean) // на телефоні показуємо першу заповнену характеристику, не прочерк
                         return colDefs.map((d, i) => (
-                          <td key={d.key} data-label={d.label} className={`v${i === keep ? ' keep' : ''}${vals[i] ? '' : ' empty'}`}>{vals[i] ?? <span title="Виробник не вказує">—</span>}</td>
+                          <td key={d.key} data-label={d.label} className={`v${i === keep ? ' keep' : ''}${vals[i] ? '' : ' na'}`}>{vals[i] ?? <span title="Виробник не вказує">—</span>}</td>
                         ))
                       })()}
                       <td className="stock"><span className={`status status-${a}`}>{availabilityLabel(a, p.leadTimeDays)}</span></td>

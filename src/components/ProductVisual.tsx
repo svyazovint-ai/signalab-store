@@ -21,7 +21,7 @@ export const visualKind = (title: string): Kind => {
   if (t.includes('антен')) return 'antenna'
   if (t.includes('фільтр')) return 'filter'
   if (t.includes('атенюатор')) return 'atten'
-  if (t.includes('кабель')) return 'cable'
+  if (t.includes('кабель') || t.includes('щуп')) return 'cable'
   if (t.includes('vfl') || t.includes('локатор') || t.includes('оптичн')) return 'vfl'
   if (t.includes('мультиметр') || t.includes('мегаомметр') || t.includes('ізоляц')) return 'multimeter'
   return 'meter'
