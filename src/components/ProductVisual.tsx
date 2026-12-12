@@ -3,7 +3,7 @@
  * Єдиний «студійний» стиль для всього каталогу: світлий фон з м’якою тінню,
  * графітовий корпус з градієнтом, лаймовий показ на екрані. tone="dark" для темних банерів.
  */
-type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter' | 'scope' | 'thermal' | 'clamp' | 'cleaver' | 'psu' | 'gen' | 'tracer' | 'opm'
+type Kind = 'meter' | 'vna' | 'otdr' | 'amp' | 'antenna' | 'filter' | 'atten' | 'cable' | 'vfl' | 'multimeter' | 'scope' | 'thermal' | 'clamp' | 'cleaver' | 'psu' | 'gen' | 'tracer' | 'opm' | 'dial' | 'fume' | 'lamp'
 
 export const visualKind = (title: string): Kind => {
   const t = title.toLowerCase()
@@ -14,6 +14,9 @@ export const visualKind = (title: string): Kind => {
   if (t.includes('сколювач')) return 'cleaver'
   if (t.includes('блок живлення') || t.includes('блоки живлення') || t.includes('джерело живлення')) return 'psu'
   if (t.includes('генератор')) return 'gen'
+  if (/(ампер|вольт)метр.*(лабораторн|електростатичн)/.test(t)) return 'dial'
+  if (t.includes('димоуловлюв')) return 'fume'
+  if (t.includes('лампа-лупа') || t.includes('лупа')) return 'lamp'
   if (t.includes('шукач') || t.includes('трасошукач')) return 'tracer'
   if (t.includes('оптичний тестер') || t.includes('оптичні тестери') || t.includes('ідентифікатор') || t.includes('вимірювач оптичної')) return 'opm'
   if (t.includes('vna') || t.includes('аналізатор') || t.includes('детектор') || t.includes('tinysa') || t.includes('hackrf')) return 'vna'
@@ -289,6 +292,54 @@ function Drawing({ kind, label, c, title }: { kind: Kind; label?: string; c: Fil
           {[0, 1].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={154 + c * 32} y={140 + r * 26} width={26} height={16} rx={4} fill="#2a2e33" />))}
           <rect x={180} y={22} width={40} height={22} rx={4} fill={METAL} />
           <path d="M200 22 V4" stroke="#e03a2f" strokeWidth={3} />
+        </g>
+      )
+    case 'dial': {
+      const t = title.toLowerCase()
+      const unit = /мікроампер/.test(t) ? 'µA' : /міліампер/.test(t) ? 'mA' : /вольтамперметр/.test(t) ? 'V · A' : /амперметр/.test(t) ? 'A' : 'V'
+      const pt = (deg: number, r: number) => [200 + r * Math.cos((deg * Math.PI) / 180), 176 + r * Math.sin((deg * Math.PI) / 180)]
+      const ticks = Array.from({ length: 21 }, (_, i) => -140 + i * 5)
+      const [nx, ny] = pt(-72, 84)
+      return (
+        <g>
+          <rect x={96} y={54} width={208} height={196} rx={10} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <rect x={112} y={70} width={176} height={118} rx={4} fill="#f5f3ec" />
+          <path d={`M${pt(-140, 80).join(' ')} A80 80 0 0 1 ${pt(-40, 80).join(' ')}`} fill="none" stroke="#1b1e21" strokeWidth={1.4} />
+          <path d={`M${pt(-140, 70).join(' ')} A70 70 0 0 1 ${pt(-40, 70).join(' ')}`} fill="none" stroke="#b9bec4" strokeWidth={4} />
+          {ticks.map((a, i) => { const [x1, y1] = pt(a, 80); const [x2, y2] = pt(a, i % 5 === 0 ? 92 : 86); return <line key={a} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1b1e21" strokeWidth={i % 5 === 0 ? 1.6 : 1} /> })}
+          <line x1={200} y1={176} x2={nx} y2={ny} stroke="#c0392b" strokeWidth={1.8} />
+          <text x={124} y={168} fill="#1b1e21" fontSize={13} style={mono}>{unit}</text>
+          <rect x={112} y={176} width={176} height={12} fill="#2a2e33" />
+          <circle cx={200} cy={176} r={5} fill="#1b1e21" />
+          <circle cx={146} cy={220} r={11} fill={METAL} /><circle cx={146} cy={220} r={5} fill="#c0392b" />
+          <circle cx={254} cy={220} r={11} fill={METAL} /><circle cx={254} cy={220} r={5} fill="#1b1e21" />
+          <circle cx={200} cy={220} r={15} fill="#2a2e33" stroke={EDGE} /><line x1={200} y1={220} x2={200} y2={207} stroke={SIG} strokeWidth={2.5} />
+        </g>
+      )
+    }
+    case 'fume':
+      return (
+        <g>
+          <path d="M204 150 C204 96 230 70 280 66" fill="none" stroke="#2c3035" strokeWidth={16} strokeLinecap="round" />
+          <path d="M204 150 C204 96 230 70 280 66" fill="none" stroke="#454b51" strokeWidth={16} strokeDasharray="2 6" />
+          <path d="M276 50 L316 58 L310 96 L272 80 Z" fill={METAL} />
+          <rect x={140} y={140} width={128} height={110} rx={10} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={156} y={160 + i * 12} width={72} height={5} rx={2} fill="#2a2e33" />)}
+          <circle cx={248} cy={170} r={9} fill="#2a2e33" stroke={EDGE} /><line x1={248} y1={170} x2={248} y2={163} stroke={SIG} strokeWidth={2} />
+          <circle cx={158} cy={256} r={8} fill="#2a2e33" /><circle cx={250} cy={256} r={8} fill="#2a2e33" />
+        </g>
+      )
+    case 'lamp':
+      return (
+        <g>
+          <rect x={104} y={236} width={50} height={18} rx={3} fill={METAL} />
+          <rect x={112} y={218} width={14} height={36} fill="#2a2e33" />
+          <path d="M120 222 L154 132 L214 118" fill="none" stroke="#2c3035" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={154} cy={132} r={7} fill={METAL} />
+          <circle cx={262} cy={128} r={52} fill={BODY} stroke={EDGE} strokeWidth={2} />
+          <circle cx={262} cy={128} r={42} fill={SIG} opacity={0.35} />
+          <circle cx={262} cy={128} r={36} fill="#e3ebf6" />
+          <path d="M240 108 A30 30 0 0 1 268 96" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
         </g>
       )
     default: {

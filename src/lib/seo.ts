@@ -1,9 +1,12 @@
+/** Речення з пробілом у кінці; не губить текст, коли після скорочення йде дужка («1 од.).»). */
+const splitSentences = (t: string) => t.split(/(?<=[.!?])\s+/).filter(Boolean).map((x) => x + ' ')
+
 /** Опис для meta description і сніпетів: цілі речення до ~155 символів, без обрізання посеред слова. */
 export const metaDescription = (text?: string | null, max = 155): string | undefined => {
   if (!text) return undefined
   const clean = text.replace(/\s+/g, ' ').trim()
   if (clean.length <= max) return clean
-  const sentences = clean.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []
+  const sentences = splitSentences(clean)
   let out = ''
   for (const s of sentences) {
     if ((out + s).trim().length > max) break
@@ -49,7 +52,8 @@ const AVAIL: Record<string, string> = { in_stock: 'є на складі, від�
 export const productTitle = (title: string) => {
   if (title.length <= 40) return `${title}: ціна, купити в Україні`
   let t = title
-  while (t.length > 59 && t.includes(',')) t = t.slice(0, t.lastIndexOf(','))
+  // ріжемо лише по «, » (кома з пробілом), не по десятковій комі в «2,5»
+  while (t.length > 59 && t.includes(', ')) t = t.slice(0, t.lastIndexOf(', '))
   return t.length <= 59 ? `${t}, ціна` : t
 }
 
@@ -60,7 +64,7 @@ export const productDescription = (o: { title: string; price?: number | null; av
   const rest = (o.shortAnswer ?? '').replace(/\s+/g, ' ').trim()
   const max = 160
   let body = ''
-  for (const s of rest.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []) {
+  for (const s of splitSentences(rest)) {
     if ((lead + ' ' + body + s).trim().length > max) break
     body += s
   }
