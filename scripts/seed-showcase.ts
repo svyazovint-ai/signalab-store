@@ -46,7 +46,7 @@ for (const c of ['order-requests', 'products', 'articles', 'filter-landings', 'c
 }
 await payload.updateGlobal({
   slug: 'site-settings',
-  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'hello@signalab.example', workHours: 'Пн–Пт 9:00–18:00', address: 'м. Харків (демо-адреса)', viber: 'viber://chat?number=%2B380670000000', telegram: 'https://t.me/signalab_demo', legal: { name: 'ФОП Прізвище Ім’я По батькові (демо)', code: '0000000000', vatPayer: false } } as never,
+  data: { siteName: 'Signalab', phone: '+380 67 000 00 00', email: 'signalabua@gmail.com', workHours: 'Пн–Пт 9:00–18:00', address: 'м. Харків (демо-адреса)', viber: 'viber://chat?number=%2B380670000000', telegram: 'https://t.me/signalab_demo', legal: { name: 'ФОП Прізвище Ім’я По батькові (демо)', code: '0000000000', vatPayer: false } } as never,
 })
 const expert = await payload.create({ collection: 'authors', data: { name: 'Олександр Коваленко', jobTitle: 'Інженер з ВЧ-вимірювань', bio: 'Демо-профіль експерта.' } })
 
