@@ -6,7 +6,8 @@ import { fillSpecMeta } from '../hooks/fillSpecMeta'
 
 /**
  * Товар має два шари полів:
- *  - source.*  — дані з Prom (AllTest). Синхронізація ЗАВЖДИ їх перезаписує.
+ *  - source.*  — дані з Prom (AllTest). Синхронізація ЗАВЖДИ їх перезаписує,
+ *                КРІМ source.price: ціну й видимість (_status) задає «Таблиця товарів» (src/lib/priceSheet.ts).
  *  - решта     — наш контент. Синхронізація їх НІКОЛИ не чіпає.
  * Нові товари з імпорту створюються як чернетки (versions.drafts).
  */
@@ -127,7 +128,7 @@ export const Products: CollectionConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'price', label: 'Ціна', type: 'number' },
+                    { name: 'price', label: 'Ціна без ПДВ', type: 'number', admin: { description: 'Задається в «Таблиці товарів».' } },
                     { name: 'oldPrice', label: 'Стара ціна', type: 'number' },
                     { name: 'currency', label: 'Валюта', type: 'text', defaultValue: 'UAH' },
                   ],

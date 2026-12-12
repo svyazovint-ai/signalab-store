@@ -223,6 +223,9 @@ export interface Product {
     sku?: string | null;
     groupId?: number | null;
     name?: string | null;
+    /**
+     * Задається в «Таблиці товарів».
+     */
     price?: number | null;
     oldPrice?: number | null;
     currency?: string | null;
@@ -668,7 +671,7 @@ export interface User {
  */
 export interface SyncRun {
   id: number;
-  kind: 'prices' | 'import';
+  kind: 'prices' | 'import' | 'sheet';
   status?: ('ok' | 'partial' | 'failed') | null;
   created?: number | null;
   updated?: number | null;

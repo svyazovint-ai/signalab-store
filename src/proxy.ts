@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
 
   const password = process.env.STAGING_PASSWORD
   if (!password) return NextResponse.next()
+  // Внутрішня синхронізація з таблицею товарів має власний ключ доступу.
+  if (request.nextUrl.pathname === '/sync/price-sheet') return NextResponse.next()
 
   const auth = request.headers.get('authorization') ?? ''
   const [scheme, encoded] = auth.split(' ')
